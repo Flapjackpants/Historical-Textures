@@ -9,6 +9,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReleaseTimelineTest {
 	@Test
+	void patchSnapshotsAndModernSnapshotsKeepCoarseKeys() {
+		assertEquals(ReleaseTimeline.releaseKey("1.21.4") - 1, ReleaseTimeline.releaseKey("24w44a"));
+		assertEquals(ReleaseTimeline.releaseKey("1.21.5") - 1, ReleaseTimeline.releaseKey("25w02a"));
+		assertEquals(ReleaseTimeline.releaseKey("26.1") - 1, ReleaseTimeline.releaseKey("26.1-snapshot-1"));
+		assertEquals(-1, ReleaseTimeline.releaseKey("27w01a"));
+	}
+	@Test
 	void orderingChainIsMonotonic() {
 		List<String> chain = List.of(
 				"rd-132328",

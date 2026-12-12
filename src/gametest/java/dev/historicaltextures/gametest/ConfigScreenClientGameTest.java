@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -143,6 +144,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		int initialHeight = context.computeOnClient(client -> client.getWindow().getHeight());
 		List<String> failures = new ArrayList<>();
 		List<Path> screenshots = new ArrayList<>();
+		runInterfaceSmoke(context, failures, screenshots);
 		boolean releaseOnly = HistoricalCatalog.get().textureVariants().stream().allMatch(variant -> variant.id().startsWith("release_"));
 
 		if (releaseOnly) {
@@ -184,6 +186,117 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		if (!failures.isEmpty()) {
 			throw new AssertionError("Gametest assertion failures (" + failures.size() + "):\n" + String.join("\n", failures));
 		}
+	}
+
+	private void runInterfaceSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+		Preset original = ModConfig.get().snapshot("Restore");
+		int[] window = context.computeOnClient(client -> new int[]{client.getWindow().getWidth(), client.getWindow().getHeight()});
+		try (var fixtures = new InterfaceFixtures()) {
+			fixtures.create();
+			context.runOnClient(client -> {
+				HistoricalCatalog.reload();
+				TextureTargetRegistry.reload();
+				ModConfig.get().clearAll();
+			});
+			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
+			context.waitTicks(5);
+			clickButton(context, "Presets…");
+			check(failures, "editions", "initial_java_eras", presetScreenInfo(context)[2] == 4, Arrays.toString(presetScreenInfo(context)));
+			clickButton(context, "Bedrock: OFF");
+			check(failures, "editions", "bedrock_independent", presetRowIndex(context, "Bedrock") >= 0 && presetRowIndex(context, "Console") < 0, "Bedrock only");
+			clickButton(context, "Console: OFF");
+			check(failures, "editions", "both_editions", presetScreenInfo(context)[2] == 6 && presetButtonActive(context, "Snapshots: OFF"), "six eras");
+			checkPresetLayout(context, failures, "editions_default");
+			ensureRowVisible(context, 0, presetRowIndex(context, "Console"));
+			context.waitTicks(2);
+			recordScreenshot(context, "editions_enabled", screenshots);
+			clickButton(context, "Snapshots: OFF");
+			clickButton(context, "Bedrock: ON");
+			check(failures, "editions", "console_independent", presetRowIndex(context, "Bedrock") < 0 && presetRowIndex(context, "Console") >= 0 && presetButtonActive(context, "Snapshots: ON"), "Console only, snapshots retained");
+			clickButton(context, "Bedrock: OFF");
+			clickSelectionRow(context, 0, presetRowIndex(context, "Bedrock"));
+			clickSelectionRow(context, 0, presetRowIndex(context, "1.2"));
+			clickSelectionRow(context, 0, presetRowIndex(context, "Bedrock 1.2.0"));
+			check(failures, "editions", "bedrock_leaf", presetSelectedName(context).equals("Bedrock 1.2.0") && selectionRowNarrationStartsWith(context, "Other ("), presetSelectedName(context));
+			ensureRowVisible(context, 1, findVariantRowIndex(context, 1, "Title Screen Logo"));
+			context.waitTicks(2);
+			recordScreenshot(context, "editions_bedrock", screenshots);
+			clickButton(context, "Bedrock: ON");
+			check(failures, "editions", "hide_active_safe", presetScreenInfo(context)[2] == 5 && !presetButtonActive(context, "Apply") && !ModConfig.get().hasChoices(), "root without applying");
+			clickSelectionRow(context, 0, presetRowIndex(context, "Console"));
+			clickSelectionRow(context, 0, presetRowIndex(context, "Title Updates"));
+			clickSelectionRow(context, 0, presetRowIndex(context, "Console TU12"));
+			check(failures, "editions", "console_contents", presetSelectedName(context).equals("Console TU12") && selectionRowNarrationStartsWith(context, "Title Screen Logo"), presetSelectedName(context));
+			recordScreenshot(context, "editions_console", screenshots);
+			clickButton(context, "Custom");
+			check(failures, "editions", "custom_filters_disabled", !presetButtonActive(context, "Snapshots: ON") && !presetButtonActive(context, "Bedrock: OFF") && !presetButtonActive(context, "Console: ON"), "all disabled");
+			clickButton(context, "Historical");
+			context.getInput().resizeWindow(640, 480);
+			context.waitTicks(5);
+			checkPresetLayout(context, failures, "editions_narrow");
+			recordScreenshot(context, "editions_narrow", screenshots);
+			context.getInput().resizeWindow(window[0], window[1]);
+			context.waitTicks(5);
+			clickButton(context, "Apply");
+			waitForPresetApply(context);
+			check(failures, "editions", "console_applied", ModConfig.get().textureChoices().size() == 9 && ModConfig.get().textureChoices().values().stream().allMatch(id -> HistoricalCatalog.get().textureVariant(id).map(v -> v.versionLabel().startsWith("Console")).orElse(false)), ModConfig.get().textureChoices().toString());
+			for (var choice : ModConfig.get().textureChoices().entrySet()) {
+				Path output = OverlayPackManager.overlayDirectory().resolve("assets/minecraft/" + choice.getKey().substring("minecraft:".length()));
+				try (var input = dev.historicaltextures.catalog.CatalogResources.openAsset(HistoricalCatalog.get().textureVariant(choice.getValue()).orElseThrow().assetPath())) {
+					check(failures, "editions", "overlay_png", Files.isRegularFile(output) && Arrays.equals(Files.readAllBytes(output), input.readAllBytes()), output.toString());
+				}
+				try (var metadata = HistoricalCatalog.get().openAsset(HistoricalCatalog.get().textureVariant(choice.getValue()).orElseThrow().assetPath() + ".mcmeta")) {
+					if (metadata != null) check(failures, "editions", "overlay_sidecar", Arrays.equals(Files.readAllBytes(Path.of(output + ".mcmeta")), metadata.readAllBytes()), output.toString());
+				}
+			}
+			check(failures, "editions", "overlay_metadata", Files.isRegularFile(OverlayPackManager.overlayDirectory().resolve("assets/minecraft/textures/gui/sprites/tooltip/background.png.mcmeta")), "tooltip metadata");
+			context.getInput().resizeWindow(1280, 480);
+			context.waitTicks(5);
+			clickButton(context, "Other");
+			setSearch(context, "Title Screen Panorama");
+			clickSelectionRow(context, 0, findVariantRowIndex(context, 0, "Title Screen Panorama"));
+			clickSelectionRow(context, 1, 0);
+			check(failures, "interface", "panorama_before_selection", java.util.stream.IntStream.range(0, 6).allMatch(face -> ModConfig.get().getTextureChoice(InterfaceFixtures.PANORAMA + face + ".png") == null), "starts with all faces vanilla");
+			int panorama = findVariantRowIndex(context, 1, "Console TU12");
+			check(failures, "interface", "panorama_version", panorama >= 0, "exact edition choice");
+			clickSelectionRow(context, 1, panorama);
+			context.waitTicks(5);
+			check(failures, "interface", "panorama_group", "FLAT".equals(previewShapeName(context)) && previewTextureId(context) != null && java.util.stream.IntStream.range(0, 6).allMatch(face -> ModConfig.get().getTextureChoice(InterfaceFixtures.PANORAMA + face + ".png") != null), previewState(context));
+			recordScreenshot(context, "interface_history", screenshots);
+			clickSelectionRow(context, 1, 0);
+			check(failures, "interface", "panorama_clear", java.util.stream.IntStream.range(0, 6).allMatch(face -> ModConfig.get().getTextureChoice(InterfaceFixtures.PANORAMA + face + ".png") == null), "all faces cleared");
+			setSearch(context, "Inventory Tooltip Background");
+			clickSelectionRow(context, 0, findVariantRowIndex(context, 0, "Inventory Tooltip Background"));
+			clickSelectionRow(context, 1, findVariantRowIndex(context, 1, "Bedrock"));
+			context.waitTicks(5);
+			check(failures, "interface", "tooltip_flat", "FLAT".equals(previewShapeName(context)) && previewTextureId(context) != null && HistoricalCatalog.get().textureVariant(ModConfig.get().getTextureChoice(InterfaceFixtures.TOOLTIP)).map(v -> v.editions().equals(List.of(dev.historicaltextures.catalog.CatalogEdition.BE))).orElse(false), previewState(context));
+			recordScreenshot(context, "interface_tooltip", screenshots);
+		} catch (Exception exception) {
+			throw new AssertionError("Interface smoke failed", exception);
+		} finally {
+			context.getInput().resizeWindow(window[0], window[1]);
+			context.runOnClient(client -> {
+				ModConfig.get().applyPreset(original);
+				ModConfig.get().save();
+				HistoricalCatalog.reload();
+				TextureTargetRegistry.reload();
+				OverlayPackManager.applyChoices(true);
+			});
+			waitForPresetApply(context);
+		}
+		context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
+		context.waitTicks(5);
+		clickButton(context, "Presets…");
+		clickSelectionRow(context, 0, presetRowIndex(context, "Release"));
+		clickSelectionRow(context, 0, presetRowIndex(context, "1.8"));
+		clickSelectionRow(context, 0, presetRowIndex(context, "1.8.9"));
+		check(failures, "editions", "java_after_cleanup", presetSelectedName(context).equals("1.8.9"), presetSelectedName(context));
+		clickButton(context, "Back");
+		clickButton(context, "Back");
+		clickButton(context, "Console: OFF");
+		clickSelectionRow(context, 0, presetRowIndex(context, "Console"));
+		check(failures, "editions", "console_empty_after_cleanup", presetScreenInfo(context)[2] == 0 && !presetButtonActive(context, "Apply"), "no fixture leaves remain");
+		recordScreenshot(context, "editions_empty", screenshots);
 	}
 
 	private void runPhase(
@@ -1602,9 +1715,62 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		int[] info = presetScreenInfo(context);
 		check(failures, step, "presets_screen_open", info[0] == 1, "info=" + Arrays.toString(info));
-		check(failures, step, "presets_builtin_rows", info[1] >= 8,
-				"builtins=" + info[1] + " total=" + info[2]);
+		check(failures, step, "presets_era_rows", info[1] == 4 && info[2] == 4
+				&& presetRowIndex(context, "Classic") == 0 && presetRowIndex(context, "Release") == 3,
+				"info=" + Arrays.toString(info));
 		recordScreenshot(context, step + "_list", screenshots);
+		checkPresetLayout(context, failures, step);
+		check(failures, step, "folders_not_applicable", !presetButtonActive(context, "Apply"), "Apply disabled");
+		context.runOnClient(client -> client.gui.screen().setFocused(selectionLists(client).get(0)));
+		for (int i = 0; i < 4 && !presetSelectedName(context).startsWith("Release, folder, "); i++) {
+			context.getInput().pressKey(InputConstants.KEY_DOWN);
+			context.waitTicks(1);
+		}
+		context.waitTicks(2);
+		check(failures, step, "folder_keyboard_narration", presetSelectedName(context).startsWith("Release, folder, "), presetSelectedName(context));
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
+		context.waitTicks(3);
+		recordScreenshot(context, step + "_families", screenshots);
+		clickSelectionRow(context, 0, presetRowIndex(context, "1.8"));
+		clickSelectionRow(context, 0, presetRowIndex(context, "1.8.9"));
+		check(failures, step, "release_preview", "1.8.9".equals(presetSelectedName(context))
+				&& selectionRowNarrationStartsWith(context, "Blocks ("), "1.8.9 contents");
+		recordScreenshot(context, step + "_release", screenshots);
+		String snapshot = BuiltInPresets.versions(HistoricalCatalog.get()).stream()
+				.filter(v -> v.snapshot() && v.family().equals("1.8")).map(v -> v.label()).findFirst().orElse("");
+		check(failures, step, "snapshot_available_hidden", !snapshot.isEmpty() && presetRowIndex(context, snapshot) < 0, snapshot);
+		Preset beforeBrowse = ModConfig.get().snapshot("Browsing");
+		clickButton(context, "Snapshots: OFF");
+		clickSelectionRow(context, 0, presetRowIndex(context, snapshot));
+		check(failures, step, "snapshot_visible_selected", presetSelectedName(context).equals(snapshot)
+				&& presetRowIndex(context, "1.8.9") >= 0 && selectionRowNarrationStartsWith(context, "Blocks ("), snapshot);
+		recordScreenshot(context, step + "_snapshots", screenshots);
+		clickButton(context, "Snapshots: ON");
+		check(failures, step, "snapshot_hidden_safely", presetRowIndex(context, snapshot) < 0
+				&& !presetSelectedName(context).equals(snapshot) && beforeBrowse.equals(ModConfig.get().snapshot("Browsing")), snapshot);
+		clickSelectionRow(context, 0, presetRowIndex(context, "1.8.9"));
+		clickButton(context, "Custom");
+		check(failures, step, "custom_snapshot_disabled", !presetButtonActive(context, "Snapshots: OFF"), "Custom");
+		clickButton(context, "Historical");
+		check(failures, step, "tab_retains_path_selection", "1.8.9".equals(presetSelectedName(context)), presetSelectedName(context));
+		clickButton(context, "Apply");
+		context.waitTicks(3);
+		check(failures, step, "release_load_confirmation", screenTitle(context).contains("Load preset"), screenTitle(context));
+		clickButton(context, "No");
+		context.waitTicks(3);
+		check(failures, step, "cancel_retains_selection", "1.8.9".equals(presetSelectedName(context))
+				&& beforeBrowse.equals(ModConfig.get().snapshot("Browsing")), presetSelectedName(context));
+		int[] window = context.computeOnClient(client -> new int[]{client.getWindow().getWidth(), client.getWindow().getHeight()});
+		context.getInput().resizeWindow(640, 480);
+		context.waitTicks(5);
+		checkPresetLayout(context, failures, step);
+		recordScreenshot(context, step + "_narrow", screenshots);
+		context.getInput().resizeWindow(window[0], window[1]);
+		context.waitTicks(5);
+		clickButton(context, "Back");
+		clickButton(context, "Back");
+		check(failures, step, "back_to_root", presetScreenInfo(context)[2] == 4, "root");
+		clickButton(context, "Custom");
 
 		// Save current… -> name -> confirm summary -> Save
 		clickButton(context, "Save current…");
@@ -1632,6 +1798,9 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		context.waitTicks(4);
 		check(failures, step, "preset_saved", PresetStore.get().exists("HT Test"),
 				"exists=" + PresetStore.get().exists("HT Test"));
+		check(failures, step, "saved_selected", "HT Test".equals(presetSelectedName(context)), presetSelectedName(context));
+		checkPresetLayout(context, failures, step);
+		recordScreenshot(context, step + "_custom", screenshots);
 
 		// clear choices, then apply HT Test -> restores the stone choice
 		ModConfig.get().clearAll();
@@ -1652,6 +1821,8 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		clickButton(context, "Presets…");
 		waitForScreenTitle(context, "Presets", 120);
 		context.waitTicks(2);
+		clickSelectionRow(context, 0, presetRowIndex(context, "Beta"));
+		clickSelectionRow(context, 0, presetRowIndex(context, "1.7"));
 		clickSelectionRow(context, 0, presetRowIndex(context, "Beta 1.7.3"));
 		context.waitTicks(2);
 		boolean blocksHeader = selectionRowNarrationStartsWith(context, "Blocks (");
@@ -1685,6 +1856,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		clickButton(context, "Presets…");
 		waitForScreenTitle(context, "Presets", 120);
 		context.waitTicks(2);
+		clickButton(context, "Custom");
 		clickSelectionRow(context, 0, presetRowIndex(context, "HT Test"));
 		context.waitTicks(2);
 		clickButton(context, "Overwrite");
@@ -2054,12 +2226,94 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				}
 			}
 			recordScreenshot(context, step, screenshots);
+			checkSandstonePixels(context, failures, step);
+			boolean weeklyFixtures = HistoricalCatalog.get().textureVariants().stream()
+					.anyMatch(variant -> variant.id().equals("sandstone_top_texture_je2_png"));
+			List<String> labels = weeklyFixtures
+					? List.of("18w43a", "18w44a", "18w47a", "18w50a", "current (", "vanilla (default)", "18w47a")
+					: List.of("current (", "vanilla (default)");
+			if (!weeklyFixtures) checkSkipped(step, "weekly_faces", "Optional wiki fixtures absent");
+			for (String label : labels) {
+				int option = findVariantRowIndex(context, 1, label);
+				check(failures, step, "option_" + label, option >= 0, "row=" + option);
+				if (option < 0) continue;
+				clickVariantRow(context, option);
+				context.waitTicks(3);
+				if (label.startsWith("18w")) {
+					int je = switch (label) {
+						case "18w43a" -> 2;
+						case "18w44a" -> 3;
+						case "18w47a" -> 4;
+						default -> 5;
+					};
+					for (String face : List.of("top", "bottom")) {
+						String expectedId = "sandstone_" + face + "_texture_je" + Math.min(je, face.equals("top") ? 5 : 4)
+								+ (je >= 4 && face.equals("bottom") || je == 5 ? "_be2_png" : "_png");
+						check(failures, step, label + "_" + face, expectedId.equals(ModConfig.get()
+								.getTextureChoice(key.replace(".png", "_" + face + ".png"))), expectedId);
+					}
+				}
+				checkSandstonePixels(context, failures, step + "_" + label);
+				String shot = switch (label) {
+					case "18w47a" -> "mixed";
+					case "18w50a" -> "newer";
+					case "current (" -> "current";
+					case "vanilla (default)" -> "default";
+					default -> label;
+				};
+				recordScreenshot(context, step + "_" + shot, screenshots);
+			}
 		}
 		ModConfig.get().clearAll();
 		ModConfig.get().save();
 		generateOverlay(context);
 		setSearch(context, "");
 		context.waitTicks(2);
+	}
+
+	private void checkSandstonePixels(ClientGameTestContext context, List<String> failures, String step) {
+		Object preview = previewCall(context, "currentPreviewTexture");
+		generateOverlay(context);
+		String result = context.computeOnClient(client -> {
+			if (!(preview instanceof CatalogThumbnailCache.CachedPreview cached) || !cached.cubeAtlas()) return "not a cube atlas";
+			if (!(client.getTextureManager().getTexture(cached.textureId()) instanceof DynamicTexture dynamic)) return "not dynamic";
+			NativeImage atlas = dynamic.getPixels();
+			if (atlas == null || atlas.getWidth() != 64 || atlas.getHeight() != 32) return "invalid atlas size";
+			for (String suffix : List.of("", "_top", "_bottom")) {
+				String target = "minecraft:textures/block/sandstone" + suffix + ".png";
+				String id = ModConfig.get().getTextureChoice(target);
+				try {
+					byte[] bytes;
+					if (id == null) {
+						try (var stream = client.getResourceManager().open(Identifier.parse(target))) { bytes = stream.readAllBytes(); }
+					} else if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(id)) {
+						try (var stream = client.getVanillaPackResources().fullResources()
+								.getResource(PackType.CLIENT_RESOURCES, Identifier.parse(target)).get()) { bytes = stream.readAllBytes(); }
+					} else {
+						var source = HistoricalCatalog.get().textureVariant(id).orElseThrow();
+						try (var stream = HistoricalCatalog.get().openAsset(source.assetPath())) { bytes = stream.readAllBytes(); }
+					}
+					Path overlay = OverlayPackManager.overlayDirectory().resolve("assets/minecraft/" + target.substring("minecraft:".length()));
+					if (id == null ? Files.exists(overlay) : !Files.exists(overlay) || !Arrays.equals(bytes, Files.readAllBytes(overlay))) {
+						return "overlay mismatch " + target;
+					}
+					try (var source = NativeImage.read(new java.io.ByteArrayInputStream(bytes))) {
+						int left = suffix.equals("_top") ? 16 : suffix.equals("_bottom") ? 32 : 0;
+						int top = suffix.isEmpty() ? 16 : 0;
+						for (int y = 0; y < 16; y++) {
+							for (int x = 0; x < 16; x++) {
+								int pixel = source.getPixel(x * source.getWidth() / 16, y * source.getHeight() / 16);
+								for (int column = 0; column < (suffix.isEmpty() ? 4 : 1); column++) {
+									if (atlas.getPixel(left + x + column * 16, top + y) != pixel) return "pixel mismatch " + target + " " + x + "," + y;
+								}
+							}
+						}
+					}
+				} catch (Exception exception) { return target + ": " + exception; }
+			}
+			return "ok";
+		});
+		check(failures, step, "source_pixels_and_overlay", "ok".equals(result), result);
 	}
 
 	private void runReleaseDiagnostic(ClientGameTestContext context, TestSingleplayerContext sp,
@@ -2408,25 +2662,58 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				return new int[]{0, 0, 0};
 			}
 			List<AbstractSelectionList<?>> lists = selectionLists(client);
-			int builtIns = 0;
+			int folders = 0;
 			int total = 0;
 			if (!lists.isEmpty()) {
 				AbstractSelectionList<?> list = lists.get(0);
 				total = list.children().size();
-				for (Object child : list.children()) {
-					try {
-						var field = child.getClass().getDeclaredField("preset");
-						field.setAccessible(true);
-						if (field.get(child) instanceof Preset preset && preset.builtIn()) {
-							builtIns++;
-						}
-					} catch (ReflectiveOperationException ignored) {
-					}
+				for (int i = 0; i < total; i++) {
+					if (getRowNarration(list, i).contains(", folder, ")) folders++;
 				}
 			}
-			return new int[]{1, builtIns, total};
+			return new int[]{1, folders, total};
 		});
 		return result instanceof int[] info ? info : new int[]{0, 0, 0};
+	}
+
+	private String presetSelectedName(ClientGameTestContext context) {
+		return context.computeOnClient(client -> {
+			List<AbstractSelectionList<?>> lists = selectionLists(client);
+			if (lists.isEmpty()) return "";
+			Object selected = lists.get(0).getSelected();
+			return selected instanceof ObjectSelectionList.Entry<?> entry
+					? entry.getNarration().getString() : "";
+		});
+	}
+
+	private boolean presetButtonActive(ClientGameTestContext context, String label) {
+		return context.computeOnClient(client -> client.gui.screen().children().stream()
+				.filter(Button.class::isInstance).map(Button.class::cast)
+				.anyMatch(button -> button.getMessage().getString().equals(label) && button.active));
+	}
+
+	private void checkPresetLayout(ClientGameTestContext context, List<String> failures, String step) {
+		boolean valid = context.computeOnClient(client -> {
+			Screen screen = client.gui.screen();
+			List<Button> buttons = screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
+			for (AbstractSelectionList<?> list : selectionLists(client)) {
+				if (list.getX() < 8 || list.getRight() > screen.width - 8
+						|| list.getY() < 64 || list.getBottom() > screen.height - 40) return false;
+			}
+			for (Button a : buttons) {
+				if (a.getX() < 0 || a.getRight() > screen.width || a.getY() < 24 || a.getBottom() > screen.height) return false;
+				for (AbstractSelectionList<?> list : selectionLists(client)) {
+					if (a.getX() < list.getRight() && a.getRight() > list.getX() && a.getY() < list.getBottom() && a.getBottom() > list.getY()) return false;
+				}
+				if (client.font.width(a.getMessage()) > a.getWidth() - 8) return false;
+				for (Button b : buttons) {
+					if (a != b && a.getX() < b.getRight() && a.getRight() > b.getX()
+							&& a.getY() < b.getBottom() && a.getBottom() > b.getY()) return false;
+				}
+			}
+			return true;
+		});
+		check(failures, step, "preset_layout", valid, "button bounds and readable labels");
 	}
 
 	private int presetRowIndex(ClientGameTestContext context, String name) {
@@ -2437,7 +2724,8 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			}
 			AbstractSelectionList<?> list = lists.get(0);
 			for (int index = 0; index < list.children().size(); index++) {
-				if (getRowNarration(list, index).equalsIgnoreCase(name)) {
+				String narration = getRowNarration(list, index);
+				if (narration.equalsIgnoreCase(name) || narration.startsWith(name + ", folder, ")) {
 					return index;
 				}
 			}

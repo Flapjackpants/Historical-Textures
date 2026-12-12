@@ -13,6 +13,97 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BuiltInPresetsTest {
+	@Test
+	void resolvesExactRevertedAndSnapshotEvidencePerTarget() throws Exception {
+		var catalog = fixture(List.of(texture("old", "T", "1.7", "JE1"),
+				texture("new", "T", "14w32b", "JE2"), texture("future", "U", "1.9", "JE1"),
+				texture("unknown", "V", "unknown", "JE9")),
+				Map.of("14w32a", Map.of("T", "old"), "1.8.9", Map.of("T", "old"),
+						"1.8", Map.of("T", "new", "wrong", "old", "missing", "dangling")));
+		assertEquals("old", resolve(catalog, "14w32a").textureChoices().get("T"));
+		assertEquals("new", resolve(catalog, "14w32b").textureChoices().get("T"));
+		assertEquals("old", resolve(catalog, "1.8.9").textureChoices().get("T"));
+		assertEquals("old", resolve(catalog, "1.9").textureChoices().get("T"));
+		var choices = resolve(catalog, "Alpha v1.2.6").textureChoices();
+		assertEquals(Map.of("T", "old", "U", "future"), choices);
+		org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> choices.clear());
+	}
+
+	@Test
+	void datedLegacyArtAndInvalidEvidenceAreHandled() throws Exception {
+		var be = new TextureVariant("be", "be", List.of(dev.historicaltextures.catalog.CatalogEdition.BE), "",
+				"be.png", List.of("T"), "be", true, List.of("JE9"), "1.8", "", "");
+		var unmapped = new TextureVariant("unmapped", "u", List.of(), "", "u.png", List.of("U"), "u", false,
+				List.of("JE1"), "1.8", "", "");
+		var catalog = fixture(List.of(be, unmapped, texture("dated", "T", "20100110-1939", "JE1")),
+				Map.of("1.8", Map.of("T", "be", "U", "unmapped")));
+		var choices = resolve(catalog, "1.8").textureChoices();
+		assertEquals("dated", choices.get("T"));
+		assertFalse(choices.containsKey("U"));
+	}
+
+	@Test
+	void legacyBabiesRespectIntroductionExactAssetsAndModernCutoff() throws Exception {
+		String baby = "minecraft:textures/entity/cow/cow_temperate_baby.png";
+		var catalog = fixture(List.of(texture("modern", baby, "26.1", "JE1")),
+				Map.of("1.8.9", Map.of(baby, "modern")));
+		assertEquals("modern", resolve(catalog, "1.8.9").textureChoices().get(baby));
+		assertEquals("modern", resolve(catalog, "26.1").textureChoices().get(baby));
+		var empty = fixture(List.of(), Map.of());
+		assertFalse(resolve(empty, "Alpha v1.2.6").textureChoices().containsKey(baby));
+		assertFalse(resolve(empty, "1.8.9").textureChoices().containsKey(baby));
+		assertFalse(resolve(empty, "26.1").textureChoices().containsValue("legacy_baby"));
+	}
+
+	@Test
+	void verifiedObservationsBeatDatedTiesAndPriorBeatsFuture() throws Exception {
+		var catalog = fixture(List.of(texture("verified", "T", "1.7", "JE1"),
+				texture("wiki", "T", "1.8", "JE9"), texture("future", "T", "1.9", "JE10"),
+				texture("unknown", "U", "unknown", "JE1")), Map.of("1.8", Map.of("T", "verified")));
+		assertEquals("verified", resolve(catalog, "1.8").textureChoices().get("T"));
+		assertEquals("verified", resolve(catalog, "1.8.9").textureChoices().get("T"));
+		assertEquals("future", resolve(catalog, "1.9").textureChoices().get("T"));
+		assertFalse(resolve(catalog, "1.8").textureChoices().containsKey("U"));
+	}
+
+	private static HistoricalCatalog fixture(List<TextureVariant> textures, Map<String, Map<String, String>> releases) throws Exception {
+		String json = new com.google.gson.Gson().toJson(Map.of("variants", textures, "releaseChoices", releases));
+		var method = HistoricalCatalog.class.getDeclaredMethod("parseStream", java.io.InputStream.class,
+				Class.forName("dev.historicaltextures.catalog.LocalVersionCatalog"));
+		method.setAccessible(true);
+		return (HistoricalCatalog) method.invoke(null, new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)), null);
+	}
+
+	private static Preset resolve(HistoricalCatalog catalog, String version) throws Exception {
+		return BuiltInPresets.resolve(catalog, dev.historicaltextures.catalog.HistoricalVersion.parse(version).orElseThrow());
+	}
+	@Test
+	void versionsCombineOnlyRealJavaEvidenceAndDeduplicateAliases() {
+		var versions = BuiltInPresets.versions(List.of(
+				texture("alpha", "T", "a1.2.6", "JE1"),
+				texture("alias", "T", "Alpha v1.2.6", "JE2"),
+				texture("wiki", "T", "14w32b", "JE1"),
+				texture("be", "T", "1.9", "BE1"),
+				texture("unknown", "T", "preview", "JE1")),
+				Map.of("1.8.9", Map.of("T", "direct"), "14w32a", Map.of("T", "wiki"), "1.12.2", Map.of()));
+		assertEquals(List.of("Alpha v1.2.6", "14w32a", "14w32b", "1.8.9"),
+				versions.stream().map(dev.historicaltextures.catalog.HistoricalVersion::id).toList());
+		org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> versions.clear());
+	}
+
+	@Test
+	void versionsRequireMappedTargetsAndJavaEdition() {
+		var be = new TextureVariant("be", "be.png", List.of(dev.historicaltextures.catalog.CatalogEdition.BE), "",
+				"be.png", List.of("T"), "be", true, List.of(), "1.9", "", "");
+		var unmapped = new TextureVariant("unmapped", "u.png", List.of(), "", "u.png", List.of("T"),
+				"u", false, List.of("JE1"), "1.10", "", "");
+		var noTargets = new TextureVariant("empty", "e.png", List.of(), "", "e.png", List.of(),
+				"e", true, List.of("JE1"), "1.11", "", "");
+		assertTrue(BuiltInPresets.versions(List.of(be, unmapped, noTargets), Map.of()).isEmpty());
+		var catalog = HistoricalCatalog.get();
+		assertEquals(BuiltInPresets.versions(catalog.textureVariants(), catalog.releaseChoices()), BuiltInPresets.versions(catalog));
+	}
+
 	private static TextureVariant texture(String id, String target, String javaVersion, String... jeTags) {
 		return new TextureVariant(
 				id,
@@ -85,12 +176,12 @@ class BuiltInPresetsTest {
 	}
 
 	@Test
-	void targetsWithoutEligibleVariantsAreAbsent() {
+	void targetsWithoutEarlierVariantsUseFirstKnownArt() {
 		TextureVariant only = texture("u_late", "U", "18w43a", "JE3");
 		List<Preset> presets = BuiltInPresets.create(List.of(only), List.of());
-		assertFalse(presetNamed(presets, "Beta 1.7.3").textureChoices().containsKey("U"));
-		assertFalse(presetNamed(presets, "1.12.2").textureChoices().containsKey("U"));
-		assertFalse(presetNamed(presets, "1.13.2").textureChoices().containsKey("U"));
+		assertEquals("u_late", presetNamed(presets, "Beta 1.7.3").textureChoices().get("U"));
+		assertEquals("u_late", presetNamed(presets, "1.12.2").textureChoices().get("U"));
+		assertEquals("u_late", presetNamed(presets, "1.13.2").textureChoices().get("U"));
 	}
 
 	@Test

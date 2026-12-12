@@ -8,6 +8,7 @@ import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.SoundFolders;
 import dev.historicaltextures.catalog.SoundVariant;
 import dev.historicaltextures.catalog.TextureTarget;
+import dev.historicaltextures.catalog.TextureTargetKind;
 import dev.historicaltextures.catalog.TextureTargetRegistry;
 import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.client.CatalogThumbnailCache;
@@ -309,7 +310,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		}
 		for (TextureVariant variant : variants) {
 			CatalogThumbnailCache.preload(variant.id(), variant.assetPath());
-			Component label = Component.literal(variant.versionLabel());
+			Component label = Component.literal(TextureTargetRegistry.versionLabel(variant));
 			Component subtitle = subtitleForVariant(variant.textureTags(), variant.label());
 			entries.add(new VariantEntry(label, subtitle, variant.id(), variant, target.configKey()));
 		}
@@ -351,7 +352,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 				currentChoices.put(member, HistoricalCatalog.CURRENT_VARIANT_ID);
 			}
 		}
-		if (!currentChoices.isEmpty()) {
+		if (!currentChoices.isEmpty() && (target.kind() != TextureTargetKind.OTHER || currentChoices.size() == target.members().size())) {
 			entries.add(currentEntry(target, currentChoices, target.members()));
 		}
 		for (TextureGroups.GroupVersion version : versions) {
@@ -370,7 +371,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			));
 		}
 		if (versions.isEmpty()) {
-			emptyVariantHint = Component.literal("No historical variants in catalog for this block.");
+			emptyVariantHint = Component.literal("No complete historical variants in catalog for this target.");
 		} else {
 			emptyVariantHint = null;
 		}
@@ -510,7 +511,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			return null;
 		}
 		return HistoricalCatalog.get().textureVariant(choice)
-				.map(TextureVariant::versionLabel)
+				.map(TextureTargetRegistry::versionLabel)
 				.orElse(choice);
 	}
 
@@ -843,7 +844,9 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		VariantEntry variantEntry = selectedVariantEntry();
 		if (variantEntry != null && variantEntry.groupChoices != null && selectedTarget != null
 				&& selectedTarget.isGroup() && previewShape() == VariantPreviewRenderer.Shape.CUBE) {
-			var atlas = CatalogThumbnailCache.getCube(selectedTarget.registryId().getPath(), variantEntry.groupChoices);
+			var atlas = variantEntry.groupChoices.isEmpty()
+					? CatalogThumbnailCache.getDefaultCube(selectedTarget.registryId().getPath(), selectedTarget.members())
+					: CatalogThumbnailCache.getCube(selectedTarget.registryId().getPath(), variantEntry.groupChoices);
 			if (atlas.isPresent()) {
 				return atlas.get();
 			}

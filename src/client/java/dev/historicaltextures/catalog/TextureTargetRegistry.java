@@ -62,6 +62,13 @@ public final class TextureTargetRegistry {
 		return String.join(" ", words);
 	}
 
+	public static String versionLabel(TextureVariant variant) {
+		String label = variant.versionLabel();
+		if (variant.editions().equals(List.of(CatalogEdition.BE)) && !label.startsWith("Bedrock ")) return "Bedrock " + label;
+		if (variant.editions().equals(List.of(CatalogEdition.LCE)) && !label.startsWith("Console ")) return "Console " + label;
+		return label;
+	}
+
 	public static List<TextureTarget> blockTargets() {
 		blockTargets = cached(blockTargets, TextureTargetRegistry::buildBlockTargets, "block texture targets");
 		return blockTargets;
@@ -183,6 +190,25 @@ public final class TextureTargetRegistry {
 	}
 
 	public static List<TextureGroups.GroupVersion> groupVersions(String configKey) {
+		if ("group:historical_textures:gui/panorama".equals(configKey)) {
+			var catalog = HistoricalCatalog.get();
+			List<TextureGroups.GroupVersion> result = new ArrayList<>();
+			catalog.releaseChoices().entrySet().stream()
+					.filter(entry -> HistoricalVersion.parseBuild(entry.getKey()).isPresent())
+					.sorted(Comparator.<Map.Entry<String, Map<String, String>>>comparingInt(entry -> HistoricalVersion.parseBuild(entry.getKey()).orElseThrow().edition().ordinal())
+							.thenComparingLong(entry -> HistoricalVersion.parseBuild(entry.getKey()).orElseThrow().order()))
+					.forEach(entry -> {
+						Map<String, String> choices = new LinkedHashMap<>();
+						for (String member : panoramaMembers()) {
+							String id = entry.getValue().get(member);
+							if (id == null || catalog.textureVariant(id).filter(v -> v.mapped() && v.targets().contains(member)
+									&& v.editions().contains(HistoricalVersion.parseBuild(entry.getKey()).orElseThrow().edition())).isEmpty()) return;
+							choices.put(member, id);
+						}
+						result.add(new TextureGroups.GroupVersion(HistoricalVersion.parseBuild(entry.getKey()).orElseThrow().label(), 0, choices));
+					});
+			return List.copyOf(result);
+		}
 		if (groupVersions == null) {
 			blockTargets();
 		}
@@ -246,7 +272,18 @@ public final class TextureTargetRegistry {
 			}
 			byPath.putIfAbsent(target, new TextureTarget(target, null, TextureTargetKind.OTHER, otherLabel(target)));
 		}
+		if (panoramaMembers().stream().anyMatch(byPath::containsKey)) {
+			panoramaMembers().forEach(byPath::remove);
+			TextureTarget panorama = new TextureTarget(panoramaMembers().getFirst(),
+					Identifier.fromNamespaceAndPath(HistoricalTextures.MOD_ID, "gui/panorama"), TextureTargetKind.OTHER,
+					"Title Screen Panorama", panoramaMembers());
+			byPath.put(panorama.configKey(), panorama);
+		}
 		return sorted(byPath);
+	}
+
+	private static List<String> panoramaMembers() {
+		return java.util.stream.IntStream.range(0, 6).mapToObj(face -> "minecraft:textures/gui/title/background/panorama_" + face + ".png").toList();
 	}
 
 	private static boolean isOtherTarget(String target) {
@@ -392,6 +429,23 @@ public final class TextureTargetRegistry {
 
 	private static String otherLabel(String target) {
 		String path = stripPrefix(stripPrefix(target, "minecraft:"), "textures/");
+		String gui = switch (path) {
+			case "gui/title/minecraft.png" -> "Title Screen Logo";
+			case "gui/title/minceraft.png" -> "Title Screen Logo (Minceraft)";
+			case "gui/title/edition.png" -> "Edition Logo";
+			case "gui/title/background/panorama_overlay.png" -> "Panorama Overlay";
+			case "gui/sprites/widget/button.png" -> "Button (Normal)";
+			case "gui/sprites/widget/button_highlighted.png" -> "Button (Highlighted)";
+			case "gui/sprites/widget/button_disabled.png" -> "Button (Disabled)";
+			case "gui/sprites/tooltip/background.png" -> "Inventory Tooltip Background";
+			case "gui/sprites/tooltip/frame.png" -> "Inventory Tooltip Frame";
+			case "gui/sprites/container/slot_highlight_front.png" -> "Slot Highlight (Front)";
+			case "gui/sprites/container/slot_highlight_back.png" -> "Slot Highlight (Back)";
+			default -> null;
+		};
+		if (gui != null) return gui;
+		if (path.matches("gui/title/background/panorama_[0-5]\\.png")) return "Title Screen Panorama (Face " + path.charAt(path.length() - 5) + ")";
+		if (path.startsWith("gui/")) return java.util.Arrays.stream(path.substring(0, path.length() - 4).split("/")).map(TextureTargetRegistry::humanize).collect(java.util.stream.Collectors.joining(" / "));
 		int slash = path.indexOf('/');
 		if (slash < 0) {
 			return humanize(path);

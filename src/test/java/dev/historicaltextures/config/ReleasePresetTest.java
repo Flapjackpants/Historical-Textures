@@ -55,7 +55,8 @@ class ReleasePresetTest {
 		assertFalse(beta.soundChoices().values().stream().flatMap(List::stream).anyMatch(id -> id.contains("2023_mob_vote")));
 		assertNotNull(choice(beta, "block/birch_log_top"));
 		assertNotNull(choice(beta, "block/spruce_log_top"));
-		assertNull(choice(presets.getFirst(), "block/birch_log_top"));
+		assertEquals("release_block_birch_log_top_ffb081a8215d419f", choice(presets.getFirst(), "block/birch_log_top"));
+		assertFalse(catalog.releaseChoices().get("Alpha v1.2.6").containsKey("minecraft:textures/block/birch_log_top.png"));
 		assertNotNull(choice(presets.getLast(), "entity/cow/cow_warm_baby"));
 	}
 
@@ -91,8 +92,9 @@ class ReleasePresetTest {
 	}
 
 	@Test
-	void releaseArtCoversAllThreeFacesButDoesNotBackdateNewBlocks() throws Exception {
-		assertNull(choice(presets.getFirst(), "block/sandstone"));
+	void releaseArtCoversAllThreeFacesWithFirstKnownFallback() throws Exception {
+		assertEquals("release_block_sandstone_b3c12f74c756a006", choice(presets.getFirst(), "block/sandstone"));
+		assertFalse(catalog.releaseChoices().get("Alpha v1.2.6").containsKey("minecraft:textures/block/sandstone.png"));
 		for (Preset preset : presets.subList(1, presets.size())) {
 			for (String suffix : List.of("", "_top", "_bottom")) {
 				String id = choice(preset, "block/sandstone" + suffix);
@@ -103,7 +105,8 @@ class ReleasePresetTest {
 				}
 			}
 		}
-		assertNull(choice(presets.get(4), "block/red_sandstone"));
+		assertEquals("release_block_red_sandstone_3f94de6decfa1df6", choice(presets.get(4), "block/red_sandstone"));
+		assertFalse(catalog.releaseChoices().get("1.6.4").containsKey("minecraft:textures/block/red_sandstone.png"));
 		assertNotNull(choice(presets.get(5), "block/red_sandstone"));
 	}
 
@@ -115,7 +118,8 @@ class ReleasePresetTest {
 		}
 		assertNotNull(choice(last, "entity/villager/villager"));
 		assertTrue(catalog.textureVariant("villager_texture_je1_png").isEmpty());
-		assertNull(choice(presets.get(1), "entity/villager/villager"));
+		assertEquals("release_entity_villager_villager_f96cc96f8bec253d", choice(presets.get(1), "entity/villager/villager"));
+		assertFalse(catalog.releaseChoices().get("Beta 1.7.3").containsKey("minecraft:textures/entity/villager/villager.png"));
 	}
 
 	@Test
@@ -129,8 +133,12 @@ class ReleasePresetTest {
 				assertTrue(variant.targets().contains(choice.getKey()), choice.toString());
 			}
 		}
-		assertNull(choice(presets.getFirst(), "block/emerald_block"));
-		assertNull(choice(presets.get(1), "item/blaze_powder"));
+		assertEquals("release_block_emerald_block_153af9ebc2b3aed9", choice(presets.getFirst(), "block/emerald_block"));
+		String blaze = catalog.textureVariant("blaze_powder_je1_png").isPresent()
+				? "blaze_powder_je1_png" : "release_item_blaze_powder_b4447d40a764613b";
+		assertEquals(blaze, choice(presets.get(1), "item/blaze_powder"));
+		assertFalse(catalog.releaseChoices().get("Alpha v1.2.6").containsKey("minecraft:textures/block/emerald_block.png"));
+		assertFalse(catalog.releaseChoices().get("Beta 1.7.3").containsKey("minecraft:textures/item/blaze_powder.png"));
 		assertEquals("legacy_baby", choice(presets.getLast(), "entity/cow/cow_temperate_baby"));
 		assertNull(choice(presets.getFirst(), "entity/cow/cow_temperate_baby"));
 	}

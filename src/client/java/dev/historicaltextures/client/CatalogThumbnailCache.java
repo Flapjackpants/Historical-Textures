@@ -16,11 +16,13 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public final class CatalogThumbnailCache {
 	private static final Map<String, CachedPreview> CACHE = new HashMap<>();
+	private static final String DEFAULT_FACE = "resource";
 
 	private CatalogThumbnailCache() {
 	}
@@ -50,16 +52,15 @@ public final class CatalogThumbnailCache {
 		try (var sides = face(side, choices.get(side)); var up = face(top, choices.get(top));
 				var down = face(bottom, choices.get(bottom))) {
 			int size = sides.getWidth();
-			if (sides.getHeight() != size || up.getWidth() != size || up.getHeight() != size
-					|| down.getWidth() != size || down.getHeight() != size) {
+			if (!squareFace(sides) || !squareFace(up) || !squareFace(down)) {
 				return Optional.empty();
 			}
 			NativeImage atlas = new NativeImage(size * 4, size * 2, true);
 			for (int column = 0; column < 4; column++) {
-				sides.copyRect(atlas, 0, 0, column * size, size, size, size, false, false);
+				copyFace(sides, atlas, column * size, size, size);
 			}
-			up.copyRect(atlas, 0, 0, size, 0, size, size, false, false);
-			down.copyRect(atlas, 0, 0, size * 2, 0, size, size, false, false);
+			copyFace(up, atlas, size, 0, size);
+			copyFace(down, atlas, size * 2, 0, size);
 			return Optional.of(register(key, "preview/" + sanitizeId(key), atlas));
 		} catch (IOException exception) {
 			HistoricalTextures.LOGGER.debug("Could not load cube faces for {}", block, exception);
@@ -67,8 +68,31 @@ public final class CatalogThumbnailCache {
 		}
 	}
 
+	public static Optional<CachedPreview> getDefaultCube(String block, List<String> members) {
+		Map<String, String> faces = new HashMap<>();
+		for (String member : members) faces.put(member, DEFAULT_FACE);
+		return getCube(block, faces);
+	}
+
+	private static boolean squareFace(NativeImage image) {
+		return image.getWidth() > 0 && image.getWidth() <= 1024 && image.getHeight() == image.getWidth();
+	}
+
+	private static void copyFace(NativeImage source, NativeImage atlas, int left, int top, int size) {
+		for (int y = 0; y < size; y++) {
+			for (int x = 0; x < size; x++) {
+				atlas.setPixel(left + x, top + y,
+						source.getPixel(x * source.getWidth() / size, y * source.getHeight() / size));
+			}
+		}
+	}
+
 	private static NativeImage face(String path, String id) throws IOException {
-		if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(id)) {
+		if (DEFAULT_FACE.equals(id)) {
+			try (var stream = Minecraft.getInstance().getResourceManager().getResourceOrThrow(Identifier.parse(path)).open()) {
+				return NativeImage.read(stream);
+			}
+		} else if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(id)) {
 			var supplier = Minecraft.getInstance().getVanillaPackResources().fullResources()
 					.getResource(PackType.CLIENT_RESOURCES, Identifier.parse(path));
 			if (supplier != null) {

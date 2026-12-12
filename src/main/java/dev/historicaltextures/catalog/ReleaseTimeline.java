@@ -2,6 +2,7 @@ package dev.historicaltextures.catalog;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,6 +18,7 @@ public final class ReleaseTimeline {
 	private static final Pattern PRERELEASE_MARKER = Pattern.compile(".*(pre[- ]?release|prerelease|release candidate|-pre\\d*| pre\\d*| rc\\d*|preview).*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern RELEASE = Pattern.compile("^(\\d+)\\.(\\d+)(?:\\.(\\d+))?$");
 	private static final Pattern SNAPSHOT = Pattern.compile("^(\\d{2})w(\\d{2})([a-zA-Z])?$");
+	private static final Pattern MODERN_SNAPSHOT = Pattern.compile("^(26\\.[1-3])-snapshot-([1-9]\\d{0,3})$", Pattern.CASE_INSENSITIVE);
 	private static final Pattern DIGITS = Pattern.compile("\\d+");
 
 	private static final int FIRST_INDEV_DATE = 20091223;
@@ -151,6 +153,10 @@ public final class ReleaseTimeline {
 		if (snapshot.matches()) {
 			return snapshotKey(snapshot);
 		}
+		Matcher modern = MODERN_SNAPSHOT.matcher(value);
+		if (modern.matches()) {
+			return releaseKey(modern.group(1)) - 1;
+		}
 
 		return -1;
 	}
@@ -202,14 +208,25 @@ public final class ReleaseTimeline {
 	}
 
 	private static int snapshotKey(Matcher snapshot) {
+		return snapshotTarget(snapshot.group()).map(version -> releaseKey(version) - 1).orElse(-1);
+	}
+
+	static Optional<String> snapshotTarget(String value) {
+		Matcher snapshot = SNAPSHOT.matcher(value);
+		if (!snapshot.matches() || snapshot.group(3) == null) {
+			return Optional.empty();
+		}
 		int year = 2000 + Integer.parseInt(snapshot.group(1));
 		int week = Integer.parseInt(snapshot.group(2));
+		if (year < 2011 || week < 1 || week > 53) {
+			return Optional.empty();
+		}
 		LocalDate approximate = LocalDate.of(year, 1, 1).plusWeeks(week - 1);
 		for (ReleaseDate release : RELEASE_DATES) {
 			if (!release.date().isBefore(approximate)) {
-				return releaseKey(release.version()) - 1;
+				return Optional.of(release.version());
 			}
 		}
-		return 27_000_000 - 1;
+		return Optional.empty();
 	}
 }

@@ -43,6 +43,7 @@ public final class ConfirmSavePresetScreen extends Screen {
 
 	private void save() {
 		PresetStore.get().save(ModConfig.get().snapshot(presetName));
+		if (presetsScreen instanceof PresetsScreen presets) presets.selectSaved(presetName);
 		minecraft.setScreenAndShow(presetsScreen);
 	}
 

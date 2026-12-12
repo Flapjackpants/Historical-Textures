@@ -29,6 +29,7 @@ public final class HistoricalCatalog {
 	private final Map<String, SoundVariant> soundById;
 	private final Map<String, List<SoundVariant>> soundsByEvent;
 	private final Map<String, Map<String, String>> releaseChoices;
+	private LocalVersionCatalog localVersions;
 
 	private HistoricalCatalog(
 			int schemaVersion,
@@ -94,6 +95,10 @@ public final class HistoricalCatalog {
 	}
 
 	private static HistoricalCatalog parseStream(InputStream stream) {
+		return parseStream(stream, CatalogResources.reloadLocalVersions());
+	}
+
+	static HistoricalCatalog parseStream(InputStream stream, LocalVersionCatalog local) {
 		try {
 			JsonObject root = GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), JsonObject.class);
 			if (root == null) {
@@ -106,24 +111,35 @@ public final class HistoricalCatalog {
 			if (root.has("releaseChoices")) {
 				for (var release : root.getAsJsonObject("releaseChoices").entrySet()) {
 					int cutoff = ReleaseTimeline.releaseKey(release.getKey());
-					if (cutoff < 0) {
+					if (cutoff < 0 && HistoricalVersion.parseEdition(release.getKey()).isEmpty()) {
 						continue;
 					}
 					Map<String, String> choices = new HashMap<>();
 					for (var entry : release.getValue().getAsJsonObject().entrySet()) {
 						String id = entry.getValue().getAsString();
 						choices.put(entry.getKey(), id);
-						firstVerified.merge(id, release.getKey(), (prior, current) ->
+						if (HistoricalVersion.parseEdition(release.getKey()).isEmpty()) firstVerified.merge(id, release.getKey(), (prior, current) ->
 								ReleaseTimeline.releaseKey(prior) <= cutoff ? prior : current);
 					}
 					releases.put(release.getKey(), Map.copyOf(choices));
 				}
 			}
 			List<TextureVariant> textures = parseTextures(root.getAsJsonArray("variants"), firstVerified);
+			if (local != null) {
+				textures = new ArrayList<>(textures);
+				textures.addAll(local.variants());
+				for (var release : local.releaseChoices().entrySet()) {
+					Map<String, String> merged = new HashMap<>(releases.getOrDefault(release.getKey(), Map.of()));
+					merged.putAll(release.getValue());
+					releases.put(release.getKey(), Map.copyOf(merged));
+				}
+			}
 			List<SoundVariant> sounds = parseSounds(root.getAsJsonArray("soundVariants"));
 			HistoricalTextures.LOGGER.info("Loaded catalog schema {} with {} texture variants and {} sound variants",
 					schema, textures.size(), sounds.size());
-			return new HistoricalCatalog(schema, textures, sounds, releases);
+			HistoricalCatalog catalog = new HistoricalCatalog(schema, textures, sounds, releases);
+			catalog.localVersions = local;
+			return catalog;
 		} catch (Exception exception) {
 			HistoricalTextures.LOGGER.error("Failed to parse catalog", exception);
 			return empty();
@@ -290,6 +306,9 @@ public final class HistoricalCatalog {
 	}
 
 	public InputStream openAsset(String assetPath) {
+		if (assetPath != null && assetPath.startsWith("local/")) {
+			return localVersions == null ? null : localVersions.openAsset(assetPath);
+		}
 		return CatalogResources.openAsset(assetPath);
 	}
 }

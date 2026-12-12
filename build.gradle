@@ -77,6 +77,9 @@ sourceSets.main.resources.exclude(includeWiki ? 'assets/historical_textures/cata
 
 processResources {
 	dependsOn ':wiki-indexer:releaseCatalog'
+	from(project(':wiki-indexer').layout.projectDirectory.file('src/main/resources/legacy-paths.txt')) {
+		into 'assets/historical_textures/catalog'
+	}
 	from(project(':wiki-indexer').layout.buildDirectory.dir('releaseCatalog')) {
 		into 'assets/historical_textures/catalog'
 	}

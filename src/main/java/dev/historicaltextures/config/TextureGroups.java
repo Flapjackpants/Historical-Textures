@@ -1,6 +1,7 @@
 package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.ReleaseTimeline;
+import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.TextureVariant;
 
 import java.util.ArrayList;
@@ -44,23 +45,31 @@ public final class TextureGroups {
 			Map<String, Map<String, String>> releases) {
 		List<String> memberList = List.copyOf(members);
 		Map<String, List<TextureVariant>> eligibleByMember = new LinkedHashMap<>();
-		Set<Integer> keys = new TreeSet<>();
-		Map<Integer, String> releaseLabels = new TreeMap<>();
-		for (var entry : releases.entrySet()) {
-			if (memberList.stream().anyMatch(entry.getValue()::containsKey)) {
-				int key = ReleaseTimeline.releaseKey(entry.getKey());
-				releaseLabels.put(key, entry.getKey());
-				keys.add(key);
+		Map<Long, String> labels = new TreeMap<>();
+		Map<String, Map<String, String>> javaReleases = new LinkedHashMap<>();
+		for (var release : releases.entrySet()) {
+			if (order(release.getKey()) < 0) continue;
+			Map<String, String> choices = new TreeMap<>();
+			release.getValue().forEach((target, id) -> {
+				if (variantsByTarget.getOrDefault(target, List.of()).stream().anyMatch(variant -> variant.id().equals(id)
+						&& variant.mapped() && BuiltInPresets.isJavaVariant(variant))) choices.put(target, id);
+			});
+			if (!choices.isEmpty()) javaReleases.put(release.getKey(), choices);
+		}
+		for (var entry : javaReleases.entrySet()) {
+			if (order(entry.getKey()) >= 0 && memberList.stream().anyMatch(entry.getValue()::containsKey)) {
+				labels.merge(order(entry.getKey()), entry.getKey(), (a, b) -> a.compareTo(b) <= 0 ? a : b);
 			}
 		}
-		boolean completeSetAvailable = releases.values().stream().anyMatch(release -> release.keySet().containsAll(memberList));
+		boolean completeSetAvailable = javaReleases.entrySet().stream()
+				.anyMatch(entry -> entry.getValue().keySet().containsAll(memberList));
 		for (String member : memberList) {
 			List<TextureVariant> eligible = new ArrayList<>();
 			for (TextureVariant variant : variantsByTarget.getOrDefault(member, List.of())) {
 				if (BuiltInPresets.isJavaVariant(variant)
-						&& ReleaseTimeline.releaseKey(variant.javaVersion()) >= 0) {
+						&& order(variant.javaVersion()) >= 0) {
 					eligible.add(variant);
-					keys.add(ReleaseTimeline.releaseKey(variant.javaVersion()));
+					labels.merge(order(variant.javaVersion()), variant.javaVersion(), (a, b) -> a.compareTo(b) <= 0 ? a : b);
 				}
 			}
 			eligibleByMember.put(member, eligible);
@@ -68,34 +77,33 @@ public final class TextureGroups {
 
 		List<GroupVersion> versions = new ArrayList<>();
 		Map<String, String> previous = null;
-		for (int key : keys) {
-			Map<String, String> choices = new TreeMap<>();
-			String release = releaseLabels.getOrDefault(key, "");
-			var verified = releases.getOrDefault(release, Map.of());
-			TextureVariant labelVariant = null;
+		Map<String, String> state = new TreeMap<>();
+		for (var event : labels.entrySet()) {
+			long key = event.getKey();
 			for (String member : memberList) {
-				List<TextureVariant> eligible = eligibleByMember.get(member);
-				TextureVariant best = BuiltInPresets.bestTexture(eligible, key);
-				if (verified.containsKey(member)) {
-					choices.put(member, verified.get(member));
-				} else if (best != null) {
-					choices.put(member, best.id());
-				}
-				for (TextureVariant variant : eligible) {
-					if (ReleaseTimeline.releaseKey(variant.javaVersion()) == key
-							&& (labelVariant == null || variant.id().compareTo(labelVariant.id()) < 0)) {
-						labelVariant = variant;
-					}
-				}
+				TextureVariant best = BuiltInPresets.bestTexture(eligibleByMember.get(member).stream()
+						.filter(variant -> order(variant.javaVersion()) == key).toList(), Integer.MAX_VALUE);
+				if (best != null) state.put(member, best.id());
 			}
+			javaReleases.entrySet().stream().filter(entry -> order(entry.getKey()) == key)
+					.sorted(Map.Entry.comparingByKey()).forEach(entry -> entry.getValue().forEach((member, id) -> {
+						if (memberList.contains(member)) state.put(member, id);
+					}));
+			Map<String, String> choices = new TreeMap<>(state);
 			if (choices.equals(previous) || (completeSetAvailable && choices.size() < memberList.size())) {
 				continue;
 			}
-			String label = labelVariant == null ? release : labelVariant.javaVersion();
-			versions.add(new GroupVersion(label, key, choices));
+			String label = event.getValue();
+			versions.add(new GroupVersion(label, ReleaseTimeline.releaseKey(label), choices));
 			previous = choices;
 		}
 		return List.copyOf(versions);
+	}
+
+	private static long order(String label) {
+		if (HistoricalVersion.parseEdition(label).isPresent()) return -1;
+		long precise = HistoricalVersion.orderOf(label);
+		return precise >= 0 ? precise : ReleaseTimeline.releaseKey(label) * 1_000_000_000L;
 	}
 
 	public static boolean matches(GroupVersion version, List<String> members, Function<String, String> currentChoice) {

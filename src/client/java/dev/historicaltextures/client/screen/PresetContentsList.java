@@ -54,6 +54,7 @@ final class PresetContentsList extends ColumnList<PresetContentsList.Entry> {
 				TextureTargetRegistry.otherTargets())) {
 			for (TextureTarget target : targets) {
 				targetNames.putIfAbsent(target.configKey(), target.displayName());
+				for (String member : target.members()) targetNames.putIfAbsent(member, target.displayName());
 			}
 		}
 	}
@@ -130,7 +131,7 @@ final class PresetContentsList extends ColumnList<PresetContentsList.Entry> {
 			return "Current (" + SharedConstants.getCurrentVersion().name() + ")";
 		}
 		String version = HistoricalCatalog.get().textureVariant(variantId)
-				.map(TextureVariant::versionLabel)
+				.map(TextureTargetRegistry::versionLabel)
 				.orElse(variantId);
 		return version == null ? "" : version;
 	}

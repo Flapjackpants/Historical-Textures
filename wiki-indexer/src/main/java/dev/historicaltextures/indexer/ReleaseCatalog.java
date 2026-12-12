@@ -119,6 +119,11 @@ public final class ReleaseCatalog {
 			clients.put(release.version(), release.client(Path.of(args[0]), Boolean.parseBoolean(args[4])));
 		}
 		try (ZipFile modern = new ZipFile(args[1]); ZipFile reference = new ZipFile(clients.get("1.13.2").toFile())) {
+			List<String> targets = modern.stream().filter(entry -> !entry.isDirectory()).map(entry -> entry.getName())
+					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/") || name.startsWith(ROOT + "entity/") || name.startsWith(ROOT + "gui/"))
+					.filter(name -> name.endsWith(".png"))
+					.map(name -> name.substring(ROOT.length(), name.length() - 4)).distinct().sorted().toList();
+			Files.writeString(output.resolve("modern-targets.txt"), String.join("\n", targets) + "\n", StandardCharsets.UTF_8);
 			List<String> paths = reference.stream().map(entry -> entry.getName())
 					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/"))
 					.filter(name -> name.endsWith(".png") && reference.getEntry(name + ".mcmeta") == null)

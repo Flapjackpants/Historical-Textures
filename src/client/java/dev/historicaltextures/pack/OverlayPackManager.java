@@ -225,6 +225,11 @@ public final class OverlayPackManager {
 				return false;
 			}
 			copyTo(input, destination);
+			if (variant.assetPath().startsWith("local/")) {
+				try (InputStream metadata = HistoricalCatalog.get().openAsset(variant.assetPath() + ".mcmeta")) {
+					if (metadata != null) copyTo(metadata, destination.resolveSibling(destination.getFileName() + ".mcmeta"));
+				}
+			}
 			HistoricalTextures.LOGGER.debug("Wrote overlay texture {}", destination.toAbsolutePath());
 			writeLegacyFiles(root, variant, targetPath);
 			writeVillagerHoodMcmeta(destination, relative);

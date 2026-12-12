@@ -1,6 +1,8 @@
 package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.HistoricalCatalog;
+import dev.historicaltextures.catalog.HistoricalVersion;
+import dev.historicaltextures.catalog.CatalogEdition;
 import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import dev.historicaltextures.catalog.SoundFolders;
@@ -13,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -42,46 +45,145 @@ public final class BuiltInPresets {
 
 	private static List<Preset> create(List<TextureVariant> textures, List<SoundVariant> sounds,
 			Map<String, Map<String, String>> releases) {
-		Map<String, List<TextureVariant>> texturesByTarget = groupTexturesByTarget(textures);
-		Map<String, List<SoundVariant>> soundsByEvent = groupSoundsByEvent(sounds);
-
 		List<Preset> presets = new ArrayList<>();
-		for (int i = 0; i < CUTOFFS.size(); i++) {
-			int cutoffKey = ReleaseTimeline.releaseKey(CUTOFFS.get(i));
-			Map<String, String> verified = releases.getOrDefault(CUTOFFS.get(i), Map.of());
-			Map<String, String> textureChoices = new TreeMap<>(verified);
-			for (Map.Entry<String, List<TextureVariant>> entry : texturesByTarget.entrySet()) {
-				if (verified.containsKey(entry.getKey())) {
-					continue;
-				}
-				TextureVariant best = bestTexture(entry.getValue(), cutoffKey);
-				if (best != null) {
-					textureChoices.put(entry.getKey(), best.id());
-				}
-			}
-			if (!verified.isEmpty()) {
-				for (var baby : LegacyBabies.entries()) {
-					if (hasLegacyBaby(baby.emfModel(), cutoffKey)) {
-						textureChoices.put(baby.babyTexture(), LegacyBabies.VARIANT_ID);
-					}
-				}
-			}
-			Map<String, List<String>> soundChoices = new TreeMap<>();
-			if (cutoffKey >= 0 && cutoffKey < SOUNDS_UNTIL_KEY) {
-				for (Map.Entry<String, List<SoundVariant>> entry : soundsByEvent.entrySet()) {
-					SoundVariant best = bestSound(entry.getValue(), cutoffKey);
-					if (best != null) {
-						soundChoices.put(entry.getKey(), folderIds(entry.getValue(), best));
-					}
-				}
-			}
-			presets.add(new Preset(CUTOFFS.get(i).replace("Alpha v", "Alpha "), textureChoices, soundChoices, true, true));
+		for (String cutoff : CUTOFFS) {
+			presets.add(resolve(textures, sounds, releases, HistoricalVersion.parse(cutoff).orElseThrow()));
 		}
 		return List.copyOf(presets);
 	}
 
+	public static Preset resolve(HistoricalCatalog catalog, HistoricalVersion version) {
+		return resolve(catalog.textureVariants(), catalog.soundVariants(), catalog.releaseChoices(), version);
+	}
+
+	private record Observation(TextureVariant variant, long order, boolean verified, CatalogEdition edition) {}
+
+	private static Preset resolve(List<TextureVariant> textures, List<SoundVariant> sounds,
+			Map<String, Map<String, String>> releases, HistoricalVersion version) {
+		Map<String, TextureVariant> byId = new LinkedHashMap<>();
+		Map<String, Long> orders = new LinkedHashMap<>();
+		Map<String, Observation> prior = new LinkedHashMap<>();
+		Map<String, Observation> later = new LinkedHashMap<>();
+		for (TextureVariant variant : textures) {
+			if (!variant.mapped() || !supportsEdition(variant, version.edition())) continue;
+			byId.put(variant.id(), variant);
+			long order = version.edition() == CatalogEdition.JE
+					? orders.computeIfAbsent(variant.javaVersion(), HistoricalVersion::orderOf)
+					: editionDate(variant, version.edition()).map(HistoricalVersion::order).orElse(-1L);
+			if (order < 0) continue;
+			for (String target : variant.targets()) {
+				observe(target, new Observation(variant, order, false, version.edition()), version.order(), prior, later);
+			}
+		}
+		for (var release : releases.entrySet()) {
+			Optional<HistoricalVersion> build = HistoricalVersion.parseBuild(release.getKey());
+			if (build.isPresent() && build.get().edition() != version.edition()) continue;
+			long order = version.edition() == CatalogEdition.JE
+					? orders.computeIfAbsent(release.getKey(), HistoricalVersion::orderOf)
+					: build.filter(v -> v.edition() == version.edition()).map(HistoricalVersion::order).orElse(-1L);
+			if (order < 0) continue;
+			for (var choice : release.getValue().entrySet()) {
+				TextureVariant variant = byId.get(choice.getValue());
+				if (variant != null && variant.targets().contains(choice.getKey())) {
+					observe(choice.getKey(), new Observation(variant, order, true, version.edition()), version.order(), prior, later);
+				}
+			}
+		}
+		Map<String, String> choices = new TreeMap<>();
+		later.forEach((target, observation) -> choices.put(target, observation.variant().id()));
+		prior.forEach((target, observation) -> choices.put(target, observation.variant().id()));
+		int cutoff = ReleaseTimeline.releaseKey(version.id());
+		boolean verifiedHistory = prior.values().stream().anyMatch(Observation::verified);
+		if (version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("26.1")) {
+			for (var baby : LegacyBabies.entries()) {
+				Observation exact = prior.get(baby.babyTexture());
+				if (exact != null && exact.order() == version.order()) continue;
+				if (hasLegacyBaby(baby.emfModel(), cutoff) && verifiedHistory) {
+					choices.put(baby.babyTexture(), LegacyBabies.VARIANT_ID);
+				} else if (!hasLegacyBaby(baby.emfModel(), cutoff)) {
+					choices.remove(baby.babyTexture());
+				}
+			}
+		}
+		Map<String, List<String>> soundChoices = new TreeMap<>();
+		if (version.edition() == CatalogEdition.JE && cutoff >= 0 && cutoff < SOUNDS_UNTIL_KEY) {
+			for (var entry : groupSoundsByEvent(sounds).entrySet()) {
+				SoundVariant best = bestSound(entry.getValue(), cutoff);
+				if (best != null) soundChoices.put(entry.getKey(), folderIds(entry.getValue(), best));
+			}
+		}
+		return new Preset(version.label(), choices, soundChoices, true, true);
+	}
+
+	private static void observe(String target, Observation candidate, long cutoff,
+			Map<String, Observation> prior, Map<String, Observation> later) {
+		boolean before = candidate.order() <= cutoff;
+		Map<String, Observation> pool = before ? prior : later;
+		Observation best = pool.get(target);
+		if (best == null || (before ? candidate.order() > best.order() : candidate.order() < best.order())
+				|| candidate.order() == best.order() && preferred(candidate, best)) {
+			pool.put(target, candidate);
+		}
+	}
+
+	private static boolean preferred(Observation candidate, Observation best) {
+		if (candidate.verified() != best.verified()) return candidate.verified();
+		int je = maxTag(candidate.variant().textureTags(), candidate.edition());
+		int bestJe = maxTag(best.variant().textureTags(), best.edition());
+		return je > bestJe || je == bestJe && candidate.variant().id().compareTo(best.variant().id()) < 0;
+	}
+
 	public static List<Preset> create(HistoricalCatalog catalog) {
 		return create(catalog.textureVariants(), catalog.soundVariants(), catalog.releaseChoices());
+	}
+
+	public static List<HistoricalVersion> versions(HistoricalCatalog catalog) {
+		return versions(catalog.textureVariants(), catalog.releaseChoices());
+	}
+
+	static List<HistoricalVersion> versions(List<TextureVariant> textures, Map<String, Map<String, String>> releases) {
+		Map<String, HistoricalVersion> versions = new LinkedHashMap<>();
+		for (var release : releases.entrySet()) {
+			if (!release.getValue().isEmpty()) {
+				HistoricalVersion.parseBuild(release.getKey()).filter(version -> version.edition() == CatalogEdition.JE
+						|| textures.stream().anyMatch(variant -> variant.mapped() && supportsEdition(variant, version.edition())
+								&& variant.targets().stream().anyMatch(target -> variant.id().equals(release.getValue().get(target)))))
+						.ifPresent(version -> versions.put(version.id(), version));
+			}
+		}
+		for (TextureVariant variant : textures) {
+			if (variant.mapped() && !variant.targets().isEmpty()) {
+				for (CatalogEdition edition : List.of(CatalogEdition.BE, CatalogEdition.LCE)) {
+					editionDate(variant, edition).ifPresent(version -> versions.put(version.id(), version));
+				}
+			}
+			boolean javaEdition = variant.editions() == null || variant.editions().isEmpty()
+					|| variant.editions().contains(CatalogEdition.JE);
+			if (variant.mapped() && !variant.targets().isEmpty() && javaEdition && isJavaVariant(variant)) {
+				HistoricalVersion.parse(variant.javaVersion()).ifPresent(version -> versions.put(version.id(), version));
+			}
+		}
+		return versions.values().stream().sorted(Comparator.comparing(HistoricalVersion::edition).thenComparingLong(HistoricalVersion::order)
+				.thenComparing(HistoricalVersion::id)).toList();
+	}
+
+	private static boolean supportsEdition(TextureVariant variant, CatalogEdition edition) {
+		if (edition == CatalogEdition.JE) return isJavaVariant(variant);
+		if (edition == CatalogEdition.LCE) return variant.editions() != null && variant.editions().contains(CatalogEdition.LCE);
+		if (variant.editions() != null && variant.editions().contains(CatalogEdition.LCE)) return false;
+		if (variant.textureTags() != null && variant.textureTags().stream().anyMatch(tag -> tag != null && tag.matches("(?i)TU[0-9]+"))) return false;
+		return variant.editions() != null && variant.editions().contains(CatalogEdition.BE)
+				|| editionDate(variant, CatalogEdition.BE).isPresent();
+	}
+
+	private static Optional<HistoricalVersion> editionDate(TextureVariant variant, CatalogEdition edition) {
+		if (edition == CatalogEdition.LCE) {
+			if (variant.editions() == null || !variant.editions().contains(CatalogEdition.LCE)) return Optional.empty();
+			return HistoricalVersion.parseEdition(variant.displayVersion()).filter(v -> v.edition() == CatalogEdition.LCE);
+		}
+		if (variant.editions() != null && variant.editions().contains(CatalogEdition.LCE)
+				|| variant.textureTags() != null && variant.textureTags().stream().anyMatch(tag -> tag != null && tag.matches("(?i)TU[0-9]+"))) return Optional.empty();
+		return HistoricalVersion.parseEdition("Bedrock " + variant.bedrockVersion()).filter(v -> v.edition() == CatalogEdition.BE);
 	}
 
 	private static boolean hasLegacyBaby(String model, int cutoff) {
@@ -98,16 +200,6 @@ public final class BuiltInPresets {
 			default -> null;
 		};
 		return first != null && cutoff >= ReleaseTimeline.releaseKey(first);
-	}
-
-	private static Map<String, List<TextureVariant>> groupTexturesByTarget(List<TextureVariant> textures) {
-		Map<String, List<TextureVariant>> byTarget = new LinkedHashMap<>();
-		for (TextureVariant variant : textures) {
-			for (String target : variant.targets()) {
-				byTarget.computeIfAbsent(target, key -> new ArrayList<>()).add(variant);
-			}
-		}
-		return byTarget;
 	}
 
 	private static Map<String, List<SoundVariant>> groupSoundsByEvent(List<SoundVariant> sounds) {
@@ -144,6 +236,8 @@ public final class BuiltInPresets {
 	}
 
 	public static boolean isJavaVariant(TextureVariant variant) {
+		if (variant.editions() != null && !variant.editions().isEmpty()
+				&& !variant.editions().contains(CatalogEdition.JE)) return false;
 		List<String> tags = variant.textureTags();
 		if (tags == null || tags.isEmpty()) {
 			return true;
@@ -157,12 +251,18 @@ public final class BuiltInPresets {
 	}
 
 	private static int maxJeTag(List<String> textureTags) {
+		return maxTag(textureTags, CatalogEdition.JE);
+	}
+
+	private static int maxTag(List<String> textureTags, CatalogEdition edition) {
 		int best = -1;
 		if (textureTags != null) {
 			for (String tag : textureTags) {
-				Matcher matcher = JE_TAG.matcher(tag == null ? "" : tag);
+				Matcher matcher = (edition == CatalogEdition.JE ? JE_TAG : Pattern.compile(edition == CatalogEdition.BE ? "BE(\\d+)" : "TU(\\d+)"))
+						.matcher(tag == null ? "" : tag);
 				if (matcher.matches()) {
-					best = Math.max(best, Integer.parseInt(matcher.group(1)));
+					try { best = Math.max(best, Integer.parseInt(matcher.group(1))); }
+					catch (NumberFormatException ignored) { }
 				}
 			}
 		}

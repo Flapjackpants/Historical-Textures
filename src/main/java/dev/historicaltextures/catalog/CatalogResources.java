@@ -11,6 +11,12 @@ public final class CatalogResources {
 	private static final String CATALOG_JSON = "assets/historical_textures/catalog/catalog.json";
 	private static final String CATALOG_ROOT = "assets/historical_textures/catalog/";
 	private static final String LEGACY_MODELS_ROOT = "assets/historical_textures/legacy_models/";
+	private static volatile LocalVersionCatalog localVersions;
+
+	static LocalVersionCatalog reloadLocalVersions() {
+		localVersions = LocalVersionCatalog.runtime();
+		return localVersions;
+	}
 
 	private CatalogResources() {
 	}
@@ -27,6 +33,11 @@ public final class CatalogResources {
 		if (assetPath == null || assetPath.isBlank()) {
 			return null;
 		}
+		if (assetPath.startsWith("local/")) {
+			LocalVersionCatalog local = localVersions;
+			return local == null ? null : local.openAsset(assetPath);
+		}
+		if (assetPath.contains("..")) return null;
 		String normalized = assetPath.replace('\\', '/');
 		while (normalized.startsWith("/")) {
 			normalized = normalized.substring(1);

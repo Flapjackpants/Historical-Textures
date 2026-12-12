@@ -142,6 +142,40 @@ class TextureGroupsTest {
 	}
 
 	@Test
+	void legacyLabelsStillWorkAndBedrockOnlyFacesAreExcluded() {
+		var versions = TextureGroups.versions(List.of(TOP), Map.of(TOP, List.of(
+				variant("legacy", TOP, "Deep Dark Experimental Snapshot", "JE1"),
+				variant("bedrock", TOP, "1.19", "BE2"),
+				variant("console", TOP, "1.19", "TU1"))));
+		assertEquals(List.of(new TextureGroups.GroupVersion("Deep Dark Experimental Snapshot",
+				dev.historicaltextures.catalog.ReleaseTimeline.releaseKey("Deep Dark Experimental Snapshot"),
+				Map.of(TOP, "legacy"))), versions);
+	}
+
+	@Test
+	void weeklyStatesCarryFacesAndVerifiedReversionsWithoutFutureArt() {
+		String bottom = "bottom";
+		Map<String, List<TextureVariant>> variants = Map.of(
+				TOP, List.of(variant("t1", TOP, "Beta 1.2", "JE1"),
+						variant("t2", TOP, "18w43a", "JE2"), variant("t3", TOP, "18w44a", "JE3"),
+						variant("t4", TOP, "18w47a", "JE4"), variant("t5", TOP, "18w50a", "JE5")),
+				SIDE, List.of(variant("s1", SIDE, "Beta 1.2", "JE1")),
+				bottom, List.of(variant("b2", bottom, "18w43a", "JE2"),
+						variant("b3", bottom, "18w44a", "JE3"), variant("b4", bottom, "18w47a", "JE4")));
+		var versions = TextureGroups.versions(List.of(TOP, SIDE, bottom), variants,
+				Map.of("18w48a", Map.of(TOP, "t2")));
+		assertEquals(List.of("Beta 1.2", "18w43a", "18w44a", "18w47a", "18w48a", "18w50a"),
+				versions.stream().map(TextureGroups.GroupVersion::label).toList());
+		assertEquals(Map.of(TOP, "t1", SIDE, "s1"), versions.get(0).choices());
+		for (int index = 1; index <= 3; index++) {
+			assertEquals(Map.of(TOP, "t" + (index + 1), SIDE, "s1", bottom, "b" + (index + 1)),
+					versions.get(index).choices());
+		}
+		assertEquals(Map.of(TOP, "t2", SIDE, "s1", bottom, "b4"), versions.get(4).choices());
+		assertEquals(Map.of(TOP, "t5", SIDE, "s1", bottom, "b4"), versions.get(5).choices());
+	}
+
+	@Test
 	void matchesComparesEveryMemberChoice() {
 		TextureGroups.GroupVersion version = new TextureGroups.GroupVersion(
 				"v", 1, Map.of(TOP, "top_a"));
