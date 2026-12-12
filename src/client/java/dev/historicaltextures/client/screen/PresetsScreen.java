@@ -45,6 +45,7 @@ public final class PresetsScreen extends Screen {
 	private Button applyButton;
 	private Button overwriteButton;
 	private Button deleteButton;
+	private Button exportButton;
 	private String selectedPresetName;
 
 	public PresetsScreen(Screen parent) {
@@ -68,7 +69,7 @@ public final class PresetsScreen extends Screen {
 			historicalSelection = null;
 		}
 		boolean leaves = custom || family != null;
-		boolean twoRows = width < 540;
+		boolean twoRows = width < 640;
 		int tabWidth = 80;
 		int tabX = 8;
 		Button historicalTab = addRenderableWidget(Button.builder(Component.literal("Historical"), b -> switchTab(false))
@@ -77,6 +78,16 @@ public final class PresetsScreen extends Screen {
 		Button customTab = addRenderableWidget(Button.builder(Component.literal("Custom"), b -> switchTab(true))
 				.bounds(tabX + tabWidth + 4, 26, tabWidth, 20).build());
 		customTab.active = !custom;
+		Button importButton = addRenderableWidget(Button.builder(Component.literal("Import…"), b ->
+				minecraft.setScreenAndShow(new ImportPackScreen(this, catalog, PresetStore.get())))
+				.bounds(176, 26, 64, 20).build());
+		importButton.active = custom;
+		exportButton = addRenderableWidget(Button.builder(Component.literal("Export"), b -> {
+			Preset selected = selectedPreset();
+			if (selected != null && !selected.textureChoices().isEmpty()) {
+				minecraft.setScreenAndShow(PackTransferScreen.export(this, selected));
+			}
+		}).bounds(244, 26, 64, 20).build());
 		Button snapshotButton = addRenderableWidget(Button.builder(Component.literal("Snapshots: " + (snapshots ? "ON" : "OFF")), b -> {
 			snapshots = !snapshots;
 			if (!snapshots && versions.stream().anyMatch(v -> v.label().equals(historicalSelection) && v.snapshot())) {
@@ -250,6 +261,7 @@ public final class PresetsScreen extends Screen {
 		applyButton.active = selected != null;
 		overwriteButton.active = selected != null && !selected.builtIn();
 		deleteButton.active = selected != null && !selected.builtIn();
+		exportButton.active = selected != null && !selected.textureChoices().isEmpty();
 	}
 
 	private void applySelected() {

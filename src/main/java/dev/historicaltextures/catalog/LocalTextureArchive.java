@@ -141,7 +141,7 @@ public final class LocalTextureArchive {
 		return new LocalTextureArchive(index("modern-targets.txt"), index("legacy-paths.txt"));
 	}
 
-	private static List<String> index(String name) throws IOException {
+	static List<String> index(String name) throws IOException {
 		try (var input = LocalTextureArchive.class.getResourceAsStream("/assets/historical_textures/catalog/" + name)) {
 			if (input == null) throw new IOException("Missing bundled texture index: " + name);
 			return new String(input.readAllBytes(), StandardCharsets.UTF_8).lines().filter(line -> !line.isBlank()).toList();
@@ -215,7 +215,7 @@ public final class LocalTextureArchive {
 		return new Report(matched, unmatched, incompatible);
 	}
 
-	private static boolean safe(String path) {
+	static boolean safe(String path) {
 		return !path.startsWith("/") && !path.contains("\\") && !path.contains(":") && !path.contains("\u0000")
 				&& java.util.Arrays.stream(path.split("/", -1)).noneMatch(part -> part.isEmpty() || part.equals(".") || part.equals(".."));
 	}
@@ -322,7 +322,7 @@ public final class LocalTextureArchive {
 		return output.toByteArray();
 	}
 
-	private static void guiMetadata(byte[] bytes) throws IOException {
+	static void guiMetadata(byte[] bytes) throws IOException {
 		try {
 			String text = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
 			var reader = new JsonReader(new StringReader(text));
@@ -360,7 +360,7 @@ public final class LocalTextureArchive {
 		} catch (RuntimeException exception) { throw new IOException("Malformed GUI metadata", exception); }
 	}
 
-	private static BufferedImage image(byte[] png) throws IOException {
+	static BufferedImage image(byte[] png) throws IOException {
 		try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(png))) {
 			var readers = ImageIO.getImageReaders(input);
 			if (!readers.hasNext()) throw new IOException("Invalid PNG");
@@ -387,7 +387,7 @@ public final class LocalTextureArchive {
 		if (MOBS.containsValue(target.substring("entity/".length())) && (width % 64 != 0 || height * 2 != width)) throw new IOException("Invalid legacy mob dimensions");
 	}
 
-	private static void animation(byte[] bytes, int width, int height, boolean square) throws IOException {
+	static void animation(byte[] bytes, int width, int height, boolean square) throws IOException {
 		try {
 			String text = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
 					.onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
@@ -423,7 +423,7 @@ public final class LocalTextureArchive {
 		}
 	}
 
-	private static void validateJson(JsonReader reader, int depth) throws IOException {
+	static void validateJson(JsonReader reader, int depth) throws IOException {
 		if (depth > 16) throw new IOException("Metadata nesting limit");
 		switch (reader.peek()) {
 			case BEGIN_OBJECT -> {

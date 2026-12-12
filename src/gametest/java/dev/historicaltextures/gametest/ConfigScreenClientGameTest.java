@@ -198,10 +198,15 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				TextureTargetRegistry.reload();
 				ModConfig.get().clearAll();
 			});
+			context.runOnClient(client -> {
+				try { PresetPackExportTest.run(); }
+				catch (java.io.IOException exception) { throw new AssertionError("Preset export smoke failed", exception); }
+			});
 			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
 			context.waitTicks(5);
 			clickButton(context, "Presets…");
 			check(failures, "editions", "initial_java_eras", presetScreenInfo(context)[2] == 4, Arrays.toString(presetScreenInfo(context)));
+			check(failures, "transfer", "folder_export_disabled", !presetButtonActive(context, "Export") && !presetButtonActive(context, "Import…"), "Historical folder controls");
 			clickButton(context, "Bedrock: OFF");
 			check(failures, "editions", "bedrock_independent", presetRowIndex(context, "Bedrock") >= 0 && presetRowIndex(context, "Console") < 0, "Bedrock only");
 			clickButton(context, "Console: OFF");
@@ -228,6 +233,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			clickSelectionRow(context, 0, presetRowIndex(context, "Console TU12"));
 			check(failures, "editions", "console_contents", presetSelectedName(context).equals("Console TU12") && selectionRowNarrationStartsWith(context, "Title Screen Logo"), presetSelectedName(context));
 			recordScreenshot(context, "editions_console", screenshots);
+			runTransferSmoke(context, failures, screenshots, window);
 			clickButton(context, "Custom");
 			check(failures, "editions", "custom_filters_disabled", !presetButtonActive(context, "Snapshots: ON") && !presetButtonActive(context, "Bedrock: OFF") && !presetButtonActive(context, "Console: ON"), "all disabled");
 			clickButton(context, "Historical");
@@ -2690,6 +2696,150 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		return context.computeOnClient(client -> client.gui.screen().children().stream()
 				.filter(Button.class::isInstance).map(Button.class::cast)
 				.anyMatch(button -> button.getMessage().getString().equals(label) && button.active));
+	}
+
+	private void runTransferSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots, int[] window) throws Exception {
+		Path packs = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("resourcepacks").toAbsolutePath();
+		if (!packs.toString().contains("build/run/clientGameTest/")) throw new AssertionError("Transfer requires isolated runner");
+		var before = ModConfig.get().snapshot("Before transfer");
+		var originalNames = PresetStore.get().userPresets().stream().map(Preset::name).toList();
+		var owned = new ArrayList<Path>();
+		Files.createDirectories(packs);
+		Set<Path> existing;
+		try (var paths = Files.list(packs)) { existing = paths.collect(java.util.stream.Collectors.toSet()); }
+		var enabled = context.computeOnClient(client -> List.copyOf(client.options.resourcePacks));
+		Map<String, byte[]> overlay = new java.util.HashMap<>();
+		if (Files.isDirectory(OverlayPackManager.overlayDirectory())) {
+			try (var paths = Files.walk(OverlayPackManager.overlayDirectory())) {
+				for (Path path : paths.filter(Files::isRegularFile).toList()) overlay.put(OverlayPackManager.overlayDirectory().relativize(path).toString(), Files.readAllBytes(path));
+			}
+		}
+		try {
+			if (!presetButtonActive(context, "Export")) throw new AssertionError("Selected Console leaf needs Export");
+			clickButton(context, "Export");
+			context.waitFor(client -> client.gui.screen().getTitle().getString().equals("Export complete"));
+			recordScreenshot(context, "transfer_export", screenshots);
+			Path exported;
+			try (var paths = Files.list(packs)) { exported = paths.filter(p -> !existing.contains(p) && p.getFileName().toString().startsWith("Historical-Console_TU12") && p.toString().endsWith(".zip")).findFirst().orElseThrow(); }
+			owned.add(exported);
+			clickButton(context, "Done");
+			clickButton(context, "Custom");
+			check(failures, "transfer", "import_empty", presetButtonActive(context, "Import…"), "Custom import enabled");
+			Path folder = Files.createTempDirectory(packs, "Transfer mixed ");
+			owned.add(folder);
+			Path foreign = Files.createTempDirectory(packs, "Transfer foreign ");
+			owned.add(foreign);
+			try (var zip = new java.util.zip.ZipFile(exported.toFile())) {
+				String known = "assets/minecraft/textures/gui/sprites/tooltip/background.png";
+				for (String name : List.of(known, known + ".mcmeta")) {
+					Path target = folder.resolve(name);
+					Files.createDirectories(target.getParent());
+					try (var input = zip.getInputStream(zip.getEntry(name))) { Files.copy(input, target); }
+				}
+				String changed = "assets/minecraft/textures/gui/title/minecraft.png";
+				java.awt.image.BufferedImage image;
+				try (var input = zip.getInputStream(zip.getEntry(changed))) { image = javax.imageio.ImageIO.read(input); }
+				image.setRGB(0, 0, image.getRGB(0, 0) ^ 1);
+				for (Path root : List.of(folder, foreign)) {
+					Path target = root.resolve(changed);
+					Files.createDirectories(target.getParent());
+					javax.imageio.ImageIO.write(image, "png", target.toFile());
+				}
+			}
+			Path corrupt = Files.createTempFile(packs, "Transfer corrupt ", ".zip");
+			owned.add(corrupt);
+			Files.writeString(corrupt, "invalid zip");
+			Path mixedZip = Files.createTempFile(packs, "Transfer mixed ", ".zip");
+			owned.add(mixedZip);
+			try (var zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(mixedZip)); var paths = Files.walk(folder)) {
+				for (Path path : paths.filter(Files::isRegularFile).toList()) {
+					zip.putNextEntry(new java.util.zip.ZipEntry(folder.relativize(path).toString().replace('\\', '/')));
+					Files.copy(path, zip);
+					zip.closeEntry();
+				}
+			}
+			clickButton(context, "Import…");
+			context.waitFor(client -> selectionLists(client).get(0).children().size() >= 5);
+			recordScreenshot(context, "transfer_picker", screenshots);
+			check(failures, "transfer", "picker_disabled", !presetButtonActive(context, "Import"), "select first");
+			clickButton(context, "Cancel");
+			check(failures, "transfer", "cancel", !ModConfig.get().hasChoices(), "cancel preserves live choices");
+			clickButton(context, "Import…");
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitFor(client -> client.gui.screen().getTitle().getString().equals("Presets"));
+			for (Path input : List.of(mixedZip, folder, foreign, corrupt, exported, exported)) {
+				int presetCount = PresetStore.get().userPresets().size();
+				String previousSelection = presetSelectedName(context);
+				clickButton(context, "Import…");
+				context.waitFor(client -> selectionLists(client).get(0).children().size() >= 5);
+				clickSelectionRow(context, 0, presetRowIndex(context, input.getFileName().toString()));
+				if (input.equals(mixedZip)) context.getInput().pressKey(InputConstants.KEY_RETURN);
+				else clickButton(context, "Import");
+				context.waitFor(client -> !client.gui.screen().getTitle().getString().equals("Import pack") && !client.gui.screen().getTitle().getString().equals("Importing pack"));
+				String shot = input.equals(folder) || input.equals(mixedZip) ? "mixed" : input.equals(foreign) ? "zero" : input.equals(corrupt) ? "error" : "import";
+				recordScreenshot(context, "transfer_" + shot, screenshots);
+				if (input.equals(folder) || input.equals(foreign)) {
+					context.getInput().resizeWindow(640, 480);
+					context.waitTicks(5);
+					recordScreenshot(context, "transfer_" + shot + "_narrow", screenshots);
+					context.getInput().resizeWindow(window[0], window[1]);
+					context.waitTicks(5);
+				}
+				String message = context.computeOnClient(client -> {
+					try { var field = client.gui.screen().getClass().getDeclaredField("message"); field.setAccessible(true); return field.get(client.gui.screen()).toString(); }
+					catch (ReflectiveOperationException exception) { throw new AssertionError(exception); }
+				});
+				check(failures, "transfer", shot, input.equals(folder) || input.equals(mixedZip) ? message.startsWith("Added 1 texture to") && message.contains("Skipped 1 unsupported texture.") : input.equals(foreign) ? message.contains("No matching textures. No preset created.") : input.equals(corrupt) ? message.contains("Could not import pack") : message.startsWith("Added 9 textures to"), message);
+				clickButton(context, "Done");
+				boolean noSave = input.equals(foreign) || input.equals(corrupt);
+				if (noSave) check(failures, "transfer", "selection_retained", presetSelectedName(context).equals(previousSelection), previousSelection);
+				check(failures, "transfer", "saved_count", PresetStore.get().userPresets().size() == presetCount + (noSave ? 0 : 1), input.getFileName().toString());
+				if (input.equals(folder) || input.equals(mixedZip)) {
+					Preset mixed = PresetStore.get().userPresets().stream().filter(p -> p.name().equals(presetSelectedName(context))).findFirst().orElseThrow();
+					check(failures, "transfer", "mixed_target", mixed.textureChoices().keySet().equals(Set.of(InterfaceFixtures.TOOLTIP)) && mixed.soundChoices().isEmpty(), mixed.textureChoices().toString());
+				}
+			}
+			String savedName = presetSelectedName(context);
+			Preset saved = new PresetStore(dev.historicaltextures.GamePaths.presetsFile()).userPresets().stream().filter(p -> p.name().equals(savedName)).findFirst().orElseThrow();
+			Preset consolePreset = BuiltInPresets.resolve(HistoricalCatalog.get(), BuiltInPresets.versions(HistoricalCatalog.get()).stream().filter(v -> v.label().equals("Console TU12")).findFirst().orElseThrow());
+			check(failures, "transfer", "reloaded", saved.textureChoices().equals(consolePreset.textureChoices()) && saved.textureChoices().size() == 9 && saved.soundChoices().isEmpty() && savedName.endsWith("(2)"), savedName);
+			recordScreenshot(context, "transfer_custom", screenshots);
+			context.getInput().resizeWindow(640, 480);
+			context.waitTicks(5);
+			checkPresetLayout(context, failures, "transfer_narrow");
+			recordScreenshot(context, "transfer_narrow", screenshots);
+			clickButton(context, "Import…");
+			context.waitFor(client -> selectionLists(client).get(0).children().size() >= 5);
+			recordScreenshot(context, "transfer_picker_narrow", screenshots);
+			clickButton(context, "Cancel");
+			clickButton(context, "Export");
+			context.waitFor(client -> client.gui.screen().getTitle().getString().equals("Export complete"));
+			recordScreenshot(context, "transfer_result_narrow", screenshots);
+			try (var paths = Files.list(packs)) { owned.addAll(paths.filter(p -> !existing.contains(p) && p.getFileName().toString().startsWith("Historical-" + savedName.replaceAll("[^A-Za-z0-9_-]+", "_"))).toList()); }
+			clickButton(context, "Done");
+			check(failures, "transfer", "unapplied", ModConfig.get().textureChoices().equals(before.textureChoices()) && ModConfig.get().soundChoices().equals(before.soundChoices()), "transfer leaves active settings untouched");
+			check(failures, "transfer", "enabled_unchanged", enabled.equals(context.computeOnClient(client -> List.copyOf(client.options.resourcePacks))), "enabled packs unchanged");
+			for (var entry : overlay.entrySet()) check(failures, "transfer", "overlay_unchanged", Arrays.equals(entry.getValue(), Files.readAllBytes(OverlayPackManager.overlayDirectory().resolve(entry.getKey()))), entry.getKey());
+			Files.delete(exported);
+			clickButton(context, "Apply");
+			waitForPresetApply(context);
+			check(failures, "transfer", "applied", ModConfig.get().textureChoices().equals(saved.textureChoices()), "saved choices applied after source removal");
+			Path output = OverlayPackManager.overlayDirectory().resolve("assets/minecraft/textures/gui/sprites/tooltip/background.png");
+			check(failures, "transfer", "pixels_metadata", javax.imageio.ImageIO.read(output.toFile()).getRGB(0, 0) == 0xff48a0d0 && Files.isRegularFile(Path.of(output + ".mcmeta")), output.toString());
+			context.runOnClient(client -> { ModConfig.get().applyPreset(before); ModConfig.get().save(); OverlayPackManager.applyChoices(true); });
+			waitForPresetApply(context);
+			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
+			clickButton(context, "Presets…");
+			clickButton(context, "Console: OFF");
+			clickButton(context, "Snapshots: OFF");
+			clickSelectionRow(context, 0, presetRowIndex(context, "Console"));
+			clickSelectionRow(context, 0, presetRowIndex(context, "Title Updates"));
+			clickSelectionRow(context, 0, presetRowIndex(context, "Console TU12"));
+		} finally {
+			context.getInput().resizeWindow(window[0], window[1]);
+			context.runOnClient(client -> { for (Preset preset : List.copyOf(PresetStore.get().userPresets())) if (!originalNames.contains(preset.name())) PresetStore.get().delete(preset.name()); });
+			for (Path root : owned) if (Files.exists(root)) { try (var paths = Files.walk(root)) { for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path); } }
+		}
 	}
 
 	private void checkPresetLayout(ClientGameTestContext context, List<String> failures, String step) {

@@ -5,17 +5,19 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import dev.historicaltextures.GamePaths;
 import dev.historicaltextures.HistoricalTextures;
+import dev.historicaltextures.catalog.PresetPackReader;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public final class PresetStore {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -38,20 +40,55 @@ public final class PresetStore {
 		return instance;
 	}
 
-	public List<Preset> userPresets() {
+	public synchronized List<Preset> userPresets() {
 		return presets.stream()
 				.filter(preset -> !preset.builtIn())
 				.sorted(Comparator.comparing(Preset::name, String.CASE_INSENSITIVE_ORDER))
 				.toList();
 	}
 
-	public void save(Preset preset) {
+	public synchronized void save(Preset preset) {
 		presets.removeIf(existing -> existing.name().equalsIgnoreCase(preset.name()));
 		presets.add(preset);
 		persist();
 	}
 
-	public boolean delete(String name) {
+	public synchronized Optional<Preset> createImported(String suggestedName, PresetPackReader.Result result) throws IOException {
+		if (result.textureChoices().isEmpty()) {
+			return Optional.empty();
+		}
+		String cleaned = suggestedName.replaceAll("§.?", "");
+		StringBuilder safe = new StringBuilder();
+		cleaned.codePoints()
+				.filter(codePoint -> !Character.isISOControl(codePoint) && Character.getType(codePoint) != Character.FORMAT)
+				.forEach(safe::appendCodePoint);
+		String stem = safe.toString().strip();
+		if (stem.isBlank()) {
+			stem = "Imported Pack";
+		}
+		String name = truncateName(stem, 32);
+		for (int suffix = 2; exists(name); suffix++) {
+			String ending = " (" + suffix + ")";
+			name = truncateName(stem, 32 - ending.length()) + ending;
+		}
+		Preset preset = new Preset(name, result.textureChoices(), Map.of(), result.hideVillagerHood(), false);
+		List<Preset> proposed = new ArrayList<>(presets);
+		proposed.add(preset);
+		persist(proposed);
+		presets.add(preset);
+		return Optional.of(preset);
+	}
+
+	private static String truncateName(String name, int limit) {
+		int end = Math.min(name.length(), limit);
+		if (end > 0 && end < name.length() && Character.isHighSurrogate(name.charAt(end - 1))
+				&& Character.isLowSurrogate(name.charAt(end))) {
+			end--;
+		}
+		return name.substring(0, end);
+	}
+
+	public synchronized boolean delete(String name) {
 		boolean removed = presets.removeIf(preset -> preset.name().equalsIgnoreCase(name));
 		if (removed) {
 			persist();
@@ -59,7 +96,7 @@ public final class PresetStore {
 		return removed;
 	}
 
-	public boolean exists(String name) {
+	public synchronized boolean exists(String name) {
 		return presets.stream().anyMatch(preset -> preset.name().equalsIgnoreCase(name));
 	}
 
@@ -93,19 +130,39 @@ public final class PresetStore {
 
 	private void persist() {
 		try {
-			Files.createDirectories(file.getParent());
-			if (unreadableFile && Files.isRegularFile(file)) {
-				Path backup = file.resolveSibling(file.getFileName() + ".bak");
-				Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-				unreadableFile = false;
-			}
-			FileData data = new FileData();
-			data.presets = presets.stream().map(PresetStore::toData).toList();
-			try (Writer writer = Files.newBufferedWriter(file)) {
-				GSON.toJson(data, writer);
-			}
+			persist(presets);
 		} catch (IOException exception) {
 			HistoricalTextures.LOGGER.error("Failed to save presets file", exception);
+		}
+	}
+
+	private void persist(List<Preset> proposed) throws IOException {
+		Path target = file.toAbsolutePath();
+		Path temporary = null;
+		try {
+			if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
+					&& !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
+				throw new IOException("Preset target must be a regular file: " + target);
+			}
+			FileData data = new FileData();
+			data.presets = proposed.stream().map(PresetStore::toData).toList();
+			String json = GSON.toJson(data);
+			Files.createDirectories(target.getParent());
+			temporary = Files.createTempFile(target.getParent(), ".presets-", ".tmp");
+			Files.writeString(temporary, json);
+			if (unreadableFile && Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
+				Path backup = target.resolveSibling(target.getFileName() + ".bak");
+				Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+			}
+			Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+			temporary = null;
+			unreadableFile = false;
+		} catch (RuntimeException exception) {
+			throw new IOException("Could not serialize or persist presets to " + target, exception);
+		} finally {
+			if (temporary != null) {
+				Files.deleteIfExists(temporary);
+			}
 		}
 	}
 

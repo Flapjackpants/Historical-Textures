@@ -8,6 +8,7 @@ import java.util.zip.*;
 
 final class LocalTextureSource implements AutoCloseable {
 	private static final int ENTRY_LIMIT = 100_000;
+	private static final long BYTE_LIMIT = 256L * 1024 * 1024;
 	private final Path directory;
 	private final ZipFile zip;
 	private final Set<String> names;
@@ -48,6 +49,31 @@ final class LocalTextureSource implements AutoCloseable {
 		} catch (IOException | RuntimeException exception) { close(); throw exception; }
 	}
 	Set<String> names() { return names; }
+	void validatePack() throws IOException {
+		long remaining = BYTE_LIMIT;
+		for (String name : names) {
+			String checked = name.endsWith("/") ? name.substring(0, name.length() - 1) : name;
+			if (!LocalTextureArchive.safe(checked)) throw new IOException("Unsafe pack path: " + name);
+			if (zip != null) {
+				long size = zip.getEntry(name).getSize();
+				if (size < 0 || size > remaining) throw new IOException("Invalid or oversized resource pack");
+				remaining -= size;
+			}
+		}
+		if (directory != null) {
+			try (var paths = Files.walk(directory, 32)) {
+				var iterator = paths.iterator();
+				int count = 0;
+				while (iterator.hasNext()) {
+					Path path = iterator.next();
+					if (++count > ENTRY_LIMIT) throw new IOException("Too many directory entries");
+					if (Files.isSymbolicLink(path)) throw new IOException("Symlink pack entry");
+					if (!path.equals(directory) && (!LocalTextureArchive.safe(directory.relativize(path).toString().replace(path.getFileSystem().getSeparator(), "/"))
+							|| directory.relativize(path).getNameCount() >= 32 && Files.isDirectory(path))) throw new IOException("Unsafe pack directory");
+				}
+			} catch (java.io.UncheckedIOException exception) { throw exception.getCause(); }
+		}
+	}
 	boolean contains(String name) { return names.contains(name); }
 	byte[] bytes(String name, int limit) throws IOException {
 		if (!contains(name)) throw new IOException("Missing texture entry");
@@ -65,7 +91,7 @@ final class LocalTextureSource implements AutoCloseable {
 	}
 	private byte[] counted(byte[] bytes) throws IOException {
 		bytesRead += bytes.length;
-		if (bytesRead > 256L * 1024 * 1024) throw new LocalTextureArchive.ArchiveReadException("Texture input byte limit exceeded", null);
+		if (bytesRead > BYTE_LIMIT) throw new LocalTextureArchive.ArchiveReadException("Texture input byte limit exceeded", null);
 		return bytes;
 	}
 	@Override public void close() throws IOException { if (zip != null) zip.close(); }

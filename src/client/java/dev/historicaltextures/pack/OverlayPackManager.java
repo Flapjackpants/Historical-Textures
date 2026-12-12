@@ -133,22 +133,29 @@ public final class OverlayPackManager {
 		if (config.textureChoices().isEmpty() && config.soundChoices().isEmpty()) {
 			return ApplyResult.empty();
 		}
+		return writePack(root, config, catalog, true);
+	}
 
+	static ApplyResult writePack(Path root, ModConfig config, HistoricalCatalog catalog, boolean includeSounds) throws IOException {
 		Files.createDirectories(root.resolve("assets/minecraft/textures"));
-		Files.createDirectories(root.resolve("assets/minecraft/sounds"));
+		if (includeSounds) Files.createDirectories(root.resolve("assets/minecraft/sounds"));
 
 		int texturesWritten = 0;
 		int skipped = 0;
+		Map<String, String> writtenChoices = new java.util.HashMap<>();
 		for (Map.Entry<String, String> entry : config.textureChoices().entrySet()) {
 			String target = entry.getKey();
 			String variantId = entry.getValue();
+			if (normalizeTargetPath(target).isEmpty()) {
+				skipped++;
+				continue;
+			}
 			boolean written;
 			if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(variantId)) {
 				written = copyBuiltInTexture(root, target);
 			} else if (LegacyBabies.VARIANT_ID.equals(variantId)) {
-				written = LegacyBabies.forBabyTexture(target)
-						.map(baby -> LegacyBabyResolver.write(root, baby))
-						.orElse(false);
+				var baby = LegacyBabies.forBabyTexture(target);
+				written = baby.isPresent() && LegacyBabyResolver.write(root, baby.get(), config, catalog);
 			} else {
 				var optionalVariant = catalog.textureVariant(variantId);
 				if (optionalVariant.isEmpty()) {
@@ -165,26 +172,27 @@ public final class OverlayPackManager {
 					skipped++;
 					continue;
 				}
-				written = copyTextureVariant(root, optionalVariant.get(), target);
+				written = copyTextureVariant(root, optionalVariant.get(), target, config.hideVillagerHood(), catalog);
 			}
 			if (written) {
 				texturesWritten++;
+				writtenChoices.put(target, variantId);
 			} else {
 				skipped++;
 			}
 		}
 
-		for (String relative : LegacyTextureFixes.villagerTypeTexturesToBlank(config.textureChoices())) {
+		for (String relative : LegacyTextureFixes.villagerTypeTexturesToBlank(includeSounds ? config.textureChoices() : writtenChoices)) {
 			Path destination = root.resolve("assets/minecraft").resolve(relative);
 			Files.createDirectories(destination.getParent());
 			try (NativeImage image = new NativeImage(64, 64, true)) {
 				image.fillRect(0, 0, 64, 64, 0);
 				image.writeToFile(destination);
 			}
-			texturesWritten++;
+			if (includeSounds) texturesWritten++;
 		}
 
-		JsonObject soundsJson = buildSoundsJson(root, catalog, config);
+		JsonObject soundsJson = includeSounds ? buildSoundsJson(root, catalog, config) : new JsonObject();
 		int soundsWritten = soundsJson.size();
 		if (soundsWritten > 0) {
 			Path soundsPath = root.resolve("assets/minecraft/sounds.json");
@@ -211,7 +219,7 @@ public final class OverlayPackManager {
 		return format;
 	}
 
-	private static boolean copyTextureVariant(Path root, TextureVariant variant, String targetPath) throws IOException {
+	private static boolean copyTextureVariant(Path root, TextureVariant variant, String targetPath, boolean hideHood, HistoricalCatalog catalog) throws IOException {
 		String relative = normalizeTargetPath(targetPath);
 		if (relative.isEmpty()) {
 			HistoricalTextures.LOGGER.warn("Invalid texture target path: {}", targetPath);
@@ -219,21 +227,21 @@ public final class OverlayPackManager {
 		}
 		Path destination = root.resolve("assets/minecraft").resolve(relative);
 
-		try (InputStream input = HistoricalCatalog.get().openAsset(variant.assetPath())) {
+		try (InputStream input = catalog.openAsset(variant.assetPath())) {
 			if (input == null) {
 				HistoricalTextures.LOGGER.warn("Missing catalog asset {} for variant {}", variant.assetPath(), variant.id());
 				return false;
 			}
 			copyTo(input, destination);
 			if (variant.assetPath().startsWith("local/")) {
-				try (InputStream metadata = HistoricalCatalog.get().openAsset(variant.assetPath() + ".mcmeta")) {
+				try (InputStream metadata = catalog.openAsset(variant.assetPath() + ".mcmeta")) {
 					if (metadata != null) copyTo(metadata, destination.resolveSibling(destination.getFileName() + ".mcmeta"));
 				}
 			}
 			HistoricalTextures.LOGGER.debug("Wrote overlay texture {}", destination.toAbsolutePath());
 			writeLegacyFiles(root, variant, targetPath);
-			writeVillagerHoodMcmeta(destination, relative);
-			if (ModConfig.get().hideVillagerHood() && isVillagerHoodTarget(relative)) {
+			writeVillagerHoodMcmeta(destination, relative, hideHood);
+			if (hideHood && isVillagerHoodTarget(relative)) {
 				clearVillagerHoodPixels(destination);
 			}
 			if (LegacyTextureFixes.isCakeSideTarget(relative)) {
@@ -342,8 +350,8 @@ public final class OverlayPackManager {
 		}
 	}
 
-	private static void writeVillagerHoodMcmeta(Path destination, String relative) throws IOException {
-		if (!ModConfig.get().hideVillagerHood() || !relative.startsWith(VILLAGER_PROFESSION_PREFIX)) {
+	private static void writeVillagerHoodMcmeta(Path destination, String relative, boolean hideHood) throws IOException {
+		if (!hideHood || !relative.startsWith(VILLAGER_PROFESSION_PREFIX)) {
 			return;
 		}
 		JsonObject villager = new JsonObject();
@@ -415,12 +423,15 @@ public final class OverlayPackManager {
 		if (targetPath == null || targetPath.isBlank()) {
 			return "";
 		}
-		String relative = targetPath.trim();
+		String relative = targetPath;
 		if (relative.startsWith("minecraft:")) {
 			relative = relative.substring("minecraft:".length());
 		}
-		while (relative.startsWith("/")) {
-			relative = relative.substring(1);
+		if (!relative.matches("textures/[a-z0-9_./-]+\\.png")) {
+			return "";
+		}
+		for (String part : relative.split("/", -1)) {
+			if (part.isEmpty() || part.equals(".") || part.equals("..")) return "";
 		}
 		return relative;
 	}

@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.blaze3d.platform.NativeImage;
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.LegacyBabies;
@@ -18,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 
 import java.io.IOException;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -41,6 +41,10 @@ public final class LegacyBabyResolver {
 	 * choice when it resolves, otherwise the bundled fallback or vanilla file.
 	 */
 	public static Optional<byte[]> adultTextureBytes(LegacyBabies.Entry entry, ModConfig config) {
+		return adultTextureBytes(entry, config, HistoricalCatalog.get());
+	}
+
+	static Optional<byte[]> adultTextureBytes(LegacyBabies.Entry entry, ModConfig config, HistoricalCatalog catalog) {
 		String adultRelative = relative(entry.adultTexture());
 		if (adultRelative.isEmpty()) {
 			return Optional.empty();
@@ -48,7 +52,7 @@ public final class LegacyBabyResolver {
 		if (LegacyTextureFixes.villagerTypeTexturesToBlank(config.textureChoices()).contains(adultRelative)) {
 			return transparentPng();
 		}
-		Optional<TextureVariant> variant = adultVariant(entry, config);
+		Optional<TextureVariant> variant = adultVariant(entry, config, catalog);
 		if (variant.isPresent()) {
 			for (Map.Entry<String, String> file : legacyFiles(entry, config).entrySet()) {
 				if (adultRelative.equals(file.getKey()) && file.getKey().endsWith(".png")) {
@@ -58,7 +62,7 @@ public final class LegacyBabyResolver {
 					}
 				}
 			}
-			return readBytes(HistoricalCatalog.get().openAsset(variant.get().assetPath()));
+			return readBytes(catalog.openAsset(variant.get().assetPath()));
 		}
 		if (entry.fallbackAdultTexture() != null) {
 			Optional<byte[]> fallback = readBytes(LegacyModels.open(entry.fallbackAdultTexture()));
@@ -74,7 +78,11 @@ public final class LegacyBabyResolver {
 	 * legacy adult variant and a transform is known, else the static 1.21.11 export.
 	 */
 	public static Optional<JsonObject> babyJem(LegacyBabies.Entry entry, ModConfig config) {
-		if (entry.legacyTransform() != null && adultVariant(entry, config).isPresent()) {
+		return babyJem(entry, config, HistoricalCatalog.get());
+	}
+
+	private static Optional<JsonObject> babyJem(LegacyBabies.Entry entry, ModConfig config, HistoricalCatalog catalog) {
+		if (entry.legacyTransform() != null && adultVariant(entry, config, catalog).isPresent()) {
 			for (Map.Entry<String, String> file : legacyFiles(entry, config).entrySet()) {
 				if (file.getKey() == null || !file.getKey().endsWith(".jem")) {
 					continue;
@@ -95,9 +103,17 @@ public final class LegacyBabyResolver {
 	 * Writes the baby texture and EMF JEM into the overlay pack root.
 	 */
 	public static boolean write(Path overlayRoot, LegacyBabies.Entry entry) {
-		ModConfig config = ModConfig.get();
-		Optional<byte[]> texture = adultTextureBytes(entry, config);
-		Optional<JsonObject> jem = babyJem(entry, config);
+		try {
+			return write(overlayRoot, entry, ModConfig.get(), HistoricalCatalog.get());
+		} catch (IOException exception) {
+			HistoricalTextures.LOGGER.warn("Failed to write legacy baby {}", entry.babyTexture(), exception);
+			return false;
+		}
+	}
+
+	static boolean write(Path overlayRoot, LegacyBabies.Entry entry, ModConfig config, HistoricalCatalog catalog) throws IOException {
+		Optional<byte[]> texture = adultTextureBytes(entry, config, catalog);
+		Optional<JsonObject> jem = babyJem(entry, config, catalog);
 		if (texture.isEmpty() || jem.isEmpty()) {
 			HistoricalTextures.LOGGER.warn(
 					"Missing assets for legacy baby {} (texture={}, jem={})",
@@ -107,24 +123,19 @@ public final class LegacyBabyResolver {
 			);
 			return false;
 		}
-		try {
-			Path textureDestination = writeAsset(overlayRoot, relative(entry.babyTexture()), texture.get());
-			// Same rule as the adult overlay: historical villager art loses the modern hood.
-			if (config.hideVillagerHood()
-					&& adultVariant(entry, config).isPresent()
-					&& OverlayPackManager.isVillagerHoodTarget(relative(entry.adultTexture()))) {
-				OverlayPackManager.clearVillagerHoodPixels(textureDestination);
-			}
-			Path jemDestination = overlayRoot.resolve("assets/minecraft/optifine/cem")
-					.resolve(entry.emfModel() + ".jem");
-			Files.createDirectories(jemDestination.getParent());
-			Files.writeString(jemDestination, GSON.toJson(jem.get()));
-			HistoricalTextures.LOGGER.debug("Wrote legacy baby {}", entry.babyTexture());
-			return true;
-		} catch (IOException exception) {
-			HistoricalTextures.LOGGER.warn("Failed to write legacy baby {}", entry.babyTexture(), exception);
-			return false;
+		Path textureDestination = writeAsset(overlayRoot, relative(entry.babyTexture()), texture.get());
+		// Same rule as the adult overlay: historical villager art loses the modern hood.
+		if (config.hideVillagerHood()
+				&& adultVariant(entry, config, catalog).isPresent()
+				&& OverlayPackManager.isVillagerHoodTarget(relative(entry.adultTexture()))) {
+			OverlayPackManager.clearVillagerHoodPixels(textureDestination);
 		}
+		Path jemDestination = overlayRoot.resolve("assets/minecraft/optifine/cem")
+				.resolve(entry.emfModel() + ".jem");
+		Files.createDirectories(jemDestination.getParent());
+		Files.writeString(jemDestination, GSON.toJson(jem.get()));
+		HistoricalTextures.LOGGER.debug("Wrote legacy baby {}", entry.babyTexture());
+		return true;
 	}
 
 	private static Path writeAsset(Path overlayRoot, String relative, byte[] bytes) throws IOException {
@@ -138,14 +149,14 @@ public final class LegacyBabyResolver {
 		return LegacyModels.filesFor(entry.adultTexture(), config.getTextureChoice(entry.adultTexture()));
 	}
 
-	private static Optional<TextureVariant> adultVariant(LegacyBabies.Entry entry, ModConfig config) {
+	private static Optional<TextureVariant> adultVariant(LegacyBabies.Entry entry, ModConfig config, HistoricalCatalog catalog) {
 		String choice = config.getTextureChoice(entry.adultTexture());
 		if (choice == null
 				|| HistoricalCatalog.CURRENT_VARIANT_ID.equals(choice)
 				|| LegacyBabies.VARIANT_ID.equals(choice)) {
 			return Optional.empty();
 		}
-		return HistoricalCatalog.get().textureVariant(choice)
+		return catalog.textureVariant(choice)
 				.filter(variant -> variant.targets().contains(entry.adultTexture()));
 	}
 
@@ -187,7 +198,8 @@ public final class LegacyBabyResolver {
 			return Optional.empty();
 		}
 		try (InputStream input = stream) {
-			return Optional.of(input.readAllBytes());
+			byte[] bytes = input.readNBytes(16 * 1024 * 1024 + 1);
+			return bytes.length > 16 * 1024 * 1024 ? Optional.empty() : Optional.of(bytes);
 		} catch (IOException exception) {
 			HistoricalTextures.LOGGER.warn("Failed to read legacy baby texture", exception);
 			return Optional.empty();
@@ -195,24 +207,15 @@ public final class LegacyBabyResolver {
 	}
 
 	private static Optional<byte[]> transparentPng() {
-		Path temporary = null;
 		try {
-			temporary = Files.createTempFile("ht-baby", ".png");
-			try (NativeImage image = new NativeImage(64, 64, true)) {
-				image.fillRect(0, 0, 64, 64, 0);
-				image.writeToFile(temporary);
+			var output = new ByteArrayOutputStream();
+			try (var stream = new javax.imageio.stream.MemoryCacheImageOutputStream(output)) {
+				javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB), "png", stream);
 			}
-			return Optional.of(Files.readAllBytes(temporary));
+			return Optional.of(output.toByteArray());
 		} catch (IOException exception) {
 			HistoricalTextures.LOGGER.warn("Failed to encode transparent baby texture", exception);
 			return Optional.empty();
-		} finally {
-			if (temporary != null) {
-				try {
-					Files.deleteIfExists(temporary);
-				} catch (IOException ignored) {
-				}
-			}
 		}
 	}
 
