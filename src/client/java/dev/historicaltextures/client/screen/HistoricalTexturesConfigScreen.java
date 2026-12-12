@@ -469,6 +469,9 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private Component subtitleForVariant(List<String> textureTags, String fallbackLabel) {
 		if (textureTags != null && !textureTags.isEmpty()) {
+			if (textureTags.stream().anyMatch(tag -> tag.startsWith("TU"))) {
+				return Component.literal("Preview resource pack");
+			}
 			return Component.literal(String.join(" / ", textureTags));
 		}
 		return Component.literal(fallbackLabel);
@@ -592,11 +595,11 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			y += 2;
 		}
 		if (HistoricalCatalog.get().textureVariants().isEmpty()) {
-			y = graphics.textWithWordWrap(font, Component.literal("Catalog not loaded — rebuild mod with wiki-indexer output."), col1X + 4, y, col1W - 8, TEXT_ERROR);
+			y = graphics.textWithWordWrap(font, Component.literal("Catalog not loaded — rebuild the mod."), col1X + 4, y, col1W - 8, TEXT_ERROR);
 			y += 2;
 		}
 		if (activeTab == Tab.SOUNDS && HistoricalCatalog.get().soundVariants().isEmpty()) {
-			graphics.textWithWordWrap(font, Component.literal("No sounds in catalog — run ./gradlew :wiki-indexer:indexSounds build"), col1X + 4, y, col1W - 8, TEXT_ERROR);
+			graphics.textWithWordWrap(font, Component.literal("Optional wiki sounds not bundled."), col1X + 4, y, col1W - 8, TEXT_MUTED);
 		}
 
 		if (emptyVariantHint != null) {
@@ -638,7 +641,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		int innerX1 = boxX + boxW - inset;
 		int innerY1 = boxY + boxH - inset;
 		Optional<ModelPart> part = switch (shape) {
-			case CUBE -> Optional.of(VariantPreviewRenderer.cube(preview.width(), preview.height()));
+			case CUBE -> Optional.of(preview.cubeAtlas() ? VariantPreviewRenderer.texturedCube()
+					: VariantPreviewRenderer.cube(preview.width(), preview.height()));
 			case PLANE -> Optional.of(VariantPreviewRenderer.plane(preview.width(), preview.height()));
 			case CROSS -> Optional.of(VariantPreviewRenderer.cross(preview.width(), preview.height()));
 			case ENTITY -> entityPreviewPart();
@@ -837,6 +841,13 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private CatalogThumbnailCache.CachedPreview currentPreviewTexture() {
 		VariantEntry variantEntry = selectedVariantEntry();
+		if (variantEntry != null && variantEntry.groupChoices != null && selectedTarget != null
+				&& selectedTarget.isGroup() && previewShape() == VariantPreviewRenderer.Shape.CUBE) {
+			var atlas = CatalogThumbnailCache.getCube(selectedTarget.registryId().getPath(), variantEntry.groupChoices);
+			if (atlas.isPresent()) {
+				return atlas.get();
+			}
+		}
 		if (variantEntry != null && variantEntry.textureVariant != null) {
 			Optional<CatalogThumbnailCache.CachedPreview> opt = Optional.empty();
 			if (selectedTarget != null) {

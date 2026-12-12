@@ -1,6 +1,7 @@
 package dev.historicaltextures.client.screen;
 
 import dev.historicaltextures.catalog.HistoricalCatalog;
+import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.SoundVariant;
 import dev.historicaltextures.catalog.TextureTarget;
 import dev.historicaltextures.catalog.TextureTargetRegistry;
@@ -122,6 +123,9 @@ final class PresetContentsList extends ColumnList<PresetContentsList.Entry> {
 	}
 
 	private String textureVersion(String variantId) {
+		if (LegacyBabies.VARIANT_ID.equals(variantId)) {
+			return "Before baby update";
+		}
 		if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(variantId)) {
 			return "Current (" + SharedConstants.getCurrentVersion().name() + ")";
 		}

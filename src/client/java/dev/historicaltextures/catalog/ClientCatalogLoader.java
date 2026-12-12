@@ -46,12 +46,12 @@ public final class ClientCatalogLoader {
 		);
 		if (catalog.textureVariants().isEmpty()) {
 			HistoricalTextures.LOGGER.error(
-					"Catalog is empty. Run './gradlew :wiki-indexer:indexQuick build' to bundle wiki assets."
+					"Catalog is empty. Rebuild with './gradlew build' to generate the release catalog."
 			);
 		}
 		if (catalog.soundVariants().isEmpty()) {
-			HistoricalTextures.LOGGER.error(
-					"Sound catalog is empty (no soundVariants). Run './gradlew :wiki-indexer:indexSounds build' then restart the game."
+			HistoricalTextures.LOGGER.info(
+					"Optional wiki sounds not bundled. Run './gradlew indexWiki' and rebuild to include them."
 			);
 		}
 	}

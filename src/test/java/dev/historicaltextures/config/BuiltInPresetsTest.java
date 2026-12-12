@@ -121,7 +121,7 @@ class BuiltInPresetsTest {
 
 	@Test
 	void rangeMatchesBeatHistoricalOnTheSameEvent() {
-		SoundVariant historical = sound("a_hist", "entity.event", "Historical");
+		SoundVariant historical = sound("a_hist", "entity.event", "Historical (old)");
 		SoundVariant ranged = sound("b_range", "entity.event", "0.0.14a – 1.8.9");
 		List<Preset> presets = BuiltInPresets.create(List.of(), List.of(historical, ranged));
 		assertEquals(List.of("b_range"), presetNamed(presets, "1.6.4").soundChoices().get("entity.event"));
@@ -131,9 +131,9 @@ class BuiltInPresetsTest {
 	@Test
 	void storesTheWholeFolderOfTheBestSound() {
 		List<SoundVariant> sounds = List.of(
-				sound("cow1", "entity.cow.ambient", "Historical"),
-				sound("cow2", "entity.cow.ambient", "Historical"),
-				sound("cow3", "entity.cow.ambient", "Historical")
+				sound("cow1", "entity.cow.ambient", "Historical (old)"),
+				sound("cow2", "entity.cow.ambient", "Historical (old)"),
+				sound("cow3", "entity.cow.ambient", "Historical (old)")
 		);
 		List<Preset> presets = BuiltInPresets.create(List.of(), sounds);
 
@@ -178,12 +178,11 @@ class BuiltInPresetsTest {
 
 	@Test
 	void betaPresetResolvesProgrammerArtBirchLeaves() {
-		List<Preset> presets = BuiltInPresets.create(HistoricalCatalog.get());
-		assertEquals(
-				"birch_leaves_texture_programmer_art_png",
-				presetNamed(presets, "Beta 1.7.3").textureChoices()
-						.get("minecraft:textures/block/birch_leaves.png")
-		);
+		var catalog = HistoricalCatalog.get();
+		String id = presetNamed(BuiltInPresets.create(catalog), "Beta 1.7.3").textureChoices()
+				.get("minecraft:textures/block/birch_leaves.png");
+		String wikiId = "birch_leaves_texture_programmer_art_png";
+		assertEquals(catalog.textureVariant(wikiId).isPresent() ? wikiId : "release_block_birch_leaves_515d6101a745cedf", id);
 	}
 
 	@Test

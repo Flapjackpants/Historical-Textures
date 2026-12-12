@@ -1,0 +1,586 @@
+block/acacia_door_bottom door_acacia_lower
+block/acacia_door_top door_acacia_upper
+block/acacia_leaves leaves_acacia
+block/acacia_log log_acacia
+block/acacia_log_top log_acacia_top
+block/acacia_planks planks_acacia
+block/acacia_sapling sapling_acacia
+block/activator_rail rail_activator
+block/activator_rail_on rail_activator_powered
+block/allium flower_allium
+block/andesite stone_andesite
+block/anvil anvil_base 215
+block/anvil_top anvil_top_damaged_0 231
+block/attached_melon_stem melon_stem_connected 127
+block/attached_pumpkin_stem pumpkin_stem_connected 127
+block/azure_bluet flower_houstonia
+block/beacon beacon 41 1.4.7
+block/bedrock bedrock 17
+block/beetroots_stage0 beetroots_stage_0
+block/beetroots_stage1 beetroots_stage_1
+block/beetroots_stage2 beetroots_stage_2
+block/beetroots_stage3 beetroots_stage_3
+block/birch_door_bottom door_birch_lower
+block/birch_door_top door_birch_upper
+block/birch_leaves leaves_birch 52 b1.7.3
+block/birch_log log_birch 117
+block/birch_log_top log_birch_top 21 b1.7.3
+block/birch_planks planks_birch 214
+block/birch_sapling sapling_birch 79
+block/black_concrete concrete_black
+block/black_concrete_powder concrete_powder_black
+block/black_glazed_terracotta glazed_terracotta_black
+block/black_shulker_box shulker_top_black
+block/black_stained_glass glass_black
+block/black_stained_glass_pane_top glass_pane_top_black
+block/black_terracotta hardened_clay_stained_black
+block/black_wool wool_colored_black 113 b1.7.3
+block/blue_concrete concrete_blue
+block/blue_concrete_powder concrete_powder_blue
+block/blue_glazed_terracotta glazed_terracotta_blue
+block/blue_orchid flower_blue_orchid
+block/blue_shulker_box shulker_top_blue
+block/blue_stained_glass glass_blue
+block/blue_stained_glass_pane_top glass_pane_top_blue
+block/blue_terracotta hardened_clay_stained_blue
+block/blue_wool wool_colored_blue 177 b1.7.3
+block/bookshelf bookshelf 35
+block/brewing_stand brewing_stand 157
+block/brewing_stand_base brewing_stand_base 156
+block/bricks brick 7
+block/brown_concrete concrete_brown
+block/brown_concrete_powder concrete_powder_brown
+block/brown_glazed_terracotta glazed_terracotta_brown
+block/brown_mushroom mushroom_brown 29
+block/brown_mushroom_block mushroom_block_skin_brown 126
+block/brown_shulker_box shulker_top_brown
+block/brown_stained_glass glass_brown
+block/brown_stained_glass_pane_top glass_pane_top_brown
+block/brown_terracotta hardened_clay_stained_brown
+block/brown_wool wool_colored_brown 161 b1.7.3
+block/cactus_bottom cactus_bottom 71
+block/cactus_side cactus_side 70
+block/cactus_top cactus_top 69
+block/cake_bottom cake_bottom 124
+block/cake_inner cake_inner 123
+block/cake_side cake_side 122
+block/cake_top cake_top 121
+block/carrots_stage0 carrots_stage_0 200
+block/carrots_stage1 carrots_stage_1 201
+block/carrots_stage2 carrots_stage_2 202
+block/carrots_stage3 carrots_stage_3 203
+block/carved_pumpkin pumpkin_face_off 119
+block/cauldron_inner cauldron_inner 139
+block/chipped_anvil_top anvil_top_damaged_1 216
+block/chiseled_quartz_block quartz_block_chiseled
+block/chiseled_quartz_block_top quartz_block_chiseled_top
+block/chiseled_red_sandstone red_sandstone_carved
+block/chiseled_sandstone sandstone_carved 229
+block/chiseled_stone_bricks stonebrick_carved 213
+block/clay clay 72
+block/coal_ore coal_ore 34
+block/cobblestone cobblestone 16
+block/cobweb web 11
+block/cocoa_stage0 cocoa_stage_0 170
+block/cocoa_stage1 cocoa_stage_1 169
+block/cocoa_stage2 cocoa_stage_2 168
+block/comparator comparator_off
+block/cracked_stone_bricks stonebrick_cracked 101 1.2.5
+block/crafting_table_front crafting_table_front 60
+block/crafting_table_side crafting_table_side 59
+block/crafting_table_top crafting_table_top 43
+block/cut_red_sandstone red_sandstone_smooth
+block/cut_sandstone sandstone_smooth 230
+block/cyan_concrete concrete_cyan
+block/cyan_concrete_powder concrete_powder_cyan
+block/cyan_glazed_terracotta glazed_terracotta_cyan
+block/cyan_shulker_box shulker_top_cyan
+block/cyan_stained_glass glass_cyan
+block/cyan_stained_glass_pane_top glass_pane_top_cyan
+block/cyan_terracotta hardened_clay_stained_cyan
+block/cyan_wool wool_colored_cyan 209 b1.7.3
+block/damaged_anvil_top anvil_top_damaged_2 232
+block/dandelion flower_dandelion 13
+block/dark_oak_door_bottom door_dark_oak_lower
+block/dark_oak_door_top door_dark_oak_upper
+block/dark_oak_leaves leaves_big_oak
+block/dark_oak_log log_big_oak
+block/dark_oak_log_top log_big_oak_top
+block/dark_oak_planks planks_big_oak
+block/dark_oak_sapling sapling_roofed_oak
+block/dark_prismarine prismarine_dark
+block/dead_bush deadbush 55 b1.7.3
+block/detector_rail rail_detector 195
+block/detector_rail_on rail_detector_powered
+block/diamond_block diamond_block 24
+block/diamond_ore diamond_ore 50
+block/diorite stone_diorite
+block/dirt dirt 2
+block/dispenser_front dispenser_front_horizontal 46
+block/dragon_egg dragon_egg 167
+block/dropper_front dropper_front_horizontal
+block/emerald_block emerald_block 25 1.4.7
+block/emerald_ore emerald_ore 171
+block/enchanting_table_bottom enchanting_table_bottom 183
+block/enchanting_table_side enchanting_table_side 182
+block/enchanting_table_top enchanting_table_top 166
+block/end_portal_frame_eye endframe_eye 174
+block/end_portal_frame_side endframe_side 159
+block/end_portal_frame_top endframe_top 158
+block/end_stone end_stone 175
+block/end_stone_bricks end_bricks
+block/farmland farmland_dry 87
+block/farmland_moist farmland_wet 86
+block/fern fern 56 b1.7.3
+block/fire_0 fire_layer_0
+block/fire_1 fire_layer_1
+block/flower_pot flower_pot 186
+block/furnace_front furnace_front_off 44
+block/furnace_front_on furnace_front_on 61
+block/furnace_side furnace_side 45
+block/furnace_top furnace_top 62
+block/glass glass 49
+block/glass_pane_top glass_pane_top 148
+block/glowstone glowstone 105
+block/gold_block gold_block 23
+block/gold_ore gold_ore 32
+block/granite stone_granite
+block/grass tallgrass 39 b1.7.3
+block/grass_block_side grass_side 3
+block/grass_block_side_overlay grass_side_overlay 38 b1.7.3
+block/grass_block_snow grass_side_snowed 68
+block/grass_block_top grass_top 0
+block/gravel gravel 19
+block/gray_concrete concrete_gray
+block/gray_concrete_powder concrete_powder_gray
+block/gray_glazed_terracotta glazed_terracotta_gray
+block/gray_shulker_box shulker_top_gray
+block/gray_stained_glass glass_gray
+block/gray_stained_glass_pane_top glass_pane_top_gray
+block/gray_terracotta hardened_clay_stained_gray
+block/gray_wool wool_colored_gray 114 b1.7.3
+block/green_concrete concrete_green
+block/green_concrete_powder concrete_powder_green
+block/green_glazed_terracotta glazed_terracotta_green
+block/green_shulker_box shulker_top_green
+block/green_stained_glass glass_green
+block/green_stained_glass_pane_top glass_pane_top_green
+block/green_terracotta hardened_clay_stained_green
+block/green_wool wool_colored_green 145 b1.7.3
+block/ice ice 67
+block/iron_bars iron_bars 85 1.2.5
+block/iron_block iron_block 22
+block/iron_door_bottom door_iron_lower 98
+block/iron_door_top door_iron_upper 82
+block/iron_ore iron_ore 33
+block/item_frame itemframe_background 185
+block/jack_o_lantern pumpkin_face_on 120
+block/jukebox_side noteblock 74
+block/jukebox_top jukebox_top 75
+block/jungle_door_bottom door_jungle_lower
+block/jungle_door_top door_jungle_upper
+block/jungle_leaves leaves_jungle 196
+block/jungle_log log_jungle 153
+block/jungle_log_top log_jungle_top 21 1.2.5
+block/jungle_planks planks_jungle 199
+block/jungle_sapling sapling_jungle 30
+block/ladder ladder 83
+block/lapis_block lapis_block 144
+block/lapis_ore lapis_ore 160
+block/large_fern_bottom double_plant_fern_bottom
+block/large_fern_top double_plant_fern_top
+block/lever lever 96
+block/light_blue_concrete concrete_light_blue
+block/light_blue_concrete_powder concrete_powder_light_blue
+block/light_blue_glazed_terracotta glazed_terracotta_light_blue
+block/light_blue_shulker_box shulker_top_light_blue
+block/light_blue_stained_glass glass_light_blue
+block/light_blue_stained_glass_pane_top glass_pane_top_light_blue
+block/light_blue_terracotta hardened_clay_stained_light_blue
+block/light_blue_wool wool_colored_light_blue 178 b1.7.3
+block/light_gray_concrete concrete_silver
+block/light_gray_concrete_powder concrete_powder_silver
+block/light_gray_glazed_terracotta glazed_terracotta_silver
+block/light_gray_shulker_box shulker_top_silver
+block/light_gray_stained_glass glass_silver
+block/light_gray_stained_glass_pane_top glass_pane_top_silver
+block/light_gray_terracotta hardened_clay_stained_silver
+block/light_gray_wool wool_colored_silver 225 b1.7.3
+block/lilac_bottom double_plant_syringa_bottom
+block/lilac_top double_plant_syringa_top
+block/lily_pad waterlily 76
+block/lime_concrete concrete_lime
+block/lime_concrete_powder concrete_powder_lime
+block/lime_glazed_terracotta glazed_terracotta_lime
+block/lime_shulker_box shulker_top_lime
+block/lime_stained_glass glass_lime
+block/lime_stained_glass_pane_top glass_pane_top_lime
+block/lime_terracotta hardened_clay_stained_lime
+block/lime_wool wool_colored_lime 146 b1.7.3
+block/magenta_concrete concrete_magenta
+block/magenta_concrete_powder concrete_powder_magenta
+block/magenta_glazed_terracotta glazed_terracotta_magenta
+block/magenta_shulker_box shulker_top_magenta
+block/magenta_stained_glass glass_magenta
+block/magenta_stained_glass_pane_top glass_pane_top_magenta
+block/magenta_terracotta hardened_clay_stained_magenta
+block/magenta_wool wool_colored_magenta 194 b1.7.3
+block/melon_side melon_side 136
+block/melon_stem melon_stem_disconnected 111
+block/melon_top melon_top 137
+block/mossy_cobblestone cobblestone_mossy 36
+block/mossy_stone_bricks stonebrick_mossy 100 1.2.5
+block/mushroom_block_inside mushroom_block_inside 142
+block/mushroom_stem mushroom_block_skin_stem 141
+block/mycelium_side mycelium_side 77
+block/mycelium_top mycelium_top 78
+block/nether_bricks nether_brick 224
+block/nether_portal portal
+block/nether_quartz_ore quartz_ore
+block/nether_wart_stage0 nether_wart_stage_0 226
+block/nether_wart_stage1 nether_wart_stage_1 227
+block/nether_wart_stage2 nether_wart_stage_2 228
+block/netherrack netherrack 103
+block/note_block noteblock 74
+block/oak_door_bottom door_wood_lower 97
+block/oak_door_top door_wood_upper 81
+block/oak_leaves leaves_oak 52
+block/oak_log log_oak 20
+block/oak_log_top log_oak_top 21
+block/oak_planks planks_oak 4
+block/oak_sapling sapling_oak 15
+block/oak_trapdoor trapdoor 84 b1.7.3
+block/observer_back_on observer_back_lit
+block/obsidian obsidian 37
+block/orange_concrete concrete_orange
+block/orange_concrete_powder concrete_powder_orange
+block/orange_glazed_terracotta glazed_terracotta_orange
+block/orange_shulker_box shulker_top_orange
+block/orange_stained_glass glass_orange
+block/orange_stained_glass_pane_top glass_pane_top_orange
+block/orange_terracotta hardened_clay_stained_orange
+block/orange_tulip flower_tulip_orange
+block/orange_wool wool_colored_orange 210 b1.7.3
+block/oxeye_daisy flower_oxeye_daisy
+block/packed_ice ice_packed
+block/peony_bottom double_plant_paeonia_bottom
+block/peony_top double_plant_paeonia_top
+block/pink_concrete concrete_pink
+block/pink_concrete_powder concrete_powder_pink
+block/pink_glazed_terracotta glazed_terracotta_pink
+block/pink_shulker_box shulker_top_pink
+block/pink_stained_glass glass_pink
+block/pink_stained_glass_pane_top glass_pane_top_pink
+block/pink_terracotta hardened_clay_stained_pink
+block/pink_tulip flower_tulip_pink
+block/pink_wool wool_colored_pink 130 b1.7.3
+block/piston_bottom piston_bottom 109
+block/piston_inner piston_inner 110
+block/piston_side piston_side 108
+block/piston_top piston_top_normal 107
+block/piston_top_sticky piston_top_sticky 106
+block/podzol_side dirt_podzol_side
+block/podzol_top dirt_podzol_top
+block/polished_andesite stone_andesite_smooth
+block/polished_diorite stone_diorite_smooth
+block/polished_granite stone_granite_smooth
+block/poppy flower_rose 12
+block/potatoes_stage0 potatoes_stage_0 200
+block/potatoes_stage1 potatoes_stage_1 201
+block/potatoes_stage2 potatoes_stage_2 202
+block/potatoes_stage3 potatoes_stage_3 204
+block/powered_rail rail_golden 163
+block/powered_rail_on rail_golden_powered 179
+block/prismarine prismarine_rough
+block/pumpkin_side pumpkin_side 118
+block/pumpkin_stem pumpkin_stem_disconnected 111
+block/pumpkin_top pumpkin_top 102
+block/purple_concrete concrete_purple
+block/purple_concrete_powder concrete_powder_purple
+block/purple_glazed_terracotta glazed_terracotta_purple
+block/purple_stained_glass glass_purple
+block/purple_stained_glass_pane_top glass_pane_top_purple
+block/purple_terracotta hardened_clay_stained_purple
+block/purple_wool wool_colored_purple 193 b1.7.3
+block/quartz_pillar quartz_block_lines
+block/quartz_pillar_top quartz_block_lines_top
+block/rail rail_normal 128
+block/rail_corner rail_normal_turned 112
+block/red_concrete concrete_red
+block/red_concrete_powder concrete_powder_red
+block/red_glazed_terracotta glazed_terracotta_red
+block/red_mushroom mushroom_red 28
+block/red_mushroom_block mushroom_block_skin_red 125
+block/red_nether_bricks red_nether_brick
+block/red_sandstone red_sandstone_normal
+block/red_shulker_box shulker_top_red
+block/red_stained_glass glass_red
+block/red_stained_glass_pane_top glass_pane_top_red
+block/red_terracotta hardened_clay_stained_red
+block/red_tulip flower_tulip_red
+block/red_wool wool_colored_red 129 b1.7.3
+block/redstone_lamp redstone_lamp_off 211
+block/redstone_lamp_on redstone_lamp_on 212
+block/redstone_ore redstone_ore 51
+block/redstone_torch redstone_torch_on 99
+block/redstone_torch_off redstone_torch_off 115
+block/repeater repeater_off 131
+block/repeater_on repeater_on 147
+block/rose_bush_bottom double_plant_rose_bottom
+block/rose_bush_top double_plant_rose_top
+block/sand sand 18
+block/sandstone sandstone_normal 192
+block/sandstone_bottom sandstone_bottom 208
+block/sandstone_top sandstone_top 176
+block/shulker_box shulker_top_purple
+block/slime_block slime
+block/snow snow 66
+block/soul_sand soul_sand 104
+block/spawner mob_spawner 65
+block/spruce_door_bottom door_spruce_lower
+block/spruce_door_top door_spruce_upper
+block/spruce_leaves leaves_spruce 132
+block/spruce_log log_spruce 116
+block/spruce_log_top log_spruce_top 21 b1.7.3
+block/spruce_planks planks_spruce 198
+block/spruce_sapling sapling_spruce 63
+block/stone stone 1
+block/stone_bricks stonebrick 54 1.2.5
+block/stone_slab_side stone_slab_side 5
+block/stone_slab_top stone_slab_top 6
+block/sugar_cane reeds 73
+block/sunflower_back double_plant_sunflower_back
+block/sunflower_bottom double_plant_sunflower_bottom
+block/sunflower_front double_plant_sunflower_front
+block/sunflower_top double_plant_sunflower_top
+block/tall_grass_bottom double_plant_grass_bottom
+block/tall_grass_top double_plant_grass_top
+block/terracotta hardened_clay
+block/tnt_bottom tnt_bottom 10
+block/tnt_side tnt_side 8
+block/tnt_top tnt_top 9
+block/torch torch_on 80
+block/tripwire trip_wire
+block/tripwire_hook trip_wire_source 172
+block/vine vine 143
+block/wet_sponge sponge_wet
+block/wheat_stage0 wheat_stage_0 88
+block/wheat_stage1 wheat_stage_1 89
+block/wheat_stage2 wheat_stage_2 90
+block/wheat_stage3 wheat_stage_3 91
+block/wheat_stage4 wheat_stage_4 92
+block/wheat_stage5 wheat_stage_5 93
+block/wheat_stage6 wheat_stage_6 94
+block/wheat_stage7 wheat_stage_7 95
+block/white_concrete concrete_white
+block/white_concrete_powder concrete_powder_white
+block/white_glazed_terracotta glazed_terracotta_white
+block/white_shulker_box shulker_top_white
+block/white_stained_glass glass_white
+block/white_stained_glass_pane_top glass_pane_top_white
+block/white_terracotta hardened_clay_stained_white
+block/white_tulip flower_tulip_white
+block/white_wool wool_colored_white 64
+block/yellow_concrete concrete_yellow
+block/yellow_concrete_powder concrete_powder_yellow
+block/yellow_glazed_terracotta glazed_terracotta_yellow
+block/yellow_shulker_box shulker_top_yellow
+block/yellow_stained_glass glass_yellow
+block/yellow_stained_glass_pane_top glass_pane_top_yellow
+block/yellow_terracotta hardened_clay_stained_yellow
+block/yellow_wool wool_colored_yellow 162 b1.7.3
+item/acacia_door door_acacia
+item/apple apple 10
+item/armor_stand wooden_armorstand
+item/arrow arrow 37
+item/baked_potato potato_baked 118
+item/beef beef_raw 105
+item/birch_door door_birch
+item/blaze_powder blaze_powder 157
+item/blaze_rod blaze_rod 108
+item/bone bone 28
+item/bone_meal dye_powder_white 191
+item/book book_normal 59
+item/bow bow_standby 21
+item/bow_pulling_0 bow_pulling_0 101
+item/bow_pulling_1 bow_pulling_1 117
+item/bow_pulling_2 bow_pulling_2 133
+item/bowl bowl 71
+item/bread bread 41
+item/brewing_stand brewing_stand 172
+item/brick brick 22
+item/bucket bucket_empty 74
+item/cactus_green dye_powder_green 110
+item/cake cake 29
+item/carrot carrot 120
+item/carrot_on_a_stick carrot_on_a_stick 102
+item/cauldron cauldron 156
+item/chainmail_boots chainmail_boots 49
+item/chainmail_chestplate chainmail_chestplate 17
+item/chainmail_helmet chainmail_helmet 1
+item/chainmail_leggings chainmail_leggings 33
+item/chest_minecart minecart_chest 151
+item/chicken chicken_raw 121
+item/clay_ball clay_ball 57
+item/coal coal 7
+item/cocoa_beans dye_powder_brown 126
+item/cod fish_cod_raw
+item/command_block_minecart minecart_command_block
+item/cooked_beef beef_cooked 106
+item/cooked_chicken chicken_cooked 122
+item/cooked_cod fish_cod_cooked
+item/cooked_mutton mutton_cooked
+item/cooked_porkchop porkchop_cooked 88
+item/cooked_rabbit rabbit_cooked
+item/cooked_salmon fish_salmon_cooked
+item/cookie cookie 92
+item/cyan_dye dye_powder_cyan 174
+item/dandelion_yellow dye_powder_yellow 127
+item/dark_oak_door door_dark_oak
+item/diamond diamond 55
+item/diamond_axe diamond_axe 115
+item/diamond_boots diamond_boots 51
+item/diamond_chestplate diamond_chestplate 19
+item/diamond_helmet diamond_helmet 3
+item/diamond_hoe diamond_hoe 131
+item/diamond_leggings diamond_leggings 35
+item/diamond_pickaxe diamond_pickaxe 99
+item/diamond_shovel diamond_shovel 83
+item/diamond_sword diamond_sword 67
+item/egg egg 12
+item/emerald emerald 186
+item/enchanted_book book_enchanted
+item/ender_eye ender_eye 155
+item/ender_pearl ender_pearl 107
+item/experience_bottle experience_bottle 171
+item/feather feather 24
+item/fermented_spider_eye spider_eye_fermented 138
+item/filled_map map_filled
+item/filled_map_markings map_filled_markings
+item/fire_charge fireball 46
+item/firework_rocket fireworks 201
+item/firework_star fireworks_charge
+item/firework_star_overlay fireworks_charge_overlay 203
+item/fishing_rod fishing_rod_uncast 69
+item/fishing_rod_cast fishing_rod_cast 85
+item/flint flint 6
+item/flint_and_steel flint_and_steel 5
+item/flower_pot flower_pot 189
+item/furnace_minecart minecart_furnace 167
+item/ghast_tear ghast_tear 123
+item/glass_bottle potion_bottle_empty 140
+item/glistering_melon_slice melon_speckled 137
+item/glowstone_dust glowstone_dust 73
+item/gold_ingot gold_ingot 39
+item/gold_nugget gold_nugget 124
+item/golden_apple apple_golden 11
+item/golden_axe gold_axe 116
+item/golden_boots gold_boots 52
+item/golden_carrot carrot_golden 150
+item/golden_chestplate gold_chestplate 20
+item/golden_helmet gold_helmet 4
+item/golden_hoe gold_hoe 132
+item/golden_horse_armor gold_horse_armor
+item/golden_leggings gold_leggings 36
+item/golden_pickaxe gold_pickaxe 100
+item/golden_shovel gold_shovel 84
+item/golden_sword gold_sword 68
+item/gray_dye dye_powder_gray 79
+item/gunpowder gunpowder 40
+item/hopper_minecart minecart_hopper
+item/ink_sac dye_powder_black 78
+item/iron_axe iron_axe 114
+item/iron_boots iron_boots 50
+item/iron_chestplate iron_chestplate 18
+item/iron_door door_iron 44
+item/iron_helmet iron_helmet 2
+item/iron_hoe iron_hoe 130
+item/iron_ingot iron_ingot 23
+item/iron_leggings iron_leggings 34
+item/iron_pickaxe iron_pickaxe 98
+item/iron_shovel iron_shovel 82
+item/iron_sword iron_sword 66
+item/item_frame item_frame 206
+item/jungle_door door_jungle
+item/lapis_lazuli dye_powder_blue 142
+item/lava_bucket bucket_lava 76
+item/leather leather 103
+item/light_blue_dye dye_powder_light_blue 143
+item/light_gray_dye dye_powder_silver 190
+item/lime_dye dye_powder_lime 111
+item/lingering_potion potion_bottle_lingering
+item/magenta_dye dye_powder_magenta 159
+item/magma_cream magma_cream 173
+item/map map_empty
+item/melon_seeds seeds_melon 62
+item/melon_slice melon 109
+item/milk_bucket bucket_milk 77
+item/minecart minecart_normal 135
+item/mushroom_stew mushroom_stew 72
+item/music_disc_11 record_11 250
+item/music_disc_13 record_13 240
+item/music_disc_blocks record_blocks 242
+item/music_disc_cat record_cat 241
+item/music_disc_chirp record_chirp 243
+item/music_disc_far record_far 244
+item/music_disc_mall record_mall 245
+item/music_disc_mellohi record_mellohi 246
+item/music_disc_stal record_stal 247
+item/music_disc_strad record_strad 248
+item/music_disc_wait record_wait 251 1.4.7
+item/music_disc_ward record_ward 249
+item/mutton mutton_raw
+item/nether_brick netherbrick
+item/nether_star nether_star 185
+item/nether_wart nether_wart 125
+item/oak_door door_wood 43
+item/orange_dye dye_powder_orange 175
+item/painting painting 26
+item/paper paper 58
+item/pink_dye dye_powder_pink 95
+item/poisonous_potato potato_poisonous 134
+item/popped_chorus_fruit chorus_fruit_popped
+item/porkchop porkchop_raw 87
+item/potato potato 119
+item/potion potion_bottle_drinkable 140
+item/pufferfish fish_pufferfish_raw
+item/pumpkin_pie pumpkin_pie 152
+item/pumpkin_seeds seeds_pumpkin 61
+item/purple_dye dye_powder_purple 158
+item/rabbit rabbit_raw
+item/redstone redstone_dust 56
+item/repeater repeater 86
+item/rose_red dye_powder_red 94
+item/rotten_flesh rotten_flesh 91
+item/ruby ruby 170
+item/saddle saddle 104
+item/salmon fish_salmon_raw
+item/shears shears 93
+item/sign sign 42
+item/slime_ball slimeball 30
+item/snowball snowball 14
+item/spider_eye spider_eye 139
+item/splash_potion potion_bottle_splash 154
+item/spruce_door door_spruce
+item/stick stick 53
+item/stone_axe stone_axe 113
+item/stone_hoe stone_hoe 129
+item/stone_pickaxe stone_pickaxe 97
+item/stone_shovel stone_shovel 81
+item/stone_sword stone_sword 65
+item/string string 8
+item/sugar sugar 13
+item/sugar_cane reeds 27
+item/tnt_minecart minecart_tnt
+item/totem_of_undying totem
+item/tropical_fish fish_clownfish_raw
+item/water_bucket bucket_water 75
+item/wheat wheat 25
+item/wheat_seeds seeds_wheat 9
+item/wooden_axe wood_axe 112
+item/wooden_hoe wood_hoe 128
+item/wooden_pickaxe wood_pickaxe 96
+item/wooden_shovel wood_shovel 80
+item/wooden_sword wood_sword 64
+item/writable_book book_writable 187
+item/written_book book_written 188

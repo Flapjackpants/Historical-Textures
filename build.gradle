@@ -40,7 +40,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 	runtimeOnly "maven.modrinth:entity-model-features:${project.emf_version}"
 	runtimeOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
@@ -66,39 +66,20 @@ tasks.named('check').configure {
 	dependsOn 'gametestClasses'
 }
 
-def catalogDir = layout.projectDirectory.dir('src/main/resources/assets/historical_textures/catalog')
-def catalogJson = catalogDir.file('catalog.json')
-
 tasks.register('indexWiki') {
 	group = 'historical textures'
 	description = 'Crawl minecraft.wiki and export catalog into mod resources'
-	dependsOn ':wiki-indexer:run', ':wiki-indexer:exportCatalog'
+	dependsOn ':wiki-indexer:run'
 }
 
-tasks.register('ensureCatalog') {
-	group = 'historical textures'
-	description = 'Build a minimal catalog when none is bundled yet'
-	if (!catalogJson.asFile.exists()) {
-		dependsOn ':wiki-indexer:indexQuick'
-	}
-}
-
-tasks.register('ensureSoundCatalog') {
-	group = 'historical textures'
-	description = 'Index historical sounds when catalog.json has no soundVariants'
-	if (catalogJson.asFile.exists()) {
-		def text = catalogJson.asFile.text
-		if (!text.contains('"soundVariants"') || text.contains('"soundVariants": []')) {
-			dependsOn ':wiki-indexer:indexSounds'
-		}
-	}
-}
-
-tasks.named('processResources').configure {
-	dependsOn 'ensureCatalog', 'ensureSoundCatalog', ':wiki-indexer:exportCatalog'
-}
+def includeWiki = providers.gradleProperty('includeWiki').getOrElse('true').toBoolean()
+sourceSets.main.resources.exclude(includeWiki ? 'assets/historical_textures/catalog/catalog.json' : 'assets/historical_textures/catalog/**')
 
 processResources {
+	dependsOn ':wiki-indexer:releaseCatalog'
+	from(project(':wiki-indexer').layout.buildDirectory.dir('releaseCatalog')) {
+		into 'assets/historical_textures/catalog'
+	}
 	def version = project.version
 	inputs.property 'version', version
 	filesMatching('fabric.mod.json') {
@@ -121,9 +102,4 @@ jar {
 	from('LICENSE') {
 		rename { "${it}_${project.base.archivesName.get()}" }
 	}
-}
-
-// sourcesJar packs src/main/resources, which exportCatalog writes into.
-tasks.named('sourcesJar').configure {
-	dependsOn ':wiki-indexer:exportCatalog'
 }

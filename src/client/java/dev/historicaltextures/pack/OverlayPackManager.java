@@ -379,19 +379,16 @@ public final class OverlayPackManager {
 			List<String> relativePaths = new ArrayList<>();
 			for (String variantId : entry.getValue()) {
 				SoundVariant variant = catalog.soundVariant(variantId).orElse(null);
-				if (variant == null) {
+				if (variant == null || !variant.soundEvent().equals(entry.getKey()) || !variantId.matches("[a-z0-9_.-]+")) {
 					continue;
 				}
-				Path soundFile = copySoundVariant(root, variant);
-				if (soundFile == null) {
-					continue;
-				}
-				String soundName = stripExtension(soundFile.getFileName().toString());
-				String relativePath = "historical_textures/" + soundName;
-				if (!variant.vanillaSoundPath().isEmpty()) {
-					relativePath = soundRelativePath(variant.vanillaSoundPath()).replace(".ogg", "");
-				}
-				if (!relativePaths.contains(relativePath)) {
+				String relativePath = "historical_textures/" + variantId;
+				try (InputStream input = catalog.openAsset(variant.assetPath())) {
+					if (input == null) {
+						HistoricalTextures.LOGGER.warn("Missing catalog sound asset {} for variant {}", variant.assetPath(), variant.id());
+						continue;
+					}
+					copyTo(input, root.resolve("assets/minecraft/sounds/" + relativePath + ".ogg"));
 					relativePaths.add(relativePath);
 				}
 			}
@@ -423,40 +420,9 @@ public final class OverlayPackManager {
 		return relative;
 	}
 
-	private static Path copySoundVariant(Path root, SoundVariant variant) throws IOException {
-		String fileName = variant.wikiFile();
-		Path destination;
-		if (!variant.vanillaSoundPath().isEmpty()) {
-			destination = root.resolve("assets/minecraft/sounds").resolve(soundRelativePath(variant.vanillaSoundPath()));
-		} else {
-			destination = root.resolve("assets/minecraft/sounds/historical_textures").resolve(fileName);
-		}
-		try (InputStream input = HistoricalCatalog.get().openAsset(variant.assetPath())) {
-			if (input == null) {
-				HistoricalTextures.LOGGER.warn("Missing catalog sound asset {} for variant {}", variant.assetPath(), variant.id());
-				return null;
-			}
-			copyTo(input, destination);
-		}
-		return destination;
-	}
-
-	private static String soundRelativePath(String vanillaPath) {
-		return stripPrefix(vanillaPath, "sounds/");
-	}
-
-	private static String stripPrefix(String value, String prefix) {
-		return value.startsWith(prefix) ? value.substring(prefix.length()) : value;
-	}
-
 	private static void copyTo(InputStream input, Path destination) throws IOException {
 		Files.createDirectories(destination.getParent());
 		Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
-	}
-
-	private static String stripExtension(String name) {
-		int index = name.lastIndexOf('.');
-		return index >= 0 ? name.substring(0, index) : name;
 	}
 
 	private static void deleteRecursive(Path path) throws IOException {

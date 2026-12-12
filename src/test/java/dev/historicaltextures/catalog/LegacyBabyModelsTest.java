@@ -50,6 +50,20 @@ class LegacyBabyModelsTest {
 	}
 
 	@Test
+	void babyVillagerHasHalfSizePartsWithGroundedFeet() throws Exception {
+		var root = load(JEM_DIR + "babies/villager_baby.jem").getAsJsonArray("models").get(0).getAsJsonObject();
+		for (var child : root.getAsJsonArray("submodels")) {
+			var part = child.getAsJsonObject();
+			String name = part.get("id").getAsString();
+			assertTrue(part.has("scale"), name);
+			assertEquals(0.5, part.get("scale").getAsDouble(), name);
+			if (name.endsWith("_leg")) {
+				assertEquals(-18, part.getAsJsonArray("translate").get(1).getAsDouble(), name);
+			}
+		}
+	}
+
+	@Test
 	void indexParsesWithEnoughRows() throws Exception {
 		JsonArray rows = rows();
 		assertTrue(rows.size() >= 100, "expected at least 100 baby rows, got " + rows.size());

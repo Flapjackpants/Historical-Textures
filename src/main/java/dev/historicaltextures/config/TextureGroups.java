@@ -37,9 +37,23 @@ public final class TextureGroups {
 	}
 
 	public static List<GroupVersion> versions(List<String> members, Map<String, List<TextureVariant>> variantsByTarget) {
+		return versions(members, variantsByTarget, Map.of());
+	}
+
+	public static List<GroupVersion> versions(List<String> members, Map<String, List<TextureVariant>> variantsByTarget,
+			Map<String, Map<String, String>> releases) {
 		List<String> memberList = List.copyOf(members);
 		Map<String, List<TextureVariant>> eligibleByMember = new LinkedHashMap<>();
 		Set<Integer> keys = new TreeSet<>();
+		Map<Integer, String> releaseLabels = new TreeMap<>();
+		for (var entry : releases.entrySet()) {
+			if (memberList.stream().anyMatch(entry.getValue()::containsKey)) {
+				int key = ReleaseTimeline.releaseKey(entry.getKey());
+				releaseLabels.put(key, entry.getKey());
+				keys.add(key);
+			}
+		}
+		boolean completeSetAvailable = releases.values().stream().anyMatch(release -> release.keySet().containsAll(memberList));
 		for (String member : memberList) {
 			List<TextureVariant> eligible = new ArrayList<>();
 			for (TextureVariant variant : variantsByTarget.getOrDefault(member, List.of())) {
@@ -56,11 +70,15 @@ public final class TextureGroups {
 		Map<String, String> previous = null;
 		for (int key : keys) {
 			Map<String, String> choices = new TreeMap<>();
+			String release = releaseLabels.getOrDefault(key, "");
+			var verified = releases.getOrDefault(release, Map.of());
 			TextureVariant labelVariant = null;
 			for (String member : memberList) {
 				List<TextureVariant> eligible = eligibleByMember.get(member);
 				TextureVariant best = BuiltInPresets.bestTexture(eligible, key);
-				if (best != null) {
+				if (verified.containsKey(member)) {
+					choices.put(member, verified.get(member));
+				} else if (best != null) {
 					choices.put(member, best.id());
 				}
 				for (TextureVariant variant : eligible) {
@@ -70,10 +88,10 @@ public final class TextureGroups {
 					}
 				}
 			}
-			if (previous != null && previous.equals(choices)) {
+			if (choices.equals(previous) || (completeSetAvailable && choices.size() < memberList.size())) {
 				continue;
 			}
-			String label = labelVariant == null ? "" : labelVariant.javaVersion();
+			String label = labelVariant == null ? release : labelVariant.javaVersion();
 			versions.add(new GroupVersion(label, key, choices));
 			previous = choices;
 		}
@@ -99,6 +117,12 @@ public final class TextureGroups {
 				BLOCK_TEXTURE_PREFIX.length(),
 				texture.length() - TEXTURE_SUFFIX.length()
 		);
-		return !block.equals(blockPath) && allBlockPaths.contains(block);
+		if (block.equals(blockPath) || block.startsWith(blockPath + "_")) {
+			return !block.equals(blockPath) && allBlockPaths.contains(block);
+		}
+		while (!allBlockPaths.contains(block) && block.contains("_")) {
+			block = block.substring(0, block.lastIndexOf('_'));
+		}
+		return allBlockPaths.contains(block);
 	}
 }

@@ -32,6 +32,26 @@ java {
 def exportDir = rootProject.layout.projectDirectory.dir('src/main/resources/assets/historical_textures/catalog')
 def indexerCatalogDir = layout.buildDirectory.dir('catalog')
 
+tasks.register('releaseCatalog', JavaExec) {
+	group = 'historical textures'
+	description = 'Merge pinned Java client textures with the optional local wiki catalog'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'dev.historicaltextures.indexer.ReleaseCatalog'
+	def output = layout.buildDirectory.dir('releaseCatalog').get().asFile
+	def cache = new File(gradle.gradleUserHomeDir, 'caches/historical-textures')
+	def client = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.minecraft_version}/minecraft-client.jar")
+	def includeWiki = providers.gradleProperty('includeWiki').getOrElse('true').toBoolean()
+	inputs.file(client)
+	inputs.property 'includeWiki', includeWiki
+	if (includeWiki) {
+		inputs.files(exportDir.asFileTree.matching { include 'catalog.json', 'assets/**/*.png' })
+	}
+	outputs.dir(output)
+	args cache, client, exportDir.asFile, output, gradle.startParameter.offline, includeWiki
+	mustRunAfter 'exportCatalog', 'indexSounds', 'enrichCatalogVersions', 'copyRemappedCatalog'
+	doFirst { output.deleteDir() }
+}
+
 tasks.register('exportCatalog', Copy) {
 	group = 'historical textures'
 	description = 'Copy indexer output into mod resources'

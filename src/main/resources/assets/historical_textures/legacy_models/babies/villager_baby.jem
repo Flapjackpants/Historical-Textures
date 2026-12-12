@@ -17,10 +17,11 @@
       "submodels": [
         {
           "id": "legacy_head",
+          "scale": 0.5,
           "invertAxis": "xy",
           "translate": [
             0.0,
-            0.0,
+            -12.0,
             0.0
           ],
           "boxes": [
@@ -127,11 +128,12 @@
         },
         {
           "id": "legacy_arms",
+          "scale": 0.5,
           "invertAxis": "xy",
           "translate": [
             0.0,
-            -3.0,
-            -1.0
+            -13.5,
+            -0.5
           ],
           "rotate": [
             42.97183463481174,
@@ -171,11 +173,12 @@
         },
         {
           "id": "legacy_arms_2",
+          "scale": 0.5,
           "invertAxis": "xy",
           "translate": [
             0.0,
-            -3.0,
-            -1.0
+            -13.5,
+            -0.5
           ],
           "rotate": [
             42.97183463481174,
@@ -202,10 +205,11 @@
         },
         {
           "id": "legacy_left_leg",
+          "scale": 0.5,
           "invertAxis": "xy",
           "translate": [
-            -2.0,
-            -12.0,
+            -1.0,
+            -18.0,
             0.0
           ],
           "mirrorTexture": "u",
@@ -228,10 +232,11 @@
         },
         {
           "id": "legacy_body",
+          "scale": 0.5,
           "invertAxis": "xy",
           "translate": [
             0.0,
-            0.0,
+            -12.0,
             0.0
           ],
           "boxes": [
@@ -281,10 +286,11 @@
         },
         {
           "id": "legacy_right_leg",
+          "scale": 0.5,
           "invertAxis": "xy",
           "translate": [
-            2.0,
-            -12.0,
+            1.0,
+            -18.0,
             0.0
           ],
           "boxes": [
@@ -307,6 +313,8 @@
       ],
       "animations": [
         {
+          "head.visible": "false",
+          "arms.visible": "false",
           "legacy_head.rx": "torad(head_pitch)",
           "legacy_head.ry": "torad(head_yaw)",
           "legacy_left_leg.rx": "cos(limb_swing*0.6662+pi)*1.4*limb_speed",

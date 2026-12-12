@@ -81,6 +81,9 @@ public final class LegacyBabyResolver {
 				}
 				Optional<JsonObject> adult = parseJem(file.getValue());
 				if (adult.isPresent()) {
+					if ("cow_legacy.jem".equals(file.getValue()) || "pig_legacy.jem".equals(file.getValue())) {
+						return parseJem(entry.jem()).map(rig -> LegacyBabyModels.onQuadrupedRig(adult.get(), rig));
+					}
 					return Optional.of(LegacyBabyModels.fromAdultJem(adult.get(), entry.legacyTransform()));
 				}
 			}

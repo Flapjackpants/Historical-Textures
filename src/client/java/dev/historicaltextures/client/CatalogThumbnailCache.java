@@ -3,6 +3,7 @@ package dev.historicaltextures.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.CatalogResources;
+import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.LegacyModels;
 import dev.historicaltextures.pack.OverlayPackManager;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,6 +26,65 @@ public final class CatalogThumbnailCache {
 	}
 
 	public record CachedPreview(Identifier textureId, int width, int height) {
+		public boolean cubeAtlas() {
+			return textureId.getPath().startsWith("preview/cube/");
+		}
+	}
+
+	public static Optional<CachedPreview> getCube(String block, Map<String, String> choices) {
+		String base = "minecraft:textures/block/" + block;
+		String side = choices.containsKey(base + "_side.png") ? base + "_side.png" : base + ".png";
+		String top = base + "_top.png";
+		String bottom = base + "_bottom.png";
+		if (!choices.containsKey(bottom) && block.endsWith("_log")) {
+			bottom = top;
+		}
+		if (!choices.containsKey(side) || !choices.containsKey(top) || !choices.containsKey(bottom)) {
+			return Optional.empty();
+		}
+		String key = "cube/" + block + "/" + choices.get(side) + "/" + choices.get(top) + "/" + choices.get(bottom);
+		CachedPreview cached = CACHE.get(key);
+		if (cached != null) {
+			return Optional.of(cached);
+		}
+		try (var sides = face(side, choices.get(side)); var up = face(top, choices.get(top));
+				var down = face(bottom, choices.get(bottom))) {
+			int size = sides.getWidth();
+			if (sides.getHeight() != size || up.getWidth() != size || up.getHeight() != size
+					|| down.getWidth() != size || down.getHeight() != size) {
+				return Optional.empty();
+			}
+			NativeImage atlas = new NativeImage(size * 4, size * 2, true);
+			for (int column = 0; column < 4; column++) {
+				sides.copyRect(atlas, 0, 0, column * size, size, size, size, false, false);
+			}
+			up.copyRect(atlas, 0, 0, size, 0, size, size, false, false);
+			down.copyRect(atlas, 0, 0, size * 2, 0, size, size, false, false);
+			return Optional.of(register(key, "preview/" + sanitizeId(key), atlas));
+		} catch (IOException exception) {
+			HistoricalTextures.LOGGER.debug("Could not load cube faces for {}", block, exception);
+			return Optional.empty();
+		}
+	}
+
+	private static NativeImage face(String path, String id) throws IOException {
+		if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(id)) {
+			var supplier = Minecraft.getInstance().getVanillaPackResources().fullResources()
+					.getResource(PackType.CLIENT_RESOURCES, Identifier.parse(path));
+			if (supplier != null) {
+				try (var stream = supplier.get()) {
+					return NativeImage.read(stream);
+				}
+			}
+		} else {
+			var variant = HistoricalCatalog.get().textureVariant(id).orElseThrow(() -> new IOException(id));
+			try (var stream = CatalogResources.openAsset(variant.assetPath())) {
+				if (stream != null) {
+					return NativeImage.read(stream);
+				}
+			}
+		}
+		throw new IOException("Missing face " + path);
 	}
 
 	public static Optional<CachedPreview> get(String variantId, String assetPath) {

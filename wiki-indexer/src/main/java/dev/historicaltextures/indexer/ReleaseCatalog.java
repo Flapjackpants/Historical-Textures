@@ -1,0 +1,324 @@
+package dev.historicaltextures.indexer;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.zip.ZipFile;
+
+public final class ReleaseCatalog {
+	private static final String ROOT = "assets/minecraft/textures/";
+	private static final Gson GSON = new Gson();
+	private static final List<Release> RELEASES = List.of(
+			new Release("a1.2.6", "Alpha v1.2.6", "a68c817afd6c05c253ba5462287c2c19bbb57935"),
+			new Release("b1.7.3", "Beta 1.7.3", "43db9b498cb67058d2e12d394e6507722e71bb45"),
+			new Release("1.2.5", "1.2.5", "4a2fac7504182a97dcbcd7560c6392d7c8139928"),
+			new Release("1.4.7", "1.4.7", "53ed4b9d5c358ecfff2d8b846b4427b888287028"),
+			new Release("1.6.4", "1.6.4", "1703704407101cf72bd88e68579e3696ce733ecd"),
+			new Release("1.8.9", "1.8.9", "3870888a6c3d349d3771a3e9d16c9bf5e076b908"),
+			new Release("1.12.2", "1.12.2", "0f275bc1547d01fa5f56ba34bdc87d981ee12daf"),
+			new Release("1.13.2", "1.13.2", "30bfe37a8db404db11c7edf02cb5165817afb4d9")
+	);
+	private static final Map<String, String> RENAMES = Map.ofEntries(
+			Map.entry("block/grass", "block/short_grass"),
+			Map.entry("block/grass_path_top", "block/dirt_path_top"),
+			Map.entry("block/grass_path_side", "block/dirt_path_side"),
+			Map.entry("block/stone_slab_top", "block/smooth_stone"),
+			Map.entry("block/stone_slab_side", "block/smooth_stone_slab_side"),
+			Map.entry("block/quartz_pillar", "block/quartz_pillar_side"),
+			Map.entry("block/purpur_pillar", "block/purpur_pillar_side"),
+			Map.entry("item/sign", "item/oak_sign"), Map.entry("item/scute", "item/turtle_scute"),
+			Map.entry("item/cactus_green", "item/green_dye"), Map.entry("item/rose_red", "item/red_dye"),
+			Map.entry("item/dandelion_yellow", "item/yellow_dye")
+	);
+	private static final Map<String, List<String>> ROBES = Map.of(
+			"villager", List.of("villager", "profession/nitwit"),
+			"farmer", List.of("profession/farmer", "profession/fisherman", "profession/shepherd", "profession/fletcher"),
+			"smith", List.of("profession/armorer", "profession/toolsmith", "profession/weaponsmith"),
+			"butcher", List.of("profession/butcher", "profession/leatherworker"),
+			"priest", List.of("profession/cleric"), "librarian", List.of("profession/librarian", "profession/cartographer")
+	);
+
+	private record Release(String version, String label, String sha1) {
+		Path client(Path cache, boolean offline) throws Exception {
+			Path file = cache.resolve(sha1 + ".jar");
+			MessageDigest digest = MessageDigest.getInstance("SHA-1");
+			if (Files.isRegularFile(file) && sha1.equals(HexFormat.of().formatHex(digest.digest(Files.readAllBytes(file))))) {
+				return file;
+			}
+			if (offline) {
+				throw new IOException("Missing or corrupt " + version + " client. Run :wiki-indexer:releaseCatalog once without --offline.");
+			}
+			String host = version.equals("1.12.2") || version.equals("1.13.2") ? "piston-data.mojang.com" : "launcher.mojang.com";
+			URI uri = URI.create("https://" + host + "/v1/objects/" + sha1 + "/client.jar");
+			HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(90)).build();
+			try (HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()) {
+				var response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+				if (response.statusCode() != 200 || !sha1.equals(HexFormat.of().formatHex(digest.digest(response.body())))) {
+					throw new IOException("Cannot verify Minecraft " + version + " from " + uri);
+				}
+				Files.createDirectories(cache);
+				Files.write(file, response.body());
+			}
+			return file;
+		}
+	}
+
+	private record LegacyPath(String name, int tile, int firstRelease) {}
+	private final Map<String, LegacyPath> legacy = new HashMap<>();
+	private final Map<String, String> variantIds = new HashMap<>();
+	private final JsonArray variants = new JsonArray();
+	private final Path output;
+
+	private ReleaseCatalog(Path output) throws IOException {
+		this.output = output;
+		Files.createDirectories(output.resolve("release"));
+		try (var reader = new BufferedReader(new InputStreamReader(
+				ReleaseCatalog.class.getResourceAsStream("/legacy-paths.txt"), StandardCharsets.UTF_8))) {
+			for (String line : reader.lines().toList()) {
+				String[] fields = line.split(" ");
+				int first = fields.length > 3 ? RELEASES.stream().map(Release::version).toList().indexOf(fields[3]) : 0;
+				if (first < 0 || legacy.put(fields[0], new LegacyPath(fields[1],
+						fields.length > 2 ? Integer.parseInt(fields[2]) : -1, first)) != null) {
+					throw new IOException("Invalid legacy mapping: " + line);
+				}
+			}
+		}
+	}
+
+	public static void main(String[] args) throws Exception {
+		ImageIO.setUseCache(false);
+		Path output = Path.of(args[3]);
+		ReleaseCatalog builder = new ReleaseCatalog(output);
+		JsonObject root = Boolean.parseBoolean(args[5]) ? builder.readWiki(Path.of(args[2])) : new JsonObject();
+		JsonObject releases = new JsonObject();
+		Map<String, Path> clients = new HashMap<>();
+		for (Release release : RELEASES) {
+			clients.put(release.version(), release.client(Path.of(args[0]), Boolean.parseBoolean(args[4])));
+		}
+		try (ZipFile modern = new ZipFile(args[1]); ZipFile reference = new ZipFile(clients.get("1.13.2").toFile())) {
+			List<String> paths = reference.stream().map(entry -> entry.getName())
+					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/"))
+					.filter(name -> name.endsWith(".png") && reference.getEntry(name + ".mcmeta") == null)
+					.map(name -> name.substring(ROOT.length(), name.length() - 4)).sorted().toList();
+			for (Release release : RELEASES) {
+				try (ZipFile archive = new ZipFile(clients.get(release.version()).toFile())) {
+					var choices = builder.collect(release, archive, modern, paths);
+					releases.add(release.label(), GSON.toJsonTree(choices));
+					System.out.println(release.label() + ": " + choices.size() + " verified textures");
+				}
+			}
+		}
+		root.addProperty("schemaVersion", 3);
+		root.add("variants", builder.variants);
+		root.add("releaseChoices", releases);
+		Files.writeString(output.resolve("catalog.json"), GSON.toJson(root));
+	}
+
+	private JsonObject readWiki(Path folder) throws Exception {
+		Path file = folder.resolve("catalog.json");
+		if (!Files.isRegularFile(file)) {
+			return new JsonObject();
+		}
+		JsonObject catalog = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+		for (var element : catalog.getAsJsonArray("variants")) {
+			JsonObject variant = element.getAsJsonObject();
+			String id = variant.get("id").getAsString();
+			if (id.equals("villager_texture_je1_png")) {
+				continue;
+			}
+			Path png = folder.resolve(variant.get("assetPath").getAsString());
+			if (!Files.isRegularFile(png)) {
+				continue;
+			}
+			variants.add(variant);
+			List<String> tags = variant.has("textureTags") ? variant.getAsJsonArray("textureTags").asList().stream()
+					.map(tag -> tag.getAsString()).toList() : List.of();
+			if (tags.stream().anyMatch(tag -> tag.startsWith("TU"))) {
+				String pack = variant.has("javaVersion") ? variant.get("javaVersion").getAsString() : "";
+				variant.addProperty("javaVersion", "");
+				variant.addProperty("displayVersion", "Texture Update Preview " + (pack.startsWith("2.") || tags.contains("TU2") ? "2" : "1"));
+			} else if (tags.stream().anyMatch(tag -> tag.startsWith("JE"))) {
+				BufferedImage image = ImageIO.read(png.toFile());
+				if (image == null) {
+					continue;
+				}
+				String hash = fingerprint(image);
+				for (var target : variant.getAsJsonArray("targets")) {
+					variantIds.putIfAbsent(target.getAsString() + hash, id);
+				}
+			}
+		}
+		if (catalog.has("soundVariants")) {
+			addDoorEvents(catalog.getAsJsonArray("soundVariants"));
+		}
+		return catalog;
+	}
+
+	private static void addDoorEvents(JsonArray sounds) {
+		Map<String, String> introductions = Map.of("iron_door", "Alpha v1.0.1", "wooden_trapdoor", "Beta 1.6",
+				"fence_gate", "Beta 1.8", "iron_trapdoor", "1.8");
+		var existing = new HashSet<String>();
+		for (var element : sounds) {
+			var sound = element.getAsJsonObject();
+			existing.add(sound.get("soundEvent").getAsString() + ":" + sound.get("assetPath").getAsString());
+		}
+		for (var element : List.copyOf(sounds.asList())) {
+			var original = element.getAsJsonObject();
+			String event = original.get("soundEvent").getAsString();
+			if (event.startsWith("block.") && event.endsWith(".open")
+					&& original.get("wikiFile").getAsString().matches("(?i).* toggle[0-9]*\\.ogg")) {
+				String closing = event.replace(".open", ".close");
+				if (existing.add(closing + ":" + original.get("assetPath").getAsString())) {
+					var alias = original.deepCopy();
+					alias.addProperty("id", original.get("id").getAsString() + "_close");
+					alias.addProperty("soundEvent", closing);
+					sounds.add(alias);
+				}
+			}
+			String action = switch (original.get("id").getAsString()) {
+				case "door_opening_old_ogg" -> "open";
+				case "door_closing_old_ogg" -> "close";
+				default -> null;
+			};
+			if (action == null) {
+				continue;
+			}
+			for (var entry : new TreeMap<>(introductions).entrySet()) {
+				var alias = original.deepCopy();
+				alias.addProperty("id", "legacy_" + entry.getKey() + "_" + action);
+				alias.addProperty("soundEvent", "block." + entry.getKey() + "." + action);
+				String range = entry.getValue() + " – 1.8.9";
+				alias.addProperty("javaVersion", range);
+				alias.addProperty("displayVersion", range);
+				alias.addProperty("label", range + " — " + alias.get("wikiFile").getAsString());
+				sounds.add(alias);
+			}
+		}
+	}
+
+	private Map<String, String> collect(Release release, ZipFile archive, ZipFile modern, List<String> paths) throws Exception {
+		Map<String, String> choices = new TreeMap<>();
+		BufferedImage blocks = read(archive, "terrain.png");
+		BufferedImage items = read(archive, "gui/items.png");
+		for (String path : paths) {
+			String target = RENAMES.getOrDefault(path, path);
+			if (modern.getEntry(ROOT + target + ".png") == null) {
+				continue;
+			}
+			boolean block = path.startsWith("block/");
+			LegacyPath mapping = legacy.get(path);
+			BufferedImage image;
+			if (blocks != null) {
+				if (mapping == null || mapping.tile() < 0 || mapping.firstRelease() > RELEASES.indexOf(release)) {
+					continue;
+				}
+				int slot = mapping.tile();
+				image = (block ? blocks : items).getSubimage(slot % 16 * 16, slot / 16 * 16, 16, 16);
+				if (emptyTile(image)) {
+					continue;
+				}
+			} else if (release.equals(RELEASES.getLast())) {
+				image = read(archive, ROOT + path + ".png");
+			} else {
+				String name = mapping == null ? path.substring(path.indexOf('/') + 1) : mapping.name();
+				image = read(archive, ROOT + (block ? "blocks/" : "items/") + name + ".png");
+			}
+			if (image != null && image.getWidth() == image.getHeight()) {
+				add(choices, release, target, image);
+			}
+		}
+		for (var robe : new TreeMap<>(ROBES).entrySet()) {
+			BufferedImage image = read(archive, (blocks != null ? "mob/" : ROOT + "entity/") + "villager/" + robe.getKey() + ".png");
+			if (image != null) {
+				for (String target : robe.getValue()) {
+					add(choices, release, "entity/villager/" + target, image);
+				}
+			}
+		}
+		return choices;
+	}
+
+	private static BufferedImage read(ZipFile archive, String path) throws IOException {
+		var entry = archive.getEntry(path);
+		if (entry == null) {
+			return null;
+		}
+		try (var input = archive.getInputStream(entry)) {
+			return ImageIO.read(input);
+		}
+	}
+
+	private static boolean emptyTile(BufferedImage image) {
+		for (int pixel : image.getRGB(0, 0, 16, 16, null, 0, 16)) {
+			if ((pixel >>> 24) != 0 && pixel != 0xff6b3f7f && pixel != 0xffd67fff && pixel != 0xff49a194) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static String fingerprint(BufferedImage image) throws Exception {
+		image = UpscaleNormalizer.downscaleIfBlockUpscaled(image, 10);
+		int width = image.getWidth();
+		int height = image.getHeight();
+		ByteBuffer pixels = ByteBuffer.allocate(8 + width * height * 4);
+		pixels.putInt(width).putInt(height);
+		boolean grayscale = image.getColorModel().getNumColorComponents() == 1 && image.getSampleModel().getSampleSize(0) == 8;
+		for (int row = 0; row < height; row++) {
+			for (int column = 0; column < width; column++) {
+				int pixel = image.getRGB(column, row);
+				if (grayscale) {
+					pixel = (pixel & 0xff000000) | image.getRaster().getSample(column, row, 0) * 0x010101;
+				}
+				pixels.putInt((pixel >>> 24) == 0 ? 0 : pixel);
+			}
+		}
+		MessageDigest digest = MessageDigest.getInstance("SHA-256");
+		digest.update(pixels.flip());
+		return HexFormat.of().formatHex(digest.digest());
+	}
+
+	private void add(Map<String, String> choices, Release release, String path, BufferedImage image) throws Exception {
+		String target = "minecraft:textures/" + path + ".png";
+		String hash = fingerprint(image);
+		String id = variantIds.get(target + hash);
+		if (id == null) {
+			id = "release_" + path.replace('/', '_') + "_" + hash.substring(0, 16);
+			String asset = "release/" + hash + ".png";
+			ImageIO.write(image, "png", output.resolve(asset).toFile());
+			JsonObject variant = new JsonObject();
+			variant.addProperty("id", id);
+			variant.addProperty("wikiFile", path + ".png");
+			variant.addProperty("assetPath", asset);
+			variant.addProperty("javaVersion", release.label());
+			variant.addProperty("label", "Java Edition client");
+			variant.add("targets", GSON.toJsonTree(List.of(target)));
+			variants.add(variant);
+			variantIds.put(target + hash, id);
+		}
+		choices.put(target, id);
+	}
+}

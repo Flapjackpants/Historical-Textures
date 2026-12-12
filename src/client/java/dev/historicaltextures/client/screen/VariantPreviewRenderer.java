@@ -419,6 +419,15 @@ final class VariantPreviewRenderer {
 		return LAYER_INDEX;
 	}
 
+	static ModelPart texturedCube() {
+		return CUBE_GEOMETRY.computeIfAbsent("atlas", key -> {
+			MeshDefinition mesh = new MeshDefinition();
+			mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create()
+					.addBox(-8.0f, -8.0f, -8.0f, 16.0f, 16.0f, 16.0f), PartPose.ZERO);
+			return LayerDefinition.create(mesh, 64, 32).bakeRoot();
+		});
+	}
+
 	static ModelPart cube(int texW, int texH) {
 		return geometry(CUBE_GEOMETRY, texW, texH, root -> {
 			CubeListBuilder cubes = CubeListBuilder.create();

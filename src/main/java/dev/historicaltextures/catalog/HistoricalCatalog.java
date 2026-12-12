@@ -28,15 +28,18 @@ public final class HistoricalCatalog {
 	private final Map<String, List<TextureVariant>> texturesByTarget;
 	private final Map<String, SoundVariant> soundById;
 	private final Map<String, List<SoundVariant>> soundsByEvent;
+	private final Map<String, Map<String, String>> releaseChoices;
 
 	private HistoricalCatalog(
 			int schemaVersion,
 			List<TextureVariant> textureVariants,
-			List<SoundVariant> soundVariants
+			List<SoundVariant> soundVariants,
+			Map<String, Map<String, String>> releaseChoices
 	) {
 		this.schemaVersion = schemaVersion;
 		this.textureVariants = List.copyOf(textureVariants);
 		this.soundVariants = List.copyOf(soundVariants);
+		this.releaseChoices = Map.copyOf(releaseChoices);
 		this.textureById = new HashMap<>();
 		this.texturesByTarget = new HashMap<>();
 		this.soundById = new HashMap<>();
@@ -98,11 +101,29 @@ public final class HistoricalCatalog {
 				return empty();
 			}
 			int schema = root.has("schemaVersion") ? root.get("schemaVersion").getAsInt() : 1;
-			List<TextureVariant> textures = parseTextures(root.getAsJsonArray("variants"));
+			Map<String, Map<String, String>> releases = new HashMap<>();
+			Map<String, String> firstVerified = new HashMap<>();
+			if (root.has("releaseChoices")) {
+				for (var release : root.getAsJsonObject("releaseChoices").entrySet()) {
+					int cutoff = ReleaseTimeline.releaseKey(release.getKey());
+					if (cutoff < 0) {
+						continue;
+					}
+					Map<String, String> choices = new HashMap<>();
+					for (var entry : release.getValue().getAsJsonObject().entrySet()) {
+						String id = entry.getValue().getAsString();
+						choices.put(entry.getKey(), id);
+						firstVerified.merge(id, release.getKey(), (prior, current) ->
+								ReleaseTimeline.releaseKey(prior) <= cutoff ? prior : current);
+					}
+					releases.put(release.getKey(), Map.copyOf(choices));
+				}
+			}
+			List<TextureVariant> textures = parseTextures(root.getAsJsonArray("variants"), firstVerified);
 			List<SoundVariant> sounds = parseSounds(root.getAsJsonArray("soundVariants"));
 			HistoricalTextures.LOGGER.info("Loaded catalog schema {} with {} texture variants and {} sound variants",
 					schema, textures.size(), sounds.size());
-			return new HistoricalCatalog(schema, textures, sounds);
+			return new HistoricalCatalog(schema, textures, sounds, releases);
 		} catch (Exception exception) {
 			HistoricalTextures.LOGGER.error("Failed to parse catalog", exception);
 			return empty();
@@ -110,20 +131,22 @@ public final class HistoricalCatalog {
 	}
 
 	private static HistoricalCatalog empty() {
-		return new HistoricalCatalog(1, List.of(), List.of());
+		return new HistoricalCatalog(1, List.of(), List.of(), Map.of());
 	}
 
-	private static List<TextureVariant> parseTextures(JsonArray array) {
+	public Map<String, Map<String, String>> releaseChoices() {
+		return releaseChoices;
+	}
+
+	private static List<TextureVariant> parseTextures(JsonArray array, Map<String, String> firstVerified) {
 		if (array == null) {
 			return List.of();
 		}
 		List<TextureVariant> result = new ArrayList<>();
 		for (var element : array) {
 			try {
-				TextureVariant variant = parseTextureVariant(element.getAsJsonObject());
-				if (variant != null) {
-					result.add(variant);
-				}
+				var object = element.getAsJsonObject();
+				result.add(parseTextureVariant(object, firstVerified.get(object.get("id").getAsString())));
 			} catch (Exception exception) {
 				HistoricalTextures.LOGGER.warn("Skipping invalid texture catalog entry: {}", exception.getMessage());
 			}
@@ -131,7 +154,7 @@ public final class HistoricalCatalog {
 		return result;
 	}
 
-	private static TextureVariant parseTextureVariant(JsonObject object) {
+	private static TextureVariant parseTextureVariant(JsonObject object, String firstVerified) {
 		List<CatalogEdition> editions = new ArrayList<>();
 		if (object.has("editions")) {
 			for (var editionElement : object.getAsJsonArray("editions")) {
@@ -153,6 +176,13 @@ public final class HistoricalCatalog {
 		String javaVersion = object.has("javaVersion") ? object.get("javaVersion").getAsString() : "";
 		String bedrockVersion = object.has("bedrockVersion") ? object.get("bedrockVersion").getAsString() : "";
 		String displayVersion = object.has("displayVersion") ? object.get("displayVersion").getAsString() : "";
+		if (firstVerified != null) {
+			int wikiKey = ReleaseTimeline.releaseKey(javaVersion);
+			if (wikiKey < 0 || wikiKey > ReleaseTimeline.releaseKey(firstVerified)) {
+				javaVersion = firstVerified;
+				displayVersion = firstVerified;
+			}
+		}
 		return new TextureVariant(
 				object.get("id").getAsString(),
 				object.get("wikiFile").getAsString(),

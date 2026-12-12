@@ -3,7 +3,7 @@
   "id": "historical_textures",
   "version": "${version}",
   "name": "Historical Textures",
-  "description": "Select historical Minecraft textures and sounds sourced from minecraft.wiki.",
+  "description": "Select historical Minecraft textures from Java Edition releases and optional textures and sounds from minecraft.wiki.",
   "authors": ["Historical Textures contributors"],
   "contact": {
     "sources": "https://github.com/historicaltextures/historical_textures"

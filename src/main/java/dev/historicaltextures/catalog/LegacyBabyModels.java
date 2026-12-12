@@ -5,7 +5,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -15,6 +17,39 @@ import java.util.Set;
  */
 public final class LegacyBabyModels {
 	private LegacyBabyModels() {
+	}
+	public static JsonObject onQuadrupedRig(JsonObject adult, JsonObject baby) {
+		Map<String, JsonArray> localBoxes = new HashMap<>();
+		for (var element : adult.getAsJsonArray("models")) {
+			var part = element.getAsJsonObject();
+			String name = part.get("part").getAsString();
+			if (!name.equals("head") && !name.equals("body")) {
+				continue;
+			}
+			var boxes = part.getAsJsonArray("boxes").deepCopy();
+			var translate = part.getAsJsonArray("translate");
+			for (var box : boxes) {
+				var coordinates = box.getAsJsonObject().getAsJsonArray("coordinates");
+				for (int axis = 0; axis < 3; axis++) {
+					coordinates.set(axis, new JsonPrimitive(coordinates.get(axis).getAsFloat() + translate.get(axis).getAsFloat()));
+				}
+			}
+			localBoxes.put("legacy_" + name, boxes);
+		}
+		var result = baby.deepCopy();
+		result.add("textureSize", adult.getAsJsonArray("textureSize").deepCopy());
+		var root = result.getAsJsonArray("models").get(0).getAsJsonObject();
+		var parts = root.getAsJsonArray("submodels");
+		parts.asList().removeIf(part -> "legacy_head_2".equals(part.getAsJsonObject().get("id").getAsString()));
+		for (var element : parts) {
+			var part = element.getAsJsonObject();
+			var boxes = localBoxes.get(part.get("id").getAsString());
+			if (boxes != null) {
+				part.remove("submodels");
+				part.add("boxes", boxes);
+			}
+		}
+		return result;
 	}
 
 	public static JsonObject fromAdultJem(JsonObject adultJem, LegacyBabies.BabyTransform transform) {

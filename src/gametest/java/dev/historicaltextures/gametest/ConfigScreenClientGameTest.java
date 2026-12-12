@@ -18,6 +18,7 @@ import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.client.CatalogThumbnailCache;
 import dev.historicaltextures.client.SoundPreviewPlayer;
 import dev.historicaltextures.client.screen.HistoricalTexturesConfigScreen;
+import dev.historicaltextures.config.BuiltInPresets;
 import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.config.Preset;
 import dev.historicaltextures.config.PresetStore;
@@ -142,16 +143,30 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		int initialHeight = context.computeOnClient(client -> client.getWindow().getHeight());
 		List<String> failures = new ArrayList<>();
 		List<Path> screenshots = new ArrayList<>();
+		boolean releaseOnly = HistoricalCatalog.get().textureVariants().stream().allMatch(variant -> variant.id().startsWith("release_"));
 
-		// Phase A: from title screen
-		runPhase(context, "A", failures, screenshots, initialWidth, initialHeight);
+		if (releaseOnly) {
+			checkSkipped("release_only", "wiki_fixtures", "Optional wiki catalog not installed");
+			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
+			context.waitTicks(5);
+			runSandstoneSteps(context, "A", failures, screenshots);
+			clickButton(context, "Done");
+			context.waitTicks(5);
+		} else {
+			runPhase(context, "A", failures, screenshots, initialWidth, initialHeight);
+		}
 
 		// Phase B: inside world
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			sp.getConnection().waitForChunksRender();
-			runPhase(context, "B", failures, screenshots, initialWidth, initialHeight);
-			runFaceDiagnostic(context, sp, failures, screenshots);
-			runHoodWorldDiagnostic(context, sp, failures, screenshots);
+			if (!releaseOnly) {
+				runPhase(context, "B", failures, screenshots, initialWidth, initialHeight);
+			}
+			runReleaseDiagnostic(context, sp, failures, screenshots);
+			if (!releaseOnly) {
+				runFaceDiagnostic(context, sp, failures, screenshots);
+				runHoodWorldDiagnostic(context, sp, failures, screenshots);
+			}
 		}
 
 		if (!screenshots.isEmpty()) {
@@ -444,6 +459,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		runAutoApplySteps(context, phase, failures, screenshots);
 		runBabySteps(context, phase, failures, screenshots);
 		runCakeGroupSteps(context, phase, failures, screenshots);
+		runSandstoneSteps(context, phase, failures, screenshots);
 		runSoundSteps(context, phase, failures, screenshots);
 
 		// 05j search_scroll_top
@@ -1916,24 +1932,18 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				if (models == null) {
 					return false;
 				}
-				JsonArray headTranslate = null;
-				for (JsonElement element : models) {
-					JsonObject model = element.getAsJsonObject();
-					if (model.has("part") && "root".equals(model.get("part").getAsString())) {
-						return false;
-					}
-					String id = model.has("id") ? model.get("id").getAsString()
-							: model.has("part") ? model.get("part").getAsString() : "";
-					if ("head".equals(id) && model.has("translate")) {
-						headTranslate = model.getAsJsonArray("translate");
-					}
-				}
-				if (headTranslate == null || headTranslate.size() < 3) {
+				var rig = models.get(0).getAsJsonObject();
+				if (!"root".equals(rig.get("part").getAsString()) || root.getAsJsonArray("textureSize").get(1).getAsInt() != 32) {
 					return false;
 				}
-				return Math.abs(headTranslate.get(0).getAsFloat()) < 0.001f
-						&& Math.abs(headTranslate.get(1).getAsFloat() + 12.0f) < 0.001f
-						&& Math.abs(headTranslate.get(2).getAsFloat() - 2.0f) < 0.001f;
+				for (var part : rig.getAsJsonArray("submodels")) {
+					var model = part.getAsJsonObject();
+					if ("legacy_head".equals(model.get("id").getAsString())) {
+						var head = model.getAsJsonArray("translate");
+						return head.get(0).getAsFloat() == 0 && head.get(1).getAsFloat() == -12 && head.get(2).getAsFloat() == -2;
+					}
+				}
+				return false;
 			} catch (Exception exception) {
 				return false;
 			}
@@ -2016,6 +2026,115 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			}
 		});
 		return Boolean.TRUE.equals(result);
+	}
+
+	private void runSandstoneSteps(ClientGameTestContext context, String phase, List<String> failures, List<Path> screenshots) {
+		String step = phase + "_sandstone";
+		String key = "minecraft:textures/block/sandstone.png";
+		setSearch(context, "sandstone");
+		context.waitTicks(3);
+		int row = findDiagnosticTargetRow(context, "group:minecraft:sandstone");
+		check(failures, step, "one_row", row >= 0 && findDiagnosticTargetRow(context, key.replace(".png", "_top.png")) < 0
+				&& findDiagnosticTargetRow(context, key.replace(".png", "_bottom.png")) < 0, "row=" + row);
+		if (row >= 0) {
+			clickTargetRow(context, failures, row, step, "select_sandstone");
+			context.waitTicks(2);
+			int beta = findVariantRowIndex(context, 1, "beta 1.7.3");
+			check(failures, step, "beta_option", beta >= 0, "row=" + beta);
+			if (beta >= 0) {
+				clickVariantRow(context, beta);
+				context.waitTicks(3);
+				var preview = previewCall(context, "currentPreviewTexture");
+				check(failures, step, "face_atlas", preview instanceof CatalogThumbnailCache.CachedPreview texture
+						&& texture.width() == 64 && texture.height() == 32, String.valueOf(preview));
+				var expected = HistoricalCatalog.get().releaseChoices().get("Beta 1.7.3");
+				for (String suffix : List.of("", "_top", "_bottom")) {
+					String face = key.replace(".png", suffix + ".png");
+					check(failures, step, "matches_preset", expected.get(face).equals(ModConfig.get().getTextureChoice(face)), face);
+				}
+			}
+			recordScreenshot(context, step, screenshots);
+		}
+		ModConfig.get().clearAll();
+		ModConfig.get().save();
+		generateOverlay(context);
+		setSearch(context, "");
+		context.waitTicks(2);
+	}
+
+	private void runReleaseDiagnostic(ClientGameTestContext context, TestSingleplayerContext sp,
+			List<String> failures, List<Path> screenshots) {
+		boolean hidden = hideDiagnosticHud(context);
+		try {
+			sp.getServer().runCommand("gamemode spectator @p");
+			sp.getServer().runCommand("time set noon");
+			sp.getServer().runCommand("weather clear");
+			sp.getServer().runCommand("tp @p 3 158 4 145 0");
+			sp.getConnection().waitForChunksRender();
+			sp.getServer().runCommand("fill -7 157 -7 7 157 7 minecraft:stone");
+			sp.getServer().runCommand("fill -7 158 -7 7 165 7 minecraft:air");
+			sp.getServer().runCommand("setblock 0 158 0 minecraft:sandstone");
+			sp.getServer().runCommand("setblock 0 161 0 minecraft:sandstone");
+			var catalog = HistoricalCatalog.get();
+			for (Preset preset : BuiltInPresets.create(catalog)) {
+				if (!Set.of("Beta 1.7.3", "1.8.9").contains(preset.name())) {
+					continue;
+				}
+				ModConfig.get().applyPreset(preset);
+				ModConfig.get().save();
+				var result = applyDiagnosticOverlay(context);
+				String step = "sandstone_" + preset.name().replace(' ', '_');
+				check(failures, step, "preset_applied", result.texturesWritten() > 0 && result.skipped() == 0, result.toString());
+				if (!preset.soundChoices().isEmpty()) {
+					checkPresetSounds(context, failures, step, preset);
+				}
+				for (String suffix : List.of("", "_top", "_bottom")) {
+					String target = "minecraft:textures/block/sandstone" + suffix + ".png";
+					var variant = catalog.textureVariant(preset.textureChoices().get(target)).orElseThrow();
+					boolean matches = context.computeOnClient(client -> {
+						try (var expected = catalog.openAsset(variant.assetPath());
+								var loaded = client.getResourceManager().open(Identifier.parse(target))) {
+							return Arrays.equals(expected.readAllBytes(), loaded.readAllBytes());
+						} catch (java.io.IOException exception) {
+							throw new AssertionError(target, exception);
+						}
+					});
+					check(failures, step, "loaded_face", matches, target);
+				}
+				recordScreenshot(context, step, screenshots);
+			}
+			sp.getServer().runCommand("tp @p 3 157.5 4 180 0");
+			sp.getServer().runCommand("summon minecraft:villager 4 158 0 {NoAI:1b,Rotation:[0f,0f]}");
+			sp.getServer().runCommand("summon minecraft:villager 3 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");
+			sp.getServer().runCommand("summon minecraft:cow 2 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");
+			sp.getServer().runCommand("summon minecraft:pig 5 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");
+			context.waitTicks(12);
+			recordScreenshot(context, "release_1.8.9_villagers_and_calf", screenshots);
+		} finally {
+			ModConfig.get().clearAll();
+			ModConfig.get().save();
+			applyDiagnosticOverlay(context);
+			restoreDiagnosticHud(context, hidden);
+		}
+	}
+
+	private void checkPresetSounds(ClientGameTestContext context, List<String> failures, String step, Preset preset) {
+		try {
+			Path path = OverlayPackManager.overlayDirectory().resolve("assets/minecraft/sounds.json");
+			var events = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+			for (var entry : preset.soundChoices().entrySet()) {
+				var sounds = events.getAsJsonObject(entry.getKey()).getAsJsonArray("sounds");
+				for (var sound : sounds) {
+					String name = sound.getAsString();
+					boolean loaded = context.computeOnClient(client -> client.getResourceManager()
+							.getResource(Identifier.parse("minecraft:sounds/" + name + ".ogg")).isPresent());
+					check(failures, step, "loaded_sound", loaded && entry.getValue().stream()
+							.anyMatch(id -> name.equals("historical_textures/" + id)), entry.getKey() + "=" + name);
+				}
+			}
+		} catch (java.io.IOException exception) {
+			throw new AssertionError(exception);
+		}
 	}
 
 	private void runCakeGroupSteps(

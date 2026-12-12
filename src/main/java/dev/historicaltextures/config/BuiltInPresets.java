@@ -1,6 +1,7 @@
 package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.HistoricalCatalog;
+import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import dev.historicaltextures.catalog.SoundFolders;
 import dev.historicaltextures.catalog.SoundVariant;
@@ -36,17 +37,33 @@ public final class BuiltInPresets {
 	}
 
 	public static List<Preset> create(List<TextureVariant> textures, List<SoundVariant> sounds) {
+		return create(textures, sounds, Map.of());
+	}
+
+	private static List<Preset> create(List<TextureVariant> textures, List<SoundVariant> sounds,
+			Map<String, Map<String, String>> releases) {
 		Map<String, List<TextureVariant>> texturesByTarget = groupTexturesByTarget(textures);
 		Map<String, List<SoundVariant>> soundsByEvent = groupSoundsByEvent(sounds);
 
 		List<Preset> presets = new ArrayList<>();
 		for (int i = 0; i < CUTOFFS.size(); i++) {
 			int cutoffKey = ReleaseTimeline.releaseKey(CUTOFFS.get(i));
-			Map<String, String> textureChoices = new TreeMap<>();
+			Map<String, String> verified = releases.getOrDefault(CUTOFFS.get(i), Map.of());
+			Map<String, String> textureChoices = new TreeMap<>(verified);
 			for (Map.Entry<String, List<TextureVariant>> entry : texturesByTarget.entrySet()) {
+				if (verified.containsKey(entry.getKey())) {
+					continue;
+				}
 				TextureVariant best = bestTexture(entry.getValue(), cutoffKey);
 				if (best != null) {
 					textureChoices.put(entry.getKey(), best.id());
+				}
+			}
+			if (!verified.isEmpty()) {
+				for (var baby : LegacyBabies.entries()) {
+					if (hasLegacyBaby(baby.emfModel(), cutoffKey)) {
+						textureChoices.put(baby.babyTexture(), LegacyBabies.VARIANT_ID);
+					}
 				}
 			}
 			Map<String, List<String>> soundChoices = new TreeMap<>();
@@ -64,7 +81,23 @@ public final class BuiltInPresets {
 	}
 
 	public static List<Preset> create(HistoricalCatalog catalog) {
-		return create(catalog.textureVariants(), catalog.soundVariants());
+		return create(catalog.textureVariants(), catalog.soundVariants(), catalog.releaseChoices());
+	}
+
+	private static boolean hasLegacyBaby(String model, int cutoff) {
+		String first = switch (model) {
+			case "cow_baby", "cold_cow_baby", "warm_cow_baby", "pig_baby", "cold_pig_baby", "chicken_baby",
+					"cold_chicken_baby", "sheep_baby", "sheep_baby_wool", "wolf_baby", "mooshroom_baby" -> "1.0";
+			case "villager_baby", "ocelot_baby", "cat_baby" -> "1.2";
+			case "zombie_baby", "zombified_piglin_baby", "zombie_villager_baby" -> "1.4";
+			case "horse_baby", "donkey_baby", "mule_baby" -> "1.6";
+			case "rabbit_baby" -> "1.8";
+			case "polar_bear_baby", "husk_baby" -> "1.10";
+			case "llama_baby" -> "1.11";
+			case "turtle_baby", "drowned_baby" -> "1.13";
+			default -> null;
+		};
+		return first != null && cutoff >= ReleaseTimeline.releaseKey(first);
 	}
 
 	private static Map<String, List<TextureVariant>> groupTexturesByTarget(List<TextureVariant> textures) {
@@ -165,7 +198,7 @@ public final class BuiltInPresets {
 			return false;
 		}
 		String value = version.trim().toLowerCase(Locale.ROOT);
-		return value.equals("historical") || value.equals("historical (old)");
+		return value.equals("historical (old)");
 	}
 
 	private static boolean matchesRange(String version, int cutoffKey) {

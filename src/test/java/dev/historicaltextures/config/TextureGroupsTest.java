@@ -12,6 +12,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TextureGroupsTest {
+	@Test
+	void sharedSandstoneFacesBelongToTheBaseBlockNotItsSlabOrCutVariant() {
+		Set<String> blocks = Set.of("sandstone", "cut_sandstone", "sandstone_slab");
+		String side = "minecraft:textures/block/sandstone.png";
+		String top = "minecraft:textures/block/sandstone_top.png";
+		String bottom = "minecraft:textures/block/sandstone_bottom.png";
+		String cut = "minecraft:textures/block/cut_sandstone.png";
+		Set<String> faces = Set.of(side, top, bottom);
+		assertEquals(List.of(side, bottom, top), TextureGroups.members("sandstone", faces, blocks));
+		assertTrue(TextureGroups.members("sandstone_slab", faces, blocks).isEmpty());
+		assertEquals(List.of(cut), TextureGroups.members("cut_sandstone", Set.of(cut, top), blocks));
+	}
+
 	private static final String TOP = "minecraft:textures/block/cake_top.png";
 	private static final String SIDE = "minecraft:textures/block/cake_side.png";
 

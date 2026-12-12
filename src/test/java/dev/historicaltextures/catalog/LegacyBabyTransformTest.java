@@ -91,6 +91,29 @@ class LegacyBabyTransformTest {
 	}
 
 	@Test
+	void legacyQuadrupedsKeepBabyPivotsAndAdultUvLayout() throws Exception {
+		for (String kind : List.of("cow", "pig")) {
+			var adult = loadJem(kind + "_legacy.jem");
+			var template = loadJem("babies/" + kind + "_baby.jem");
+			var result = LegacyBabyModels.onQuadrupedRig(adult, template);
+			assertEquals(adult.get("textureSize"), result.get("textureSize"));
+			var expected = modelByPart(template, "root").getAsJsonArray("submodels");
+			var parts = modelByPart(result, "root").getAsJsonArray("submodels");
+			assertEquals(6, parts.size());
+			for (int index = 0; index < parts.size(); index++) {
+				var part = parts.get(index).getAsJsonObject();
+				var reference = expected.get(index).getAsJsonObject();
+				assertEquals(reference.get("translate"), part.get("translate"));
+				assertEquals(reference.get("scale"), part.get("scale"));
+				assertEquals(reference.getAsJsonArray("boxes").get(0), part.getAsJsonArray("boxes").get(0));
+				if ("legacy_head".equals(part.get("id").getAsString())) {
+					assertEquals(modelByPart(adult, "head").getAsJsonArray("boxes").size(), part.getAsJsonArray("boxes").size());
+				}
+			}
+		}
+	}
+
+	@Test
 	void inputJemIsNotMutated() throws Exception {
 		JsonObject input = freshCow();
 		JsonObject snapshot = freshCow();

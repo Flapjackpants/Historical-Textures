@@ -151,8 +151,8 @@ public final class TextureTargetRegistry {
 						members
 				);
 				byPath.put(group.configKey(), group);
-				versions.put(group.configKey(),
-						TextureGroups.versions(members, HistoricalCatalog.get().texturesByTarget()));
+				var catalog = HistoricalCatalog.get();
+				versions.put(group.configKey(), TextureGroups.versions(members, catalog.texturesByTarget(), catalog.releaseChoices()));
 				groups++;
 			} catch (Exception exception) {
 				HistoricalTextures.LOGGER.debug("Skipped block group {}: {}", id, exception.toString());
@@ -498,7 +498,7 @@ public final class TextureTargetRegistry {
 
 	private static TextureTarget rename(TextureTarget target, String extra) {
 		String newName = target.displayName() + " (" + extra + ")";
-		return new TextureTarget(target.resourcePath(), target.registryId(), target.kind(), newName);
+		return new TextureTarget(target.resourcePath(), target.registryId(), target.kind(), newName, target.members());
 	}
 
 	public static int variantCount(String configKey) {
