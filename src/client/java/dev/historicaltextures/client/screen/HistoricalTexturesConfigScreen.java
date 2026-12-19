@@ -71,6 +71,10 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private EntryList variantList;
 	private TextureTarget selectedTarget;
 	private String selectedSoundEvent;
+	private MusicBrowser music;
+	private Map<String, List<MusicBrowser.Song>> musicGroups = Map.of();
+	private Button eraButton;
+	private Button toggleSongsButton;
 	private String filter = "";
 	private final Set<String> openSoundFolders = new HashSet<>();
 
@@ -95,6 +99,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private Button hoodButton;
 	private Button soundPlayButton;
 	private boolean timelineDragging;
+	private boolean resumeAfterSeek;
 
 	public HistoricalTexturesConfigScreen(Screen parent) {
 		super(Component.translatable("screen.historical_textures.config"));
@@ -113,14 +118,13 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		int tabY = 8;
 		int tabX = 8;
 		int tabIndex = 0;
-		int tabStep = Math.min(64, (width - 12) / (Tab.values().length + 1));
+		int tabStep = Math.min(64, (width - 12) / Tab.values().length);
 		for (Tab tab : Tab.values()) {
 			addRenderableWidget(Button.builder(Component.literal(tab.label), b -> switchTab(tab))
 					.bounds(tabX + tabStep * tabIndex, tabY, tabStep - 4, 20).build());
 			tabIndex++;
 		}
-		addRenderableWidget(Button.builder(Component.literal("Music"), b -> minecraft.setScreenAndShow(new MusicScreen(this)))
-				.bounds(tabX + tabStep * tabIndex, tabY, tabStep - 4, 20).build());
+		if (activeTab == Tab.MUSIC) music = new MusicBrowser();
 
 		int margin = 8;
 		int gap = 8;
@@ -141,6 +145,12 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			targetList.setScrollAmount(0);
 		});
 		addRenderableWidget(searchBox);
+		eraButton = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.setScreenAndShow(new MusicEraScreen(this)))
+				.bounds(col2X, 32, col2W, 20).build());
+		toggleSongsButton = addRenderableWidget(Button.builder(Component.literal("Toggle shown"), b -> {
+			var songs = musicGroups.getOrDefault(selectedSoundEvent, List.of());
+			if (!songs.isEmpty()) music.toggle(songs.stream().map(song -> song.track().path()).toList());
+		}).bounds(8, height - 52, Math.min(94, width / 2 - 61), 20).build());
 
 		listTop = 70;
 		listBottom = height - 60;
@@ -189,14 +199,29 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private void switchTab(Tab tab) {
 		SoundPreviewPlayer.stop();
+		boolean changingMusicTab = activeTab == Tab.MUSIC || tab == Tab.MUSIC;
 		activeTab = tab;
+		if (tab == Tab.MUSIC) music = new MusicBrowser();
 		selectedTarget = null;
 		selectedSoundEvent = null;
 		emptyVariantHint = null;
+		if (changingMusicTab) searchBox.setValue("");
 		rebuildLists();
 	}
 
 	private void rebuildLists() {
+		eraButton.visible = toggleSongsButton.visible = activeTab == Tab.MUSIC;
+		searchBox.setHint(activeTab == Tab.MUSIC ? Component.literal("Search music…") : null);
+		if (activeTab == Tab.MUSIC) {
+			String version = ModConfig.get().music().version();
+			String label = "Era: " + (version == null ? "Current" : version);
+			eraButton.setMessage(Component.literal(ColumnList.fit(font, label, col2W - 8)));
+			eraButton.setTooltip(Tooltip.create(Component.literal(label + " • Change music only")));
+			musicGroups = music.matching(filter);
+			if (selectedSoundEvent == null || !musicGroups.containsKey(selectedSoundEvent)) {
+				selectedSoundEvent = musicGroups.keySet().stream().findFirst().orElse(null);
+			}
+		}
 		rebuildTargets();
 		rebuildVariants();
 	}
@@ -204,10 +229,11 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private void rebuildTargets() {
 		List<EntryList.Row> targetEntries = new ArrayList<>();
 
-		if (activeTab == Tab.SOUNDS) {
+		if (activeTab.audio()) {
 			SoundTargetEntry selectedTargetEntry = null;
-			for (String event : TextureTargetRegistry.soundEvents()) {
-				if (!matchesFilter(event)) {
+			Iterable<String> targets = activeTab == Tab.MUSIC ? musicGroups.keySet() : TextureTargetRegistry.soundEvents();
+			for (String event : targets) {
+				if (activeTab != Tab.MUSIC && !matchesFilter(event)) {
 					continue;
 				}
 				SoundTargetEntry entry = new SoundTargetEntry(event);
@@ -220,7 +246,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			if (selectedTargetEntry != null) {
 				targetList.setSelected(selectedTargetEntry);
 			}
-			emptyListHint = targetEntries.isEmpty()
+			emptyListHint = activeTab == Tab.MUSIC && targetEntries.isEmpty() ? Component.literal("No matching music.")
+					: targetEntries.isEmpty()
 					? Component.literal("No sound events in catalog. Run ./gradlew :wiki-indexer:indexSounds build and restart.")
 					: null;
 			return;
@@ -258,7 +285,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private void rebuildVariants() {
 		List<EntryList.Row> variantEntries = new ArrayList<>();
 
-		if (activeTab == Tab.SOUNDS) {
+		if (activeTab.audio()) {
 			if (selectedSoundEvent != null) {
 				variantEntries.addAll(buildSoundVariantEntries(selectedSoundEvent));
 				emptyVariantHint = null;
@@ -285,6 +312,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private void finishVariantList(List<EntryList.Row> entries, String configKey, boolean soundTab) {
 		variantList.replaceEntries(entries);
+		variantList.setSelected(null);
 		variantList.setScrollAmount(0);
 		if (soundTab || configKey == null) {
 			return;
@@ -399,6 +427,10 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private List<EntryList.Row> buildSoundVariantEntries(String event) {
 		List<EntryList.Row> entries = new ArrayList<>();
+		if (activeTab == Tab.MUSIC) {
+			for (var song : musicGroups.getOrDefault(event, List.of())) entries.add(new SoundFileEntry(event, song));
+			return entries;
+		}
 		entries.add(vanillaEntry(event, null, null));
 		for (SoundFolders.SoundFolder folder : HistoricalCatalog.get().soundFoldersForEvent(event)) {
 			if (folder.members().size() == 1) {
@@ -589,8 +621,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		updateHoodButton();
 		extractPreview(graphics, mouseX, mouseY, partialTick);
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		graphics.text(font, Component.literal("Targets"), col1X, 58, TEXT_WHITE);
-		graphics.text(font, Component.literal("Variants"), col2X, 58, TEXT_WHITE);
+		graphics.text(font, Component.literal(activeTab == Tab.MUSIC ? "Categories" : "Targets"), col1X, 58, TEXT_WHITE);
+		graphics.text(font, Component.literal(activeTab == Tab.MUSIC ? "Songs" : "Variants"), col2X, 58, TEXT_WHITE);
 		graphics.text(font, Component.literal("Preview"), col3X, 58, TEXT_WHITE);
 
 		int y = listTop + 6;
@@ -631,7 +663,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		updatePreviewMotion(shape);
 
 		if (shape == VariantPreviewRenderer.Shape.NONE || preview == null) {
-			if (activeTab == Tab.SOUNDS) {
+			if (activeTab.audio()) {
 				extractSoundPreview(graphics, boxX, boxY, boxW, boxH);
 				return;
 			}
@@ -670,16 +702,15 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	}
 
 	private void extractSoundPreview(GuiGraphicsExtractor graphics, int boxX, int boxY, int boxW, int boxH) {
-		SoundVariant variant = (variantList != null && variantList.getSelected() instanceof SoundFileEntry fileEntry)
-				? fileEntry.variant
-				: null;
-		if (variant == null) {
+		if (!(variantList.getSelected() instanceof SoundFileEntry file)) {
 			SoundPreviewPlayer.stop();
-			graphics.textWithWordWrap(font, Component.literal("Select a historical sound to preview it."),
-					boxX + 8, boxY + 12, boxW - 16, TEXT_MUTED);
+			String hint = activeTab == Tab.MUSIC ? "Select a song to preview it." : "Select a historical sound to preview it.";
+			graphics.textWithWordWrap(font, Component.literal(hint), boxX + 8, boxY + 12, boxW - 16, TEXT_MUTED);
 			return;
 		}
-		if (!SoundPreviewPlayer.load(variant.id(), variant.assetPath())) {
+		boolean loaded = file.song != null ? SoundPreviewPlayer.loadMusic(file.song.track())
+				: SoundPreviewPlayer.load(file.variant.id(), file.variant.assetPath());
+		if (!loaded) {
 			graphics.textWithWordWrap(font, Component.literal("Can't play this sound."),
 					boxX + 8, boxY + 12, boxW - 16, TEXT_ERROR);
 			return;
@@ -689,6 +720,12 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		soundPlayButton.visible = true;
 
 		int[] timeline = soundTimelineRect();
+		if (file.song != null) {
+			int y = timeline[1] + 25;
+			graphics.centeredText(font, Component.literal(ColumnList.fit(font, file.song.title(), boxW - 8)), boxX + boxW / 2, y, TEXT_WHITE);
+			if (y + 20 <= boxY + boxH) graphics.centeredText(font, Component.literal(ColumnList.fit(font, file.song.artist(), boxW - 8)),
+					boxX + boxW / 2, y + 11, TEXT_MUTED);
+		}
 		graphics.fill(timeline[0], timeline[1], timeline[0] + timeline[2], timeline[1] + 6, 0xFF303030);
 		float duration = SoundPreviewPlayer.durationSeconds();
 		float position = duration > 0.0f ? SoundPreviewPlayer.positionSeconds() / duration : 0.0f;
@@ -711,7 +748,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	}
 
 	private boolean soundPlayerVisible() {
-		return activeTab == Tab.SOUNDS && soundPlayButton != null && soundPlayButton.visible;
+		return activeTab.audio() && soundPlayButton != null && soundPlayButton.visible;
 	}
 
 	private boolean isInsideTimeline(double mouseX, double mouseY) {
@@ -765,7 +802,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	}
 
 	private VariantPreviewRenderer.Shape previewShape() {
-		if (activeTab == Tab.SOUNDS) {
+		if (activeTab.audio()) {
 			return VariantPreviewRenderer.Shape.NONE;
 		}
 		if (selectedBabyEntry().isPresent()) {
@@ -979,6 +1016,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
 				&& isInsideTimeline(event.x(), event.y())) {
 			timelineDragging = true;
+			resumeAfterSeek = SoundPreviewPlayer.musicPlaying();
+			if (resumeAfterSeek) SoundPreviewPlayer.toggle();
 			seekTimeline(event.x());
 			return true;
 		}
@@ -1013,6 +1052,10 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	public boolean mouseReleased(MouseButtonEvent event) {
 		if (timelineDragging) {
 			timelineDragging = false;
+			if (resumeAfterSeek && SoundPreviewPlayer.positionSeconds() < SoundPreviewPlayer.durationSeconds()) {
+				SoundPreviewPlayer.toggle();
+			}
+			resumeAfterSeek = false;
 			return true;
 		}
 		if (previewDragging) {
@@ -1043,7 +1086,10 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		ITEMS("Items"),
 		ENTITIES("Entities"),
 		OTHER("Other"),
-		SOUNDS("Sounds");
+		SOUNDS("Sounds"),
+		MUSIC("Music");
+
+		boolean audio() { return this == SOUNDS || this == MUSIC; }
 
 		private final String label;
 
@@ -1098,6 +1144,12 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 		@Override
 		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+			if (activeTab == Tab.MUSIC) {
+				var songs = musicGroups.get(soundEvent);
+				long chosen = songs.stream().filter(song -> music.chosen(song.track().path())).count();
+				extractTargetRow(graphics, this, soundEvent, songs.size(), chosen + " enabled");
+				return;
+			}
 			List<String> choices = ModConfig.get().getSoundChoices(soundEvent);
 			String subtitle;
 			if (choices.isEmpty()) {
@@ -1310,19 +1362,29 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private final class SoundFileEntry extends EntryList.Row {
 		private final String event;
 		private final SoundVariant variant;
+		private final MusicBrowser.Song song;
 		final String variantId;
 		private final boolean indented;
 
 		private SoundFileEntry(String event, SoundVariant variant, boolean indented) {
 			this.event = event;
 			this.variant = variant;
+			this.song = null;
 			this.variantId = variant.id();
 			this.indented = indented;
 		}
 
+		private SoundFileEntry(String event, MusicBrowser.Song song) {
+			this.event = event;
+			this.variant = null;
+			this.song = song;
+			this.variantId = song.track().path();
+			this.indented = false;
+		}
+
 		@Override
 		public Component getNarration() {
-			return Component.literal(variant.versionLabel());
+			return Component.literal(song == null ? variant.versionLabel() : song.title());
 		}
 
 		@Override
@@ -1333,20 +1395,24 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			int x0 = getContentX() + 4 + (indented ? 12 : 0);
 			int y0 = getContentYMiddle() - 5;
 
-			boolean chosen = ModConfig.get().getSoundChoices(event).contains(variantId);
+			boolean chosen = song != null ? music.chosen(variantId) : ModConfig.get().getSoundChoices(event).contains(variantId);
 			extractCheckbox(graphics, x0, y0, chosen, chosen);
 
 			int textX = x0 + 14;
 			int maxW = getContentRight() - textX - 4;
 			boolean isSelected = variantList.getSelected() == this;
 			int color = isSelected ? TEXT_ACCENT : TEXT_WHITE;
-			Component subtitle = subtitleForSound(variant);
+			Component subtitle = song == null ? subtitleForSound(variant) : Component.literal(song.subtitle());
+			if (song != null && hovered) {
+				graphics.setTooltipForNextFrame(font.split(Component.literal(song.title() + "\n" + song.subtitle()
+						+ "\n" + song.contexts()), Math.min(240, width - 48)), mouseX, mouseY);
+			}
 
 			if (subtitle != null) {
-				graphics.text(font, ColumnList.fit(font, variant.versionLabel(), maxW), textX, getContentY() + 4, color);
+				graphics.text(font, ColumnList.fit(font, getNarration().getString(), maxW), textX, getContentY() + 4, color);
 				graphics.text(font, ColumnList.fit(font, subtitle.getString(), maxW), textX, getContentY() + 16, TEXT_MUTED);
 			} else {
-				graphics.text(font, ColumnList.fit(font, variant.versionLabel(), maxW), textX, getContentYMiddle() - 4, color);
+				graphics.text(font, ColumnList.fit(font, getNarration().getString(), maxW), textX, getContentYMiddle() - 4, color);
 			}
 		}
 
@@ -1357,6 +1423,10 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			}
 			int x0 = getContentX() + 4 + (indented ? 12 : 0);
 			if (event.x() < x0 + 12) {
+				if (song != null) {
+					music.toggle(List.of(variantId));
+					return true;
+				}
 				List<String> current = ModConfig.get().getSoundChoices(this.event);
 				ModConfig.get().setSoundChoices(this.event, SoundChoices.toggle(current, variantId));
 				ModConfig.get().save();

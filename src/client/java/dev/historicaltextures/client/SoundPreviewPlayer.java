@@ -2,6 +2,7 @@ package dev.historicaltextures.client;
 
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.HistoricalCatalog;
+import dev.historicaltextures.music.MusicCatalog;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.sounds.SoundSource;
@@ -16,11 +17,32 @@ import java.nio.ByteBuffer;
 
 public final class SoundPreviewPlayer {
 	private static Clip clip;
+	private static MusicPreview music;
 	private static AudioFormat format;
 	private static String loadedVariantId;
 	private static String failedKey;
 
 	private SoundPreviewPlayer() {
+	}
+
+	public static synchronized boolean loadMusic(MusicCatalog.Track track) {
+		if (music != null && track.path().equals(loadedVariantId)) return music.loaded();
+		if (track.path().equals(failedKey)) return false;
+		stop();
+		try {
+			music = new MusicPreview(track);
+			loadedVariantId = track.path();
+			failedKey = null;
+			return true;
+		} catch (IOException exception) {
+			failedKey = track.path();
+			HistoricalTextures.LOGGER.warn("Failed to open music preview {}", track.path(), exception);
+			return false;
+		}
+	}
+
+	public static synchronized boolean musicPlaying() {
+		return music != null && music.playing();
 	}
 
 	public static synchronized boolean load(String variantId, String assetPath) {
@@ -61,6 +83,10 @@ public final class SoundPreviewPlayer {
 	}
 
 	public static synchronized void toggle() {
+		if (music != null) {
+			music.toggle();
+			return;
+		}
 		if (clip == null) {
 			return;
 		}
@@ -76,14 +102,16 @@ public final class SoundPreviewPlayer {
 	}
 
 	public static synchronized void seek(float fraction) {
-		if (clip == null) {
-			return;
-		}
-		float clamped = Math.max(0.0f, Math.min(1.0f, fraction));
-		clip.setFramePosition(Math.round(clamped * clip.getFrameLength()));
+		float clamped = Math.clamp(fraction, 0, 1);
+		if (music != null) music.seek(clamped);
+		else if (clip != null) clip.setFramePosition(Math.round(clamped * clip.getFrameLength()));
 	}
 
 	public static synchronized void stop() {
+		if (music != null) {
+			music.stop();
+			music = null;
+		}
 		if (clip != null) {
 			clip.stop();
 			clip.close();
@@ -94,14 +122,15 @@ public final class SoundPreviewPlayer {
 	}
 
 	public static synchronized boolean isLoaded(String variantId) {
-		return clip != null && variantId != null && variantId.equals(loadedVariantId);
+		return (clip != null || music != null) && variantId != null && variantId.equals(loadedVariantId);
 	}
 
 	public static synchronized boolean isPlaying() {
-		return clip != null && clip.isRunning();
+		return music != null ? music.playing() : clip != null && clip.isRunning();
 	}
 
 	public static synchronized float positionSeconds() {
+		if (music != null) return music.position();
 		if (clip == null || format == null) {
 			return 0.0f;
 		}
@@ -109,6 +138,7 @@ public final class SoundPreviewPlayer {
 	}
 
 	public static synchronized float durationSeconds() {
+		if (music != null) return music.duration();
 		if (clip == null || format == null) {
 			return 0.0f;
 		}

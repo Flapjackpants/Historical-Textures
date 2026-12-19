@@ -18,7 +18,6 @@ import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.client.CatalogThumbnailCache;
 import dev.historicaltextures.client.SoundPreviewPlayer;
 import dev.historicaltextures.client.MusicLibrary;
-import dev.historicaltextures.client.MusicPlayback;
 import dev.historicaltextures.config.MusicSelection;
 import dev.historicaltextures.music.MusicCatalog;
 import net.minecraft.client.sounds.SoundManager;
@@ -196,17 +195,31 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 
 	private void runMusicSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
 		clickButton(context, "Music");
-		check(failures, "music", "catalog", listSize(context, 0) == MusicCatalog.tracks(MusicLibrary.hasCalm4()).size(),
-				"rows=" + listSize(context, 0));
+		check(failures, "music", "catalog", listSize(context, 1) == MusicCatalog.tracks(MusicLibrary.hasCalm4()).size(),
+				"rows=" + listSize(context, 1));
 		recordScreenshot(context, "music_library", screenshots);
 		setSearch(context, "Sweden");
-		check(failures, "music", "search", listSize(context, 0) == 1, "Sweden");
-		clickButton(context, "None shown");
+		check(failures, "music", "search", listSize(context, 1) == 1, "Sweden");
+		clickSelectionRow(context, 1, 0);
+		context.waitTicks(5);
+		check(failures, "music", "duration", SoundPreviewPlayer.durationSeconds() > 60, "long track, real Ogg duration");
+		clickButton(context, "Play");
+		context.waitTicks(5);
+		check(failures, "music", "preview", SoundPreviewPlayer.musicPlaying(), "shared sound player");
+		recordScreenshot(context, "music_player", screenshots);
+		clickButton(context, "Pause");
+		context.runOnClient(client -> SoundPreviewPlayer.seek(0.5f));
+		check(failures, "music", "seek", !SoundPreviewPlayer.isPlaying()
+				&& Math.abs(SoundPreviewPlayer.positionSeconds() * 2 - SoundPreviewPlayer.durationSeconds()) < 0.5f, "paused halfway");
+		clickButton(context, "Toggle shown");
 		check(failures, "music", "exclude", ModConfig.get().music().paths(false).size() == 91, "91 tracks");
-		clickButton(context, "All shown");
+		clickButton(context, "Toggle shown");
+		setSearch(context, "");
 		clickButton(context, "Era: Current");
 		clickSelectionRow(context, 0, findRowIndex(context, 0, "Beta 1.7.3", true));
-		check(failures, "music", "beta", listSize(context, 0) == 14, "12 songs and two discs");
+		check(failures, "music", "beta", listSize(context, 1) == 14, "12 songs and two discs");
+		clickSelectionRow(context, 0, findRowIndex(context, 0, "Jukebox", false));
+		check(failures, "music", "discs", listSize(context, 1) == 2, "13 and cat");
 		context.runOnClient(client -> {
 			var manager = client.getSoundManager();
 			var random = RandomSource.create(17L);
@@ -227,11 +240,11 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				if (client.getResourceManager().getResource(Identifier.withDefaultNamespace("sounds/" + track.path() + ".ogg")).isEmpty())
 					throw new AssertionError("Missing vanilla resource " + track.path());
 			}
-			MusicPlayback.togglePreview(MusicCatalog.tracks(false).getFirst());
+			ModConfig.get().save();
 		});
 		context.waitTicks(5);
-		clickButton(context, "Back");
-		check(failures, "music", "preview_stops", context.computeOnClient(client -> !MusicPlayback.previewActive()), "close");
+		clickButton(context, "Blocks");
+		check(failures, "music", "preview_stops", !SoundPreviewPlayer.isPlaying(), "switch tab");
 	}
 
 	private void runInterfaceSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
