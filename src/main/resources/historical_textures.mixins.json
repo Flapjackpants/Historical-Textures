@@ -3,7 +3,10 @@
   "package": "dev.historicaltextures.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ResourcePackManagerMixin"
+    "ResourcePackManagerMixin",
+    "MusicEventsMixin",
+    "MusicManagerMixin",
+    "LegacyMusicStreamMixin"
   ],
   "injectors": {
     "defaultRequire": 1

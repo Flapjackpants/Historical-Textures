@@ -17,6 +17,12 @@ import dev.historicaltextures.catalog.SoundVariant;
 import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.client.CatalogThumbnailCache;
 import dev.historicaltextures.client.SoundPreviewPlayer;
+import dev.historicaltextures.client.MusicLibrary;
+import dev.historicaltextures.client.MusicPlayback;
+import dev.historicaltextures.config.MusicSelection;
+import dev.historicaltextures.music.MusicCatalog;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.util.RandomSource;
 import dev.historicaltextures.client.screen.HistoricalTexturesConfigScreen;
 import dev.historicaltextures.config.BuiltInPresets;
 import dev.historicaltextures.config.ModConfig;
@@ -188,6 +194,46 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		}
 	}
 
+	private void runMusicSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+		clickButton(context, "Music");
+		check(failures, "music", "catalog", listSize(context, 0) == MusicCatalog.tracks(MusicLibrary.hasCalm4()).size(),
+				"rows=" + listSize(context, 0));
+		recordScreenshot(context, "music_library", screenshots);
+		setSearch(context, "Sweden");
+		check(failures, "music", "search", listSize(context, 0) == 1, "Sweden");
+		clickButton(context, "None shown");
+		check(failures, "music", "exclude", ModConfig.get().music().paths(false).size() == 91, "91 tracks");
+		clickButton(context, "All shown");
+		clickButton(context, "Era: Current");
+		clickSelectionRow(context, 0, findRowIndex(context, 0, "Beta 1.7.3", true));
+		check(failures, "music", "beta", listSize(context, 0) == 14, "12 songs and two discs");
+		context.runOnClient(client -> {
+			var manager = client.getSoundManager();
+			var random = RandomSource.create(17L);
+			var later = Identifier.withDefaultNamespace("music_disc.pigstep");
+			if (manager.getSoundEvent(later).getSound(random) != SoundManager.INTENTIONALLY_EMPTY_SOUND)
+				throw new AssertionError("Filtered disc still plays");
+			var active = ModConfig.get().music();
+			ModConfig.get().setMusic(new MusicSelection(active.version(), Set.of("music/game/sweden")));
+			for (String event : List.of("music.game", "music.creative", "music.overworld.cherry_grove")) {
+				var chosen = manager.getSoundEvent(Identifier.withDefaultNamespace(event)).getSound(random);
+				if (!chosen.getLocation().getPath().equals("music/game/sweden") || !chosen.shouldStream())
+					throw new AssertionError("Unexpected historical stream for " + event);
+			}
+			ModConfig.get().setMusic(MusicSelection.VANILLA);
+			if (manager.getSoundEvent(later).getSound(random) == SoundManager.INTENTIONALLY_EMPTY_SOUND)
+				throw new AssertionError("Vanilla disc not restored");
+			for (var track : MusicCatalog.tracks(false)) {
+				if (client.getResourceManager().getResource(Identifier.withDefaultNamespace("sounds/" + track.path() + ".ogg")).isEmpty())
+					throw new AssertionError("Missing vanilla resource " + track.path());
+			}
+			MusicPlayback.togglePreview(MusicCatalog.tracks(false).getFirst());
+		});
+		context.waitTicks(5);
+		clickButton(context, "Back");
+		check(failures, "music", "preview_stops", context.computeOnClient(client -> !MusicPlayback.previewActive()), "close");
+	}
+
 	private void runInterfaceSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
 		Preset original = ModConfig.get().snapshot("Restore");
 		int[] window = context.computeOnClient(client -> new int[]{client.getWindow().getWidth(), client.getWindow().getHeight()});
@@ -204,6 +250,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			});
 			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
 			context.waitTicks(5);
+			runMusicSmoke(context, failures, screenshots);
 			clickButton(context, "Presets…");
 			check(failures, "editions", "initial_java_eras", presetScreenInfo(context)[2] == 4, Arrays.toString(presetScreenInfo(context)));
 			check(failures, "transfer", "folder_export_disabled", !presetButtonActive(context, "Export") && !presetButtonActive(context, "Import…"), "Historical folder controls");

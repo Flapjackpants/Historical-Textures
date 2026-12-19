@@ -3,6 +3,7 @@ package dev.historicaltextures.client.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.client.MusicLibrary;
+import dev.historicaltextures.client.MusicPlayback;
 import dev.historicaltextures.config.BuiltInPresets;
 import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.config.MusicSelection;
@@ -76,6 +77,7 @@ final class MusicScreen extends Screen {
 			});
 			String era = selection.version() == null ? "Current" : selection.version();
 			button(ColumnList.fit(font, "Era: " + era, 96), width - 112, 26, 104, () -> {
+				MusicPlayback.stopPreview();
 				choosingEra = true;
 				rebuildWidgets();
 			});
@@ -148,6 +150,12 @@ final class MusicScreen extends Screen {
 	}
 
 	@Override
+	public void removed() {
+		MusicPlayback.stopPreview();
+		super.removed();
+	}
+
+	@Override
 	public void onClose() {
 		if (choosingEra) {
 			choosingEra = false;
@@ -176,7 +184,9 @@ final class MusicScreen extends Screen {
 		@Override
 		public boolean keyPressed(KeyEvent event) {
 			if (getSelected() != null && (event.key() == InputConstants.KEY_SPACE || event.key() == InputConstants.KEY_RETURN)) {
-				getSelected().action.run();
+				Row row = getSelected();
+				if (row.track != null && event.key() == InputConstants.KEY_RETURN) MusicPlayback.togglePreview(row.track);
+				else row.action.run();
 				return true;
 			}
 			return super.keyPressed(event);
@@ -215,9 +225,16 @@ final class MusicScreen extends Screen {
 				x += 20;
 			}
 			int space = getContentRight() - x - 4;
+			if (track != null) {
+				space -= 40;
+				boolean playing = MusicPlayback.previewing(track);
+				int left = getContentRight() - 39;
+				graphics.fill(left, y, getContentRight() - 2, y + 19, hovered && mouseX >= left ? 0xFF606060 : 0xFF363636);
+				graphics.centeredText(font, Component.literal(playing ? "Stop" : "Play"), left + 18, y + 5, 0xFFFFFFFF);
+			}
 			graphics.text(font, ColumnList.fit(font, label, space), x, y, 0xFFFFFFFF);
 			graphics.text(font, ColumnList.fit(font, detail, space), x, y + 11, 0xFFAAAAAA);
-			if (hovered && (font.width(detail) > space || font.width(label) > space)) {
+			if (hovered && mouseX < getContentRight() - 40 && (font.width(detail) > space || font.width(label) > space)) {
 				graphics.setTooltipForNextFrame(font.split(Component.literal(label + "\n" + detail), Math.min(270, width - 48)), mouseX, mouseY);
 			}
 		}
@@ -226,7 +243,8 @@ final class MusicScreen extends Screen {
 		public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			list.setSelected(this);
-			action.run();
+			if (track != null && event.x() >= getContentRight() - 39) MusicPlayback.togglePreview(track);
+			else action.run();
 			return true;
 		}
 	}
