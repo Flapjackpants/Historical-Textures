@@ -3,6 +3,7 @@ package dev.historicaltextures.config;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.SoundVariant;
 import dev.historicaltextures.catalog.TextureVariant;
+import dev.historicaltextures.music.MusicCatalog;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +14,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BuiltInPresetsTest {
+	@Test
+	void musicIntroductionsRemainBrowsableWithoutTextureEvidence() throws Exception {
+		var empty = fixture(List.of(), Map.of());
+		assertTrue(BuiltInPresets.versions(empty).isEmpty());
+		var builds = BuiltInPresets.browserVersions(empty);
+		var ids = builds.stream().map(build -> build.id()).toList();
+		assertEquals(BuiltInPresets.MUSIC_MILESTONES, ids);
+		assertTrue(ids.containsAll(BuiltInPresets.CUTOFFS));
+		for (var track : MusicCatalog.tracks(false)) assertTrue(ids.contains(track.since()), track.path());
+		assertTrue(builds.stream().anyMatch(build -> build.id().equals("20w16a") && build.snapshot()));
+		assertFalse(resolve(empty, "20w15a").music().paths(false).contains("records/pigstep"));
+		assertTrue(resolve(empty, "20w16a").music().paths(false).contains("records/pigstep"));
+	}
+
 	@Test
 	void resolvesExactRevertedAndSnapshotEvidencePerTarget() throws Exception {
 		var catalog = fixture(List.of(texture("old", "T", "1.7", "JE1"),

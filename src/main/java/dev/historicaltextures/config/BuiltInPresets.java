@@ -8,6 +8,7 @@ import dev.historicaltextures.catalog.ReleaseTimeline;
 import dev.historicaltextures.catalog.SoundFolders;
 import dev.historicaltextures.catalog.SoundVariant;
 import dev.historicaltextures.catalog.TextureVariant;
+import dev.historicaltextures.music.MusicCatalog;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public final class BuiltInPresets {
 	public static final List<String> CUTOFFS = List.of(
@@ -32,11 +34,13 @@ public final class BuiltInPresets {
 			"1.13.2"
 	);
 
-	// Music evidence is independent of which client texture archives are installed.
-	public static final List<String> MUSIC_MILESTONES = List.of(
-			"0.0.22a", "Alpha v1.0.14", "Alpha v1.2.6", "Beta 1.7.3", "1.0", "1.4.7", "1.7.4",
-			"1.8.9", "1.12.2", "1.13.2", "1.16", "1.18", "1.19", "1.20", "1.21", "1.21.6", "1.21.7", "26.2", "26.3"
-	);
+	// Offer both the first build with each song and familiar releases, even without texture archives.
+	public static final List<String> MUSIC_MILESTONES = Stream.of(
+			CUTOFFS.stream(),
+			MusicCatalog.tracks(false).stream().map(MusicCatalog.Track::since),
+			Stream.of("0.0.23a", "1.0", "1.7.4", "1.16", "1.18", "1.19", "1.20", "1.21",
+					"1.21.6", "1.21.7", "26.2", MusicCatalog.CURRENT)
+	).flatMap(stream -> stream).distinct().sorted(Comparator.comparingLong(HistoricalVersion::orderOf)).toList();
 
 	private static final Pattern JE_TAG = Pattern.compile("JE(\\d+)");
 	private static final Pattern RANGE = Pattern.compile("^(.+?)\\s+[–-]\\s+(.+?)$");
