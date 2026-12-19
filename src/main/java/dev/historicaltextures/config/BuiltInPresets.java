@@ -32,6 +32,12 @@ public final class BuiltInPresets {
 			"1.13.2"
 	);
 
+	// Music evidence is independent of which client texture archives are installed.
+	public static final List<String> MUSIC_MILESTONES = List.of(
+			"0.0.22a", "Alpha v1.0.14", "Alpha v1.2.6", "Beta 1.7.3", "1.0", "1.4.7", "1.7.4",
+			"1.8.9", "1.12.2", "1.13.2", "1.16", "1.18", "1.19", "1.20", "1.21", "1.21.6", "1.21.7", "26.2", "26.3"
+	);
+
 	private static final Pattern JE_TAG = Pattern.compile("JE(\\d+)");
 	private static final Pattern RANGE = Pattern.compile("^(.+?)\\s+[–-]\\s+(.+?)$");
 	private static final int SOUNDS_UNTIL_KEY = ReleaseTimeline.releaseKey("1.9");
@@ -112,7 +118,7 @@ public final class BuiltInPresets {
 				if (best != null) soundChoices.put(entry.getKey(), folderIds(entry.getValue(), best));
 			}
 		}
-		return new Preset(version.label(), choices, soundChoices, true, true);
+		return new Preset(version.label(), choices, soundChoices, true, true, MusicSelection.historical(version));
 	}
 
 	private static void observe(String target, Observation candidate, long cutoff,
@@ -135,6 +141,14 @@ public final class BuiltInPresets {
 
 	public static List<Preset> create(HistoricalCatalog catalog) {
 		return create(catalog.textureVariants(), catalog.soundVariants(), catalog.releaseChoices());
+	}
+
+	public static List<HistoricalVersion> browserVersions(HistoricalCatalog catalog) {
+		Map<String, HistoricalVersion> entries = new LinkedHashMap<>();
+		for (HistoricalVersion version : versions(catalog)) entries.put(version.id(), version);
+		for (String id : MUSIC_MILESTONES) entries.putIfAbsent(id, HistoricalVersion.parse(id).orElseThrow());
+		return entries.values().stream().sorted(Comparator.comparing(HistoricalVersion::edition)
+				.thenComparingLong(HistoricalVersion::order).thenComparing(HistoricalVersion::id)).toList();
 	}
 
 	public static List<HistoricalVersion> versions(HistoricalCatalog catalog) {

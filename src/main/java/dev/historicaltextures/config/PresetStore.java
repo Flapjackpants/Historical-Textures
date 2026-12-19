@@ -118,7 +118,8 @@ public final class PresetStore {
 						entry.textureChoices,
 						SoundChoices.fromJson(entry.soundChoices),
 						entry.hideVillagerHood == null || entry.hideVillagerHood,
-						false
+						false,
+						entry.music
 				));
 			}
 		} catch (Exception exception) {
@@ -172,6 +173,7 @@ public final class PresetStore {
 		data.textureChoices = preset.textureChoices();
 		data.soundChoices = SoundChoices.toJson(preset.soundChoices());
 		data.hideVillagerHood = preset.hideVillagerHood();
+		data.music = preset.music();
 		return data;
 	}
 
@@ -184,5 +186,6 @@ public final class PresetStore {
 		Map<String, String> textureChoices;
 		Map<String, JsonElement> soundChoices;
 		Boolean hideVillagerHood;
+		MusicSelection music;
 	}
 }

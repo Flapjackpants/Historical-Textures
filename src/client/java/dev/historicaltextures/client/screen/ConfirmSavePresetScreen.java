@@ -32,7 +32,7 @@ public final class ConfirmSavePresetScreen extends Screen {
 		contentsList.setX(8);
 		contentsList.setY(listTop);
 		ModConfig config = ModConfig.get();
-		contentsList.show(config.textureChoices(), config.soundChoices(), config.hideVillagerHood());
+		contentsList.show(config.textureChoices(), config.soundChoices(), config.hideVillagerHood(), config.music());
 		addRenderableWidget(contentsList);
 
 		addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())

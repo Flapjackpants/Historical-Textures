@@ -25,6 +25,8 @@ public final class ModConfig {
 	private Map<String, String> textureChoices = new HashMap<>();
 	private Map<String, List<String>> soundChoices = new HashMap<>();
 	private boolean hideVillagerHood = true;
+	private MusicSelection music = MusicSelection.VANILLA;
+	private boolean matchMusic;
 
 	public ModConfig(Path configPath) {
 		this.configPath = configPath;
@@ -57,6 +59,8 @@ public final class ModConfig {
 					config.textureChoices = new HashMap<>(data.textureChoices);
 				}
 				config.soundChoices = new HashMap<>(SoundChoices.fromJson(data.soundChoices));
+				if (data.music != null) config.music = data.music;
+				config.matchMusic = data.matchMusic;
 				if (data.hideVillagerHood != null) {
 					config.hideVillagerHood = data.hideVillagerHood;
 				}
@@ -74,6 +78,8 @@ public final class ModConfig {
 			data.textureChoices = new HashMap<>(textureChoices);
 			data.soundChoices = SoundChoices.toJson(soundChoices);
 			data.hideVillagerHood = hideVillagerHood;
+			data.music = music;
+			data.matchMusic = matchMusic;
 			try (Writer writer = Files.newBufferedWriter(configPath)) {
 				GSON.toJson(data, writer);
 			}
@@ -131,29 +137,51 @@ public final class ModConfig {
 		this.hideVillagerHood = hideVillagerHood;
 	}
 
+	public MusicSelection music() {
+		return music;
+	}
+
+	public void setMusic(MusicSelection selection) {
+		music = selection;
+	}
+
+	public boolean matchMusic() {
+		return matchMusic;
+	}
+
+	public void setMatchMusic(boolean match) {
+		matchMusic = match;
+	}
+
 	public void clearAll() {
+		music = MusicSelection.VANILLA;
 		textureChoices.clear();
 		soundChoices.clear();
 	}
 
 	public boolean hasChoices() {
-		return !textureChoices.isEmpty() || !soundChoices.isEmpty();
+		return !textureChoices.isEmpty() || !soundChoices.isEmpty() || !music.equals(MusicSelection.VANILLA);
 	}
 
 	public void applyPreset(Preset preset) {
-		clearAll();
+		textureChoices.clear();
+		soundChoices.clear();
+		// Older and texture-only imported presets have no music field.
+		if (preset.music() != null && (!preset.builtIn() || matchMusic)) music = preset.music();
 		preset.textureChoices().forEach(this::setTextureChoice);
 		preset.soundChoices().forEach(this::setSoundChoices);
 		setHideVillagerHood(preset.hideVillagerHood());
 	}
 
 	public Preset snapshot(String name) {
-		return new Preset(name, textureChoices(), soundChoices(), hideVillagerHood, false);
+		return new Preset(name, textureChoices(), soundChoices(), hideVillagerHood, false, music);
 	}
 
 	private static final class ConfigData {
 		Map<String, String> textureChoices;
 		Map<String, JsonElement> soundChoices;
 		Boolean hideVillagerHood;
+		MusicSelection music;
+		boolean matchMusic;
 	}
 }

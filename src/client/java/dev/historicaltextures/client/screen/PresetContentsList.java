@@ -7,6 +7,9 @@ import dev.historicaltextures.catalog.TextureTarget;
 import dev.historicaltextures.catalog.TextureTargetRegistry;
 import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.client.CatalogThumbnailCache;
+import dev.historicaltextures.client.MusicLibrary;
+import dev.historicaltextures.config.MusicSelection;
+import dev.historicaltextures.music.MusicCatalog;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -40,9 +43,14 @@ final class PresetContentsList extends ColumnList<PresetContentsList.Entry> {
 	}
 
 	void show(Map<String, String> textureChoices, Map<String, List<String>> soundChoices, boolean hideVillagerHood) {
+		show(textureChoices, soundChoices, hideVillagerHood, null);
+	}
+
+	void show(Map<String, String> textureChoices, Map<String, List<String>> soundChoices, boolean hideVillagerHood,
+			MusicSelection music) {
 		targetNames.clear();
 		collectTargetNames();
-		replaceEntries(buildRows(textureChoices, soundChoices, hideVillagerHood));
+		replaceEntries(buildRows(textureChoices, soundChoices, hideVillagerHood, music));
 		setScrollAmount(0);
 	}
 
@@ -60,9 +68,17 @@ final class PresetContentsList extends ColumnList<PresetContentsList.Entry> {
 	}
 
 	private List<Entry> buildRows(Map<String, String> textureChoices, Map<String, List<String>> soundChoices,
-			boolean hideVillagerHood) {
+			boolean hideVillagerHood, MusicSelection music) {
 		List<Entry> rows = new ArrayList<>();
-		if (textureChoices.isEmpty() && soundChoices.isEmpty()) {
+		if (music != null && !music.equals(MusicSelection.VANILLA)) {
+			boolean legacy = MusicLibrary.hasCalm4();
+			var paths = music.paths(legacy);
+			rows.add(new HeaderEntry("Music (" + paths.size() + ")"));
+			MusicCatalog.tracks(legacy).stream().filter(track -> paths.contains(track.path()))
+					.map(track -> (track.disc() ? "Disc • " : "") + MusicLibrary.label(track))
+					.sorted(String.CASE_INSENSITIVE_ORDER).forEach(label -> rows.add(new TextEntry(label)));
+		}
+		if (rows.isEmpty() && textureChoices.isEmpty() && soundChoices.isEmpty()) {
 			rows.add(new TextEntry("No changes (everything vanilla)"));
 			rows.add(new TextEntry("Villager hood: " + (hideVillagerHood ? "Hidden" : "Shown")));
 			return rows;

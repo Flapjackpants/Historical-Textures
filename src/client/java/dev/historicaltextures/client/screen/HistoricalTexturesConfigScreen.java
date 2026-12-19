@@ -113,11 +113,14 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		int tabY = 8;
 		int tabX = 8;
 		int tabIndex = 0;
+		int tabStep = Math.min(64, (width - 12) / (Tab.values().length + 1));
 		for (Tab tab : Tab.values()) {
 			addRenderableWidget(Button.builder(Component.literal(tab.label), b -> switchTab(tab))
-					.bounds(tabX + 64 * tabIndex, tabY, 60, 20).build());
+					.bounds(tabX + tabStep * tabIndex, tabY, tabStep - 4, 20).build());
 			tabIndex++;
 		}
+		addRenderableWidget(Button.builder(Component.literal("Music"), b -> minecraft.setScreenAndShow(new MusicScreen(this)))
+				.bounds(tabX + tabStep * tabIndex, tabY, tabStep - 4, 20).build());
 
 		int margin = 8;
 		int gap = 8;
@@ -559,7 +562,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 				rebuildLists();
 			}
 		}, Component.literal("Clear all selections?"),
-				Component.literal("Every texture and sound selection will be removed. Changes apply when you leave this screen."),
+				Component.literal("All texture, sound and music choices will be removed. Changes apply when you leave this screen."),
 				Component.literal("Clear all"), CommonComponents.GUI_CANCEL));
 	}
 
