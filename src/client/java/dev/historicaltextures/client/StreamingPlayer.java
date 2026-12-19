@@ -67,6 +67,7 @@ final class StreamingPlayer {
 			line.open(stereo, Math.round(rate / 10) * 4);
 			line.start();
 			byte[] bytes = new byte[8192];
+			long stalled = 0;
 			while (!stopped) {
 				var pcm = stream.read(4096).order(ByteOrder.LITTLE_ENDIAN);
 				if (!pcm.hasRemaining()) break;
@@ -76,6 +77,7 @@ final class StreamingPlayer {
 				while (pcm.remaining() >= frameSize && !stopped) {
 					if (paused) {
 						line.stop();
+						stalled = 0;
 						while (paused && !stopped) Thread.sleep(10);
 						if (stopped) return;
 						line.start();
@@ -83,9 +85,12 @@ final class StreamingPlayer {
 					int frames = Math.min(Math.min(pcm.remaining() / frameSize, bytes.length / 4), line.available() / 4);
 					if (!line.isOpen()) throw new IOException("Music output closed");
 					if (frames == 0) {
+						if (stalled == 0) stalled = System.nanoTime();
+						if (System.nanoTime() - stalled > 2_000_000_000L) throw new IOException("Music output stopped responding");
 						Thread.sleep(5);
 						continue;
 					}
+					stalled = 0;
 					float left = gain * Math.min(1, 1 - pan);
 					float right = gain * Math.min(1, 1 + pan);
 					for (int i = 0; i < frames; i++) {

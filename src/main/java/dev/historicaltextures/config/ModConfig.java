@@ -27,6 +27,7 @@ public final class ModConfig {
 	private boolean hideVillagerHood = true;
 	private MusicSelection music = MusicSelection.VANILLA;
 	private boolean matchMusic;
+	private MusicOutput musicOutput = MusicOutput.DEFAULT;
 
 	public ModConfig(Path configPath) {
 		this.configPath = configPath;
@@ -61,6 +62,7 @@ public final class ModConfig {
 				config.soundChoices = new HashMap<>(SoundChoices.fromJson(data.soundChoices));
 				if (data.music != null) config.music = data.music;
 				config.matchMusic = data.matchMusic;
+				if (data.musicOutput != null) config.musicOutput = data.musicOutput;
 				if (data.hideVillagerHood != null) {
 					config.hideVillagerHood = data.hideVillagerHood;
 				}
@@ -80,6 +82,7 @@ public final class ModConfig {
 			data.hideVillagerHood = hideVillagerHood;
 			data.music = music;
 			data.matchMusic = matchMusic;
+			data.musicOutput = musicOutput;
 			try (Writer writer = Files.newBufferedWriter(configPath)) {
 				GSON.toJson(data, writer);
 			}
@@ -137,6 +140,14 @@ public final class ModConfig {
 		this.hideVillagerHood = hideVillagerHood;
 	}
 
+	public MusicOutput musicOutput() {
+		return musicOutput;
+	}
+
+	public void setMusicOutput(MusicOutput output) {
+		musicOutput = output;
+	}
+
 	public MusicSelection music() {
 		return music;
 	}
@@ -183,5 +194,6 @@ public final class ModConfig {
 		Boolean hideVillagerHood;
 		MusicSelection music;
 		boolean matchMusic;
+		MusicOutput musicOutput;
 	}
 }

@@ -30,7 +30,7 @@ public final class SoundPreviewPlayer {
 		if (track.path().equals(failedKey)) return false;
 		stop();
 		try {
-			music = new MusicPreview(track);
+			music = new MusicPreview(MusicLibrary.source(track), track.disc());
 			loadedVariantId = track.path();
 			failedKey = null;
 			return true;
@@ -50,18 +50,26 @@ public final class SoundPreviewPlayer {
 			stop();
 			return false;
 		}
-		if (variantId.equals(loadedVariantId) && clip != null) {
-			return true;
+		if (variantId.equals(loadedVariantId)) {
+			return music != null ? music.loaded() : clip != null;
 		}
 		String key = variantId + "|" + assetPath;
 		if (key.equals(failedKey)) {
 			return false;
 		}
 		stop();
+		// Some older wiki catalogs also expose music events in the Sounds tab.
+		String event = HistoricalCatalog.get().soundVariant(variantId).map(v -> v.soundEvent()).orElse("");
+		if (event.startsWith("music.") || event.startsWith("music_disc.")) {
+			music = new MusicPreview(MusicLibrary.catalogSource(assetPath), event.startsWith("music_disc."));
+			loadedVariantId = variantId;
+			failedKey = null;
+			return true;
+		}
 		try {
 			byte[] bytes;
 			AudioFormat decodedFormat;
-			try (JOrbisAudioStream stream = new JOrbisAudioStream(HistoricalCatalog.get().openAsset(assetPath))) {
+			try (JOrbisAudioStream stream = MusicLibrary.decode(MusicLibrary.catalogSource(assetPath))) {
 				decodedFormat = stream.getFormat();
 				ByteBuffer buffer = stream.readAll();
 				bytes = new byte[buffer.remaining()];

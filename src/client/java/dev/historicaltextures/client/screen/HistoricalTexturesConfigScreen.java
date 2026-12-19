@@ -74,6 +74,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private MusicBrowser music;
 	private Map<String, List<MusicBrowser.Song>> musicGroups = Map.of();
 	private Button eraButton;
+	private Button outputButton;
 	private Button toggleSongsButton;
 	private String filter = "";
 	private final Set<String> openSoundFolders = new HashSet<>();
@@ -147,6 +148,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		addRenderableWidget(searchBox);
 		eraButton = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.setScreenAndShow(new MusicEraScreen(this)))
 				.bounds(col2X, 32, col2W, 20).build());
+		outputButton = addRenderableWidget(Button.builder(Component.literal("Recording…"), b -> minecraft.setScreenAndShow(new MusicOutputScreen(this)))
+				.bounds(col3X, 32, previewW, 20).build());
 		toggleSongsButton = addRenderableWidget(Button.builder(Component.literal("Toggle shown"), b -> {
 			var songs = musicGroups.getOrDefault(selectedSoundEvent, List.of());
 			if (!songs.isEmpty()) music.toggle(songs.stream().map(song -> song.track().path()).toList());
@@ -210,8 +213,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	}
 
 	private void rebuildLists() {
-		eraButton.visible = toggleSongsButton.visible = activeTab == Tab.MUSIC;
-		searchBox.setHint(activeTab == Tab.MUSIC ? Component.literal("Search music…") : null);
+		eraButton.visible = outputButton.visible = toggleSongsButton.visible = activeTab == Tab.MUSIC;
+		searchBox.setHint(activeTab == Tab.MUSIC ? Component.literal("Search music…") : Component.empty());
 		if (activeTab == Tab.MUSIC) {
 			String version = ModConfig.get().music().version();
 			String label = "Era: " + (version == null ? "Current" : version);

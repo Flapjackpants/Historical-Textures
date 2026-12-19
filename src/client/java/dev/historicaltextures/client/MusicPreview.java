@@ -1,18 +1,14 @@
 package dev.historicaltextures.client;
 
 import dev.historicaltextures.HistoricalTextures;
-import dev.historicaltextures.catalog.HistoricalCatalog;
-import dev.historicaltextures.music.MusicCatalog;
+import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.music.VorbisDuration;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.sounds.JOrbisAudioStream;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 
 import javax.sound.sampled.AudioSystem;
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
 
@@ -24,16 +20,9 @@ final class MusicPreview {
 	private StreamingPlayer player;
 	private float offset;
 
-	MusicPreview(MusicCatalog.Track track) throws IOException {
-		category = track.disc() ? SoundSource.RECORDS : SoundSource.MUSIC;
-		if (track.path().equals(MusicCatalog.CALM4)) {
-			var catalog = HistoricalCatalog.get();
-			String asset = catalog.soundVariant("calm4_ogg").orElseThrow().assetPath();
-			source = () -> catalog.openAsset(asset);
-		} else {
-			var id = Identifier.withDefaultNamespace("sounds/" + track.path() + ".ogg");
-			source = Minecraft.getInstance().getResourceManager().getResourceOrThrow(id)::open;
-		}
+	MusicPreview(IoSupplier<InputStream> source, boolean disc) {
+		this.source = source;
+		category = disc ? SoundSource.RECORDS : SoundSource.MUSIC;
 		CompletableFuture.runAsync(() -> {
 			try (InputStream input = source.get()) {
 				duration = VorbisDuration.seconds(input);
@@ -51,15 +40,14 @@ final class MusicPreview {
 	private void play() {
 		var client = Minecraft.getInstance();
 		client.getMusicManager().stopPlaying();
-		player = new StreamingPlayer(() -> {
-			InputStream input = source.get();
-			try {
-				return new JOrbisAudioStream(input);
-			} catch (IOException | RuntimeException exception) {
-				input.close();
-				throw exception;
-			}
-		}, AudioSystem::getSourceDataLine, offset, client.options.getFinalSoundSourceVolume(category), this::fail);
+		var settings = ModConfig.get().musicOutput();
+		boolean separate = settings.routes(category == SoundSource.RECORDS);
+		StreamingPlayer.Output output = separate ? MusicDevices.named(settings.device()) : AudioSystem::getSourceDataLine;
+		player = new StreamingPlayer(() -> MusicLibrary.decode(source), output, offset,
+				client.options.getFinalSoundSourceVolume(category), error -> {
+			if (separate) MusicDevices.warn(settings, error);
+			fail(error);
+		});
 	}
 
 	void toggle() {
