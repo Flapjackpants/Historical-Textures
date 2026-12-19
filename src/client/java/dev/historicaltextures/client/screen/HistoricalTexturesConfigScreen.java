@@ -176,7 +176,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 				.bounds(width / 2 - 49, height - 52, 98, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("historical_textures.credits"), b ->
 						minecraft.setScreenAndShow(new CreditsScreen(this)))
-				.bounds(8, height - 28, 120, 20).build());
+				.bounds(8, height - 28, Math.min(120, width / 2 - 62), 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Presets…"), b ->
 						minecraft.setScreenAndShow(new PresetsScreen(this)))
 				.bounds(width / 2 - 50, height - 28, 100, 20).build());

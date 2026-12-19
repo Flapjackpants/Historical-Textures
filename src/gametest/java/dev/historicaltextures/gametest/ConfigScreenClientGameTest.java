@@ -40,6 +40,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -199,7 +200,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private void runMusicSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+	private void runMusicSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots, int[] window) {
 		clickButton(context, "Music");
 		check(failures, "music", "catalog", listSize(context, 1) == MusicCatalog.tracks(MusicLibrary.hasCalm4()).size(),
 				"rows=" + listSize(context, 1));
@@ -221,6 +222,13 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		check(failures, "music", "exclude", ModConfig.get().music().paths(false).size() == 91, "91 tracks");
 		clickButton(context, "Toggle shown");
 		setSearch(context, "");
+		context.getInput().resizeWindow(640, 480);
+		context.waitTicks(5);
+		check(failures, "music", "narrow_layout", context.computeOnClient(client ->
+				buttonsFit(client.gui.screen(), 0)), "visible controls fit without overlapping");
+		recordScreenshot(context, "music_narrow", screenshots);
+		context.getInput().resizeWindow(window[0], window[1]);
+		context.waitTicks(5);
 		clickButton(context, "Era: Current");
 		clickSelectionRow(context, 0, findRowIndex(context, 0, "Beta 1.7.3", true));
 		check(failures, "music", "beta", listSize(context, 1) == 14, "12 songs and two discs");
@@ -252,7 +260,11 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		clickButton(context, "Recording…");
 		check(failures, "music", "output_screen", screenTitle(context).equals("Recording and music output"), screenTitle(context));
 		recordScreenshot(context, "music_output", screenshots);
+		var previousOutput = ModConfig.get().musicOutput();
+		clickButton(context, "Separate music output");
+		clickButton(context, "Route jukebox discs with music");
 		clickButton(context, "Cancel");
+		check(failures, "music", "output_cancel", previousOutput.equals(ModConfig.get().musicOutput()), "no changes saved");
 		checkMusicOutput(context, failures);
 		clickButton(context, "Blocks");
 		check(failures, "music", "preview_stops", !SoundPreviewPlayer.isPlaying(), "switch tab");
@@ -303,6 +315,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 
 	private void runInterfaceSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
 		Preset original = ModConfig.get().snapshot("Restore");
+		boolean originalMatchMusic = ModConfig.get().matchMusic();
 		int[] window = context.computeOnClient(client -> new int[]{client.getWindow().getWidth(), client.getWindow().getHeight()});
 		try (var fixtures = new InterfaceFixtures()) {
 			fixtures.create();
@@ -310,6 +323,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				HistoricalCatalog.reload();
 				TextureTargetRegistry.reload();
 				ModConfig.get().clearAll();
+				ModConfig.get().setMatchMusic(false);
 			});
 			context.runOnClient(client -> {
 				try { PresetPackExportTest.run(); }
@@ -317,7 +331,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			});
 			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
 			context.waitTicks(5);
-			runMusicSmoke(context, failures, screenshots);
+			runMusicSmoke(context, failures, screenshots, window);
 			clickButton(context, "Presets…");
 			check(failures, "editions", "initial_java_eras", presetScreenInfo(context)[2] == 4, Arrays.toString(presetScreenInfo(context)));
 			check(failures, "transfer", "folder_export_disabled", !presetButtonActive(context, "Export") && !presetButtonActive(context, "Import…"), "Historical folder controls");
@@ -354,11 +368,17 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			context.getInput().resizeWindow(640, 480);
 			context.waitTicks(5);
 			checkPresetLayout(context, failures, "editions_narrow");
+			check(failures, "music", "preset_opt_in", !selectionRowNarrationStartsWith(context, "Music ("), "default off");
+			clickButton(context, "Match music to preset version");
+			check(failures, "music", "preset_preview", selectionRowNarrationStartsWith(context, "Music (24)")
+					&& ModConfig.get().music().equals(MusicSelection.VANILLA), "TU12, pending Apply");
 			recordScreenshot(context, "editions_narrow", screenshots);
 			context.getInput().resizeWindow(window[0], window[1]);
 			context.waitTicks(5);
 			clickButton(context, "Apply");
 			waitForPresetApply(context);
+			check(failures, "music", "preset_apply", ModConfig.get().matchMusic()
+					&& "Console TU12".equals(ModConfig.get().music().version()), "matching music applied");
 			check(failures, "editions", "console_applied", ModConfig.get().textureChoices().size() == 9 && ModConfig.get().textureChoices().values().stream().allMatch(id -> HistoricalCatalog.get().textureVariant(id).map(v -> v.versionLabel().startsWith("Console")).orElse(false)), ModConfig.get().textureChoices().toString());
 			for (var choice : ModConfig.get().textureChoices().entrySet()) {
 				Path output = OverlayPackManager.overlayDirectory().resolve("assets/minecraft/" + choice.getKey().substring("minecraft:".length()));
@@ -397,6 +417,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			context.getInput().resizeWindow(window[0], window[1]);
 			context.runOnClient(client -> {
 				ModConfig.get().applyPreset(original);
+				ModConfig.get().setMatchMusic(originalMatchMusic);
 				ModConfig.get().save();
 				HistoricalCatalog.reload();
 				TextureTargetRegistry.reload();
@@ -2956,24 +2977,34 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		}
 	}
 
+	private boolean buttonsFit(Screen screen, int top) {
+		var buttons = screen.children().stream().filter(AbstractButton.class::isInstance)
+				.map(AbstractButton.class::cast).filter(b -> b.visible).toList();
+		for (var a : buttons) {
+			if (a.getX() < 0 || a.getRight() > screen.width || a.getY() < top || a.getBottom() > screen.height) return false;
+			for (var b : buttons) {
+				if (a != b && a.getX() < b.getRight() && a.getRight() > b.getX()
+						&& a.getY() < b.getBottom() && a.getBottom() > b.getY()) return false;
+			}
+		}
+		return true;
+	}
+
 	private void checkPresetLayout(ClientGameTestContext context, List<String> failures, String step) {
 		boolean valid = context.computeOnClient(client -> {
 			Screen screen = client.gui.screen();
-			List<Button> buttons = screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
-			for (AbstractSelectionList<?> list : selectionLists(client)) {
+			if (!buttonsFit(screen, 24)) return false;
+			var lists = selectionLists(client);
+			for (AbstractSelectionList<?> list : lists) {
 				if (list.getX() < 8 || list.getRight() > screen.width - 8
 						|| list.getY() < 64 || list.getBottom() > screen.height - 40) return false;
 			}
-			for (Button a : buttons) {
-				if (a.getX() < 0 || a.getRight() > screen.width || a.getY() < 24 || a.getBottom() > screen.height) return false;
-				for (AbstractSelectionList<?> list : selectionLists(client)) {
+			for (var child : screen.children()) {
+				if (!(child instanceof AbstractButton a) || !a.visible) continue;
+				for (AbstractSelectionList<?> list : lists) {
 					if (a.getX() < list.getRight() && a.getRight() > list.getX() && a.getY() < list.getBottom() && a.getBottom() > list.getY()) return false;
 				}
 				if (client.font.width(a.getMessage()) > a.getWidth() - 8) return false;
-				for (Button b : buttons) {
-					if (a != b && a.getX() < b.getRight() && a.getRight() > b.getX()
-							&& a.getY() < b.getBottom() && a.getBottom() > b.getY()) return false;
-				}
 			}
 			return true;
 		});
@@ -3113,13 +3144,13 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 	}
 
 	private void clickButton(ClientGameTestContext context, String label) {
-		Button button = context.computeOnClient(client -> {
+		AbstractButton button = context.computeOnClient(client -> {
 			Screen screen = client.gui.screen();
 			if (screen == null) {
 				return null;
 			}
 			for (var child : screen.children()) {
-				if (child instanceof Button candidate && label.equals(candidate.getMessage().getString())) {
+				if (child instanceof AbstractButton candidate && label.equals(candidate.getMessage().getString())) {
 					return candidate;
 				}
 			}
