@@ -203,6 +203,20 @@ class BuiltInPresetsTest {
 	}
 
 	@Test
+	void futureBlockAndItemFallbackUsesFirstReleaseEvidenceIncludingReusedWikiIds() throws Exception {
+		String block = "minecraft:textures/block/example.png";
+		String item = "minecraft:textures/item/example.png";
+		var catalog = fixture(List.of(texture("first", block, "18w43a", "JE1"),
+				texture("shipped", block, "18w46a", "JE2"), texture("later", block, "1.16", "JE3"),
+				texture("preview", item, "1.14-pre1", "JE1"), texture("stable", item, "1.14", "JE2")),
+				Map.of("18w43b", Map.of(block, "first"), "1.14", Map.of(block, "shipped")));
+		assertEquals(Map.of(block, "shipped", item, "stable"), resolve(catalog, "Beta 1.7.3").textureChoices());
+		assertEquals("first", resolve(catalog, "18w43a").textureChoices().get(block));
+		assertEquals("preview", resolve(catalog, "1.14-pre1").textureChoices().get(item));
+		assertEquals("later", resolve(catalog, "1.16").textureChoices().get(block));
+	}
+
+	@Test
 	void targetsWithoutEarlierVariantsUseFirstKnownArt() {
 		TextureVariant only = texture("u_late", "U", "18w43a", "JE3");
 		List<Preset> presets = BuiltInPresets.create(List.of(only), List.of());

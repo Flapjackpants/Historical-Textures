@@ -67,12 +67,13 @@ public final class BuiltInPresets {
 		return resolve(catalog.textureVariants(), catalog.soundVariants(), catalog.releaseChoices(), version);
 	}
 
-	private record Observation(TextureVariant variant, long order, boolean verified, CatalogEdition edition) {}
+	private record Observation(TextureVariant variant, long order, boolean verified, CatalogEdition edition, boolean snapshot) {}
 
 	private static Preset resolve(List<TextureVariant> textures, List<SoundVariant> sounds,
 			Map<String, Map<String, String>> releases, HistoricalVersion version) {
 		Map<String, TextureVariant> byId = new LinkedHashMap<>();
 		Map<String, Long> orders = new LinkedHashMap<>();
+		Map<String, Boolean> snapshots = new LinkedHashMap<>();
 		Map<String, Observation> prior = new LinkedHashMap<>();
 		Map<String, Observation> later = new LinkedHashMap<>();
 		for (TextureVariant variant : textures) {
@@ -82,8 +83,10 @@ public final class BuiltInPresets {
 					? orders.computeIfAbsent(variant.javaVersion(), HistoricalVersion::orderOf)
 					: editionDate(variant, version.edition()).map(HistoricalVersion::order).orElse(-1L);
 			if (order < 0) continue;
+			boolean snapshot = version.edition() == CatalogEdition.JE && snapshots.computeIfAbsent(variant.javaVersion(),
+					id -> HistoricalVersion.parse(id).map(HistoricalVersion::snapshot).orElse(false));
 			for (String target : variant.targets()) {
-				observe(target, new Observation(variant, order, false, version.edition()), version.order(), prior, later);
+				observe(target, new Observation(variant, order, false, version.edition(), snapshot), version.order(), prior, later);
 			}
 		}
 		for (var release : releases.entrySet()) {
@@ -96,7 +99,7 @@ public final class BuiltInPresets {
 			for (var choice : release.getValue().entrySet()) {
 				TextureVariant variant = byId.get(choice.getValue());
 				if (variant != null && variant.targets().contains(choice.getKey())) {
-					observe(choice.getKey(), new Observation(variant, order, true, version.edition()), version.order(), prior, later);
+					observe(choice.getKey(), new Observation(variant, order, true, version.edition(), build.map(HistoricalVersion::snapshot).orElse(false)), version.order(), prior, later);
 				}
 			}
 		}
@@ -135,6 +138,13 @@ public final class BuiltInPresets {
 		boolean before = candidate.order() <= cutoff;
 		Map<String, Observation> pool = before ? prior : later;
 		Observation best = pool.get(target);
+		// Use the build that supplied the evidence, even when a release reuses
+		// a wiki variant whose original introduction was a snapshot.
+		if (best != null && !before && candidate.snapshot() != best.snapshot()
+				&& (target.startsWith("minecraft:textures/block/") || target.startsWith("minecraft:textures/item/"))) {
+			if (!candidate.snapshot()) pool.put(target, candidate);
+			return;
+		}
 		if (best == null || (before ? candidate.order() > best.order() : candidate.order() < best.order())
 				|| candidate.order() == best.order() && preferred(candidate, best)) {
 			pool.put(target, candidate);
