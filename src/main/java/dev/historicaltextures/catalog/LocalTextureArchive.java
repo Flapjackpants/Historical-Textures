@@ -79,7 +79,7 @@ public final class LocalTextureArchive {
 	LocalTextureArchive(List<String> targets, List<String> mappings) throws IOException {
 		this.targets = new HashSet<>();
 		for (String target : targets) {
-			if (!target.matches("(?:block|item|entity|gui)/[a-z0-9_/-]+") || !safe(target) || !this.targets.add(target)) {
+			if (!target.matches("(?:block|item|entity|gui|map)/[a-z0-9_/-]+") || !safe(target) || !this.targets.add(target)) {
 				throw new IOException("Invalid modern target: " + target);
 			}
 		}
@@ -122,6 +122,11 @@ public final class LocalTextureArchive {
 			alias("title/bg/panorama" + i + ".png", "gui/title/background/panorama_" + i);
 			alias("textures/environment/panorama_" + i + ".png", "gui/title/background/panorama_" + i);
 		}
+		alias("misc/mapbg.png", "map/map_background");
+		alias("misc/mapbg.png", "map/map_background_checkerboard");
+		alias(ROOT + "map/map_background.png", "map/map_background_checkerboard");
+		alias("misc/mapicons.png", "map/decorations/player");
+		alias(ROOT + "map/map_icons.png", "map/decorations/player");
 		alias("title/mclogo.png", "gui/title/minecraft");
 		for (String name : List.of("minecraft", "minceraft", "edition")) alias("title/" + name + ".png", "gui/title/" + name);
 		for (String sheet : List.of("gui/gui.png", ROOT + "gui/widgets.png", "textures/gui/widgets.png", "gui/widgets.png")) {
@@ -250,6 +255,18 @@ public final class LocalTextureArchive {
 			var output = new ByteArrayOutputStream();
 			ImageIO.write(image, "png", output);
 			return new Texture(output.toByteArray(), null);
+		}
+		if (target.equals("item/filled_map")) {
+			String markings = candidate.path().replace(".png", "_markings.png");
+			if (zip.contains(markings)) {
+				image = LegacyArt.filledMap(image, image(zip.bytes(markings, IMAGE_LIMIT)));
+				png = encode(image);
+			}
+		}
+		if (target.equals("map/decorations/player") && candidate.priority() > 0) {
+			if (image.getWidth() != image.getHeight() || image.getWidth() != 32 && image.getWidth() != 128)
+				throw new IOException("Unknown map icon sheet");
+			return new Texture(encode(image.getSubimage(0, 0, 8, 8)), null);
 		}
 		String sidecar = candidate.path() + ".mcmeta";
 		byte[] metadata = zip.contains(sidecar) ? zip.bytes(sidecar, METADATA_LIMIT) : null;

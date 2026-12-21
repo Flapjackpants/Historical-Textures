@@ -6,6 +6,8 @@ plugins {
 group = 'dev.historicaltextures.indexer'
 version = '1.0.0'
 
+sourceSets.main.java.srcDir(rootProject.file('src/shared/java'))
+
 repositories {
 	mavenCentral()
 }

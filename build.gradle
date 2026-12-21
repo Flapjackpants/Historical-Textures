@@ -10,6 +10,8 @@ base {
 	archivesName = 'historical_textures'
 }
 
+sourceSets.main.java.srcDir(rootProject.file('src/shared/java'))
+
 repositories {
 	mavenCentral()
 	maven {

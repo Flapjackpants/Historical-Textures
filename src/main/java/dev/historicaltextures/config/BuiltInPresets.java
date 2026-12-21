@@ -111,6 +111,11 @@ public final class BuiltInPresets {
 		if (version.edition() == CatalogEdition.JE) {
 			String undercoat = "minecraft:textures/entity/sheep/sheep_wool_undercoat.png";
 			if (!prior.containsKey(undercoat)) choices.remove(undercoat);
+			if (version.order() >= HistoricalVersion.orderOf("26.3")) {
+				choices.keySet().removeIf(target -> (target.startsWith("minecraft:textures/map/")
+						|| target.equals("minecraft:textures/item/filled_map.png") || target.equals("minecraft:textures/item/map.png"))
+						&& !releases.getOrDefault(version.id(), Map.of()).containsKey(target));
+			}
 		}
 		int cutoff = ReleaseTimeline.releaseKey(version.id());
 		boolean verifiedHistory = prior.values().stream().anyMatch(Observation::verified);

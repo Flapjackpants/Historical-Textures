@@ -47,6 +47,15 @@ class InterfaceTextureTest {
 		assertEquals(1, read(reader,entries,false,"1.8").size());
 	}
 
+	@Test void localFilledMapUsesTheTintedMarkings() throws Exception {
+		var reader = new LocalTextureArchive(List.of("item/filled_map"), List.of("item/filled_map map_filled"));
+		for (String stem : List.of("textures/items/map_filled", "textures/item/filled_map")) {
+			var result = read(reader, Map.of(stem + ".png", png(16,16,0xffaabbcc),
+					stem + "_markings.png", png(16,16,0xffffffff)), false, "1.12");
+			assertEquals(0xff000000 | 4603950, image(result.get("item/filled_map")).getRGB(0,0));
+		}
+	}
+
 	@Test void widgetsLogoAndSafeRectangularGuiMetadata() throws Exception {
 		var reader = new LocalTextureArchive(List.of(BUTTON,BUTTON+"_disabled",BUTTON+"_highlighted",LOGO,
 				"gui/sprites/tooltip/background","gui/sprites/container/slot_highlight_front"),List.of());

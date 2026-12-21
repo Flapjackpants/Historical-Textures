@@ -1,6 +1,7 @@
 package dev.historicaltextures.indexer;
 
 import com.google.gson.Gson;
+import dev.historicaltextures.catalog.LegacyArt;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -122,7 +123,7 @@ public final class ReleaseCatalog {
 		}
 		try (ZipFile modern = new ZipFile(args[1]); ZipFile reference = new ZipFile(clients.get("1.13.2").toFile())) {
 			List<String> targets = modern.stream().filter(entry -> !entry.isDirectory()).map(entry -> entry.getName())
-					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/") || name.startsWith(ROOT + "entity/") || name.startsWith(ROOT + "gui/"))
+					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/") || name.startsWith(ROOT + "entity/") || name.startsWith(ROOT + "gui/") || name.startsWith(ROOT + "map/"))
 					.filter(name -> name.endsWith(".png"))
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).distinct().sorted().toList();
 			Files.writeString(output.resolve("modern-targets.txt"), String.join("\n", targets) + "\n", StandardCharsets.UTF_8);
@@ -161,6 +162,7 @@ public final class ReleaseCatalog {
 				Release release = new Release(fields[0], fields[0], fields[1]);
 				var choices = new TreeMap<String, String>();
 				try (ZipFile archive = new ZipFile(release.client(cache, offline).toFile())) {
+					maps(choices, release, archive);
 					for (String entity : List.of("sheep/sheep", "sheep/sheep_wool", "sheep/sheep_fur",
 							"sheep/sheep_wool_undercoat", "zombie_villager/zombie_villager")) {
 						var image = read(archive, ROOT + "entity/" + entity + ".png");
@@ -171,7 +173,7 @@ public final class ReleaseCatalog {
 						// The pre-redesign egg layers are dated independently in SpawnEggHistory.
 						if (target.endsWith("_spawn_egg")) continue;
 						var image = read(archive, ROOT + target + ".png");
-						if (image != null) addSprite(choices, release.label(), target, image, modern);
+						if (image != null) addSprite(choices, release.label(), target, mapLayers(archive, target, image), modern);
 					}
 					choices.entrySet().removeIf(entry -> entry.getValue().equals(previous.put(entry.getKey(), entry.getValue())));
 				}
@@ -189,6 +191,10 @@ public final class ReleaseCatalog {
 		for (var element : catalog.getAsJsonArray("variants")) {
 			JsonObject variant = element.getAsJsonObject();
 			String id = variant.get("id").getAsString();
+			if (id.equals("map_item_je1_be1_png")) {
+				// The Beta item already contained markings. Empty maps arrived later.
+				variant.add("targets", GSON.toJsonTree(List.of("minecraft:textures/item/filled_map.png")));
+			}
 			if (id.equals("villager_texture_je1_png")) {
 				continue;
 			}
@@ -318,9 +324,10 @@ public final class ReleaseCatalog {
 				image = read(archive, ROOT + (block ? "blocks/" : "items/") + name + ".png");
 			}
 			if (image != null) {
-				addSprite(choices, release.label(), target, image, modern);
+				addSprite(choices, release.label(), target, mapLayers(archive, target, image), modern);
 			}
 		}
+		maps(choices, release, archive);
 		String mob = blocks != null ? "mob/" : ROOT + "entity/";
 		for (String part : List.of("sheep", "sheep_fur")) {
 			var image = read(archive, mob + (blocks != null ? "" : "sheep/") + part + ".png");
@@ -339,6 +346,29 @@ public final class ReleaseCatalog {
 			}
 		}
 		return choices;
+	}
+
+	private static BufferedImage mapLayers(ZipFile archive, String target, BufferedImage image) throws IOException {
+		if (!target.equals("item/filled_map")) return image;
+		var markings = read(archive, ROOT + "item/filled_map_markings.png");
+		if (markings == null) markings = read(archive, ROOT + "items/map_filled_markings.png");
+		return markings == null ? image : LegacyArt.filledMap(image, markings);
+	}
+
+	private void maps(Map<String, String> choices, Release release, ZipFile archive) throws Exception {
+		var paper = read(archive, ROOT + "map/map_background.png");
+		if (paper == null) paper = read(archive, "misc/mapbg.png");
+		if (paper == null) return;
+		add(choices, release, "map/map_background", paper);
+		var checker = read(archive, ROOT + "map/map_background_checkerboard.png");
+		add(choices, release, "map/map_background_checkerboard", checker == null ? paper : checker);
+		var player = read(archive, ROOT + "map/decorations/player.png");
+		if (player == null) {
+			var sheet = read(archive, ROOT + "map/map_icons.png");
+			if (sheet == null) sheet = read(archive, "misc/mapicons.png");
+			if (sheet != null) player = sheet.getSubimage(0, 0, 8, 8);
+		}
+		if (player != null) add(choices, release, "map/decorations/player", player);
 	}
 
 	// A bare PNG strip is sampled as one very tall sprite. Use the game's animation

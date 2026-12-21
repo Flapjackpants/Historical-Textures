@@ -455,7 +455,7 @@ item/ender_pearl ender_pearl 107
 item/experience_bottle experience_bottle 171
 item/feather feather 24
 item/fermented_spider_eye spider_eye_fermented 138
-item/filled_map map_filled
+item/filled_map map_filled 60 b1.7.3
 item/filled_map_markings map_filled_markings
 item/fire_charge fireball 46
 item/firework_rocket fireworks 201
@@ -511,7 +511,7 @@ item/lime_dye dye_powder_lime 111
 item/lingering_potion potion_bottle_lingering
 item/magenta_dye dye_powder_magenta 159
 item/magma_cream magma_cream 173
-item/map map_empty
+item/map map_empty 205 1.4.7
 item/melon_seeds seeds_melon 62
 item/melon_slice melon 109
 item/milk_bucket bucket_milk 77

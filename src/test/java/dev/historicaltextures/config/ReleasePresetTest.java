@@ -20,6 +20,25 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void mapParchmentAndMarkingsSurviveTheSingleLayerItemModel() throws Exception {
+		assertEquals(choice(presets.get(1), "item/filled_map"), choice(presets.get(5), "item/filled_map"));
+		for (Preset preset : presets) {
+			String filled = choice(preset, "item/filled_map");
+			String empty = choice(preset, "item/map");
+			assertNotNull(filled);
+			assertNotNull(empty);
+			assertNotEquals(catalog.textureVariant(empty).orElseThrow().assetPath(),
+					catalog.textureVariant(filled).orElseThrow().assetPath(), preset.name());
+			assertNotNull(choice(preset, "map/decorations/player"));
+			assertEquals(catalog.textureVariant(choice(preset, "map/map_background")).orElseThrow().assetPath(),
+					catalog.textureVariant(choice(preset, "map/map_background_checkerboard")).orElseThrow().assetPath());
+		}
+		var current = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("26.3").orElseThrow());
+		assertNull(choice(current, "item/filled_map"));
+		assertNull(choice(current, "item/map"));
+	}
+
+	@Test
 	void oldSheepAndZombieVillagersSuppressOnlyIncompatibleLayers() {
 		var old = presets.get(5).textureChoices();
 		var blank = dev.historicaltextures.catalog.LegacyTextureFixes.layersToBlank(old, catalog);
