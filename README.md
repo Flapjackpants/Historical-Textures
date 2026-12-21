@@ -19,13 +19,17 @@ Fabric mod for **Minecraft 26.3+** that lets you pick historical textures, sound
 3. Choose a tab (Blocks, Items, Entities, Other, Sounds, or Music), pick a target, then select a variant.
 4. Close the configuration screen with Done or Esc to apply changes.
 
-**Presets → Historical** groups Java builds by era (Classic, Alpha, Beta, and Release), version family, and exact build. One example is **Release → 1.8 → 1.8.9**. The eight pinned Java samples and soundtrack milestones are available by default. Local archives and dated wiki entries can add more builds. **Snapshots**, **Bedrock**, and **Console** are independent filters, all off by default. Enable **Snapshots** to see the exact snapshots that added songs. Enable **Console** to browse **Console → Title Updates** when matching sources are available.
+**Presets → Historical** groups Java builds by era (Classic, Alpha, Beta, and Release), version family, and exact build. One example is **Release → 1.8 → 1.8.9**. The browser includes 43 sampled Java versions from Alpha v1.2.6 through 26.2 and the soundtrack milestones. Local archives and dated wiki entries can add more builds. **Snapshots**, **Bedrock**, and **Console** are independent filters, all off by default. Enable **Snapshots** to see the exact snapshots that added songs. Enable **Console** to browse **Console → Title Updates** when matching sources are available.
 
-**Presets → Custom** lets you save current choices, import a pack, or overwrite and delete a saved preset. The historical filters are inactive here. On either tab, selecting a preset previews its choices. Press **Apply** to replace current choices and reload resources.
+**Presets → Custom** lets you save current choices, import a pack, or overwrite and delete a saved preset. The historical filters are inactive here. On either tab, selecting a preset previews its choices. Press **Apply** to replace current choices and reload resources. Historical presets include the soundtrack and discs for the selected build.
 
-Grouped blocks such as sandstone change their side, top, and bottom together. Shared faces belong to the source block, so changing a slab does not overwrite the base block's textures. The six panorama faces are presented as one target. Other includes interface textures such as title logos, button states, tooltip background and frame, and slot highlight when compatible artwork is available.
+Grouped blocks such as sandstone change their side, top, and bottom together. The preview uses Minecraft’s baked block models, including each face’s sprite, orientation, and tint. Drag to inspect the back or underside. Shared faces follow the selection for their source block. For example, the underside of a grass block uses your dirt texture.
 
-Baby mobs appear on the Entities tab as targets like **Baby Cow (Temperate)**. Their **Before baby update** variant restores the pre-26.1 baby model and reuses whichever texture you picked for the adult mob.
+**Other** groups the six title panorama faces together. Before Beta 1.8, the background uses tiled dirt. Historical presets also change the title logo, edition badge, buttons, and menu backgrounds where available. The controls and menu layout stay compatible with the installed client.
+
+Before Beta 1.8, ordinary single and double chests use a full-block model with a fixed lid. Inventory icons follow the same model. Opening the inventory, collision, trapped chests, and ender chests keep their current behavior. Map selections cover the empty and filled item icons, parchment, and player marker. Older water uses the blue sprite without a second biome tint. Versions before the first available water sprites use the 1.5 artwork.
+
+Baby mobs appear on the Entities tab as targets like **Baby Cow (Temperate)**. Their **Before baby update** variant restores the pre-26.1 baby model and reuses whichever texture you picked for the adult mob. Older sheep hide the modern dyed undercoat around the face. Legacy zombie villagers use matching adult and baby geometry without the newer profession or biome layers.
 
 Selections are stored in `config/historical_textures.json`. Generated pack files live in `config/historical_textures/overlay/`.
 
@@ -35,20 +39,24 @@ Selections are stored in `config/historical_textures.json`. Generated pack files
 
 - Search by song, artist, or location. Select a title to preview it with **Play**, **Pause**, and the seek bar. Hover over a song to see its full name, first version, and where it plays. The Music and Jukebox/Note Blocks volume sliders also affect previews.
 - Use a checkbox to enable or disable a song everywhere it appears. **Toggle shown** affects the filtered songs in the selected category. A location with no enabled tracks stays silent. Disabled discs stay silent in the jukebox.
-- Choose **Era** to replace just the music selection. For example, **Beta 1.7.3** offers twelve background tracks and the two discs **13** and **cat**. Choose **Current** to restore the normal soundtrack.
-- In **Presets → Historical**, select a build and check **Match music to preset version** to preview its songs. **Apply** loads them with the other choices and remembers the checkbox. It starts off, so applying a historical preset initially leaves your music alone.
-- New **Custom** presets store your music choices. Older presets and imported texture packs leave them alone. **Clear all** restores the normal soundtrack and keeps the recording device preference.
+- Choose **Presets → Historical → Beta → 1.7 → Beta 1.7.3** to preview twelve background tracks and the two discs **13** and **cat**. **Apply** loads that soundtrack along with the textures and effects. The Music tab shows the active version and lets you fine-tune its songs.
+- Use **Settings… → Reset music** to restore the current soundtrack and discs while keeping your textures and effects. Applying the 26.3 preset also restores normal music playback.
+- New **Custom** presets store your music choices. Older presets without music and imported texture packs leave them alone. Presets, **Reset music**, and **Clear all** preserve your recording device preference.
 
 Minecraft still decides when music starts. Historical playback restricts each event to the songs available by the selected date, using the installed recordings. Bedrock and Legacy Console presets approximate their soundtracks with Java tracks and edition-specific cutoffs. A local wiki export containing **Magnetic Circuit (Calm4)** adds that optional Classic track.
 
+### Historical sound effects
+
+With the optional sound catalog installed, the original door clips and single explosion apply through Beta 1.9 Prerelease 6. The [RC1 Sound Update](https://minecraft.wiki/w/Java_Edition_RC1#Sound_Update) replaced them in November 2011. Java 1.8.9 uses the replacement door pair and four explosion recordings. Its `sounds.json` gives both door actions the same two choices. The presets reproduce that random choice until [15w43a](https://minecraft.wiki/w/Door#History), when opening and closing got distinct sounds.
+
 ### Record effects while listening to music
 
-**Music → Recording… → Separate music output** sends music and its previews to a named device. **Route jukebox discs with music** includes discs by default. The recorder must capture only the effects output. Desktop, system, or whole-application capture can include both streams, and a microphone can pick up speakers.
+Open **Settings…** from any tab or from the preset browser. **Recording… → Separate music output** sends music and its previews to a named device. **Route jukebox discs with music** includes discs by default. The recorder must capture only the effects output. Desktop, system, or whole-application capture can include both streams, and a microphone can pick up speakers.
 
 #### OBS on macOS
 
 1. Install a virtual audio device such as [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole). In Audio MIDI Setup, [create a Multi-Output Device](https://support.apple.com/guide/audio-midi-setup/play-audio-through-multiple-devices-at-once-ams7c093f372/mac) containing your headphones and BlackHole. This lets you hear the game effects while sending them to OBS.
-2. In Minecraft's **Music & Sounds** settings, set the regular output to the Multi-Output Device. In the mod's **Music → Recording…**, enable separation, choose the **physical headphones** as the music output, and press **Done**.
+2. In Minecraft's **Music & Sounds** settings, set the regular output to the Multi-Output Device. In the mod's **Settings… → Recording…**, enable separation, choose the **physical headphones** as the music output, and press **Done**.
 3. In OBS, add **Audio Input Capture** for **BlackHole 2ch**. Disable duplicate desktop, application, and [screen capture audio](https://obsproject.com/kb/macos-desktop-audio-capture-guide) sources. Add a microphone separately if desired.
 4. Record a short test. Play a game effect, then use **Test audio** in the mod. You should hear the effect and the two-note chime in your headphones. The recording should contain only the effect. Repeat with a song preview and a disc before a real session.
 
@@ -80,7 +88,7 @@ Presets store variant IDs in `config/historical_textures_presets.json`, not copi
 ./gradlew build
 ```
 
-The first build fetches eight pinned client archives from Mojang and checks their SHA-1s before use. Gradle keeps them under `~/.gradle/caches/historical-textures/` (or the equivalent under `GRADLE_USER_HOME`). After warming the caches, use `./gradlew --offline build`. The old clients are read as ZIPs, never launched or packaged as JARs.
+The first build fetches 43 pinned client archives and the additional panorama images from Mojang. It checks their SHA-1s before use. Gradle keeps them under `~/.gradle/caches/historical-textures/` (or the equivalent under `GRADLE_USER_HOME`). After warming the caches, use `./gradlew --offline build`. The old clients are read as ZIPs, never launched or packaged as JARs.
 
 Ordinary builds **never crawl the wiki**. They merge a local wiki export if present. With no export, or with `-PincludeWiki=false`, the release catalog and vanilla music library still work. Wiki-only variants, historical sound effects, and Calm4 require their local assets.
 
@@ -100,13 +108,15 @@ For a smaller override-only download use `./gradlew :wiki-indexer:indexQuick` in
 ```bash
 ./gradlew --offline test :wiki-indexer:test
 ./gradlew --offline build
-./gradlew --offline -PincludeWiki=false runClientGameTest
+./gradlew --offline -PincludeWiki=false build runClientGameTest
 ./gradlew --offline runClientGameTest
 ```
 
 These offline commands require warmed Gradle caches. Client game tests require an active, unlocked graphical display. They exercise release-only and wiki-enabled configurations, including transfer fixtures; screenshots are saved under `build/run/clientGameTest/screenshots/`. Copy any screenshots you want to keep before the next run.
 
-The music tests cover historical boundaries, event selection, previews, presets, and a missing output. On systems with a named device and muted music, the client also opens a silent stream on that device. Verify actual recorder isolation with the short recording test above.
+The verification client runs OpenAL on its null driver, sets the test client’s sound sliders to zero, and silences Java Sound effect previews after decoding. It checks each selected event’s pool and compares the loaded Ogg bytes to the expected catalog asset. Music tests cover historical boundaries, previews, preset selection, routing, and a missing output. On systems with a named device, the client also opens a silent stream on that device. These changes are confined to the test client. Verify actual recorder isolation with the short recording test above.
+
+For a focused client run, set one of `HT_TEST_PREVIEWS_ONLY=1`, `HT_TEST_MENU_ONLY=1`, or `HT_TEST_SCENE_ONLY=1` before `./gradlew --offline runClientGameTest`. The full suite checks grouped block variants, compares baked faces with source pixels, and captures the menus, chests, water, lanterns, sheep, and burning zombie villagers.
 
 ### Music data
 
@@ -114,11 +124,15 @@ The music tests cover historical boundaries, event selection, previews, presets,
 
 ### How presets resolve textures
 
-The eight pinned baseline samples are bundled at build time. Additional dated evidence may come from recognized local archives or optional wiki entries. `ReleaseCatalog` reads static block and item textures, including pre-1.5 atlas tiles, and legacy villager robes. `wiki-indexer/src/main/resources/legacy-paths.txt` maps each 1.13.2 path to an older filename stem, optionally followed by a zero-based atlas tile and the first sampled release ID that uses it. For example, `block/birch_log_top log_birch_top 21 b1.7.3` shares oak's end grain starting with the Beta sample. The current client must still have the target path.
+The build samples 23 early Java clients and [20 newer clients](wiki-indexer/src/main/resources/modern-releases.txt). Additional dated evidence may come from recognized local archives or optional wiki entries. `ReleaseCatalog` reads block and item textures, including pre-1.5 atlas tiles, along with supported entity, map, and menu assets. Animated sprites such as fire and lanterns keep animation metadata so the game displays one frame at a time. The indexer uses compatible current animation timings when historic frame data is missing. `wiki-indexer/src/main/resources/legacy-paths.txt` maps each 1.13.2 path to an older filename stem, optionally followed by a zero-based atlas tile and the first sampled release ID that uses it. For example, `block/birch_log_top log_birch_top 21 b1.7.3` shares oak's end grain starting with the Beta sample. The [1.5 sprite mappings](src/shared/resources/assets/historical_textures/java-1.5-sprites.txt) cover names specific to the Redstone Update, including the old meanings of `stonebrick` and `map`.
 
 From **12w01a** through **25w07a**, Java used two tinted layers for spawn eggs. Shared wiki images keep separate Java and Bedrock dates. For example, the cow egg is dated **12w01a / 0.7.0**. When a Java design is missing from the wiki export, the build colors the original 1.13.2 layers using [the recorded tints and build dates](wiki-indexer/src/main/resources/spawn-eggs.txt) from the [spawn egg history](https://minecraft.wiki/w/Spawn_Egg#History) and [color history](https://minecraft.wiki/w/Spawn_Egg_colors#History). From **25w08a** onward, Java presets use redesigned artwork when available and otherwise leave the vanilla egg in place.
 
-For a texture target, resolution prefers the exact build in the same edition, then the latest known compatible artwork at or before the requested build. Only if no earlier artwork exists does it use the earliest known later variant; if no compatible variant exists, the game keeps vanilla. Sounds do not use future-version fallback. When release and wiki records have identical pixels for the same target, the catalog reuses the wiki variant; otherwise it stores a separate release variant. A release label is evidence that the art existed by that version, not necessarily its first appearance. Texture Update previews are not Java release numbers. Unmapped, animated, model-dependent, and procedurally drawn textures can still differ from the original game, and historical accuracy depends on available evidence.
+Presets prefer evidence from the exact build in the selected edition, then the most recent compatible artwork at or before that build. If a Java block or item did not exist yet, the fallback uses the final revision from its earliest known release cycle. For example, stained glass changed in **13w41a** and **13w42a**. Java **1.7.2** shipped the **13w42a** revision, so earlier presets use it even when a later release changed it again. Selecting **13w41a** itself still shows that snapshot’s artwork when available.
+
+An observation in a sampled release takes precedence over estimates for the same build. If the release itself is unavailable, the last known change in its cycle is an estimate. Other texture categories keep their earliest compatible fallback where appropriate. Effects never use future sounds. Missing choices leave the installed resources in place.
+
+The catalog reuses a wiki variant when a release has identical pixels for that target. A label records when the art was observed and may differ from its introduction date. Texture Update preview numbers do not establish Java releases. Coverage depends on the available archives, and some procedural textures, animation timing, and model details can differ from the original game.
 
 ## Architecture
 
@@ -142,7 +156,11 @@ Sources: Java Edition client archives and minecraft.wiki. Wiki text is [CC BY-SA
 - [ ] Mod appears in Mod Menu with config button
 - [ ] Select **Stone** → older variant → Done → stone texture changes in world
 - [ ] Select **entity.cow.hurt** → old sound → hear change in game
-- [ ] Preview and seek a song, then choose **Beta 1.7.3** and confirm only **13** and **cat** appear under Jukebox
+- [ ] Rotate the furnace preview and check the front, side, and top against the block in the world
+- [ ] Apply **Beta 1.7.3** and check the dirt title screen, full-block chest, blue water, and map icons
+- [ ] Apply **1.8.9** and check the panorama, sheep faces, lanterns, and adult and baby zombie villagers on fire
+- [ ] Preview and seek a song, then apply **Presets → Historical → Beta → 1.7 → Beta 1.7.3** and confirm only **13** and **cat** appear under Jukebox
+- [ ] Open **Settings… → Recording…** from a non-music tab, cancel, and return to that tab
 - [ ] Verify that OBS records game effects while the chime, music preview, and routed discs are audible only in headphones
 - [ ] **Clear all** → confirm → Done restores vanilla after reload
 - [ ] Game launches offline (no wiki network needed)
