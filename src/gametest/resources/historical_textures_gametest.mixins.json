@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.historicaltextures.gametest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["SilentPreviewMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

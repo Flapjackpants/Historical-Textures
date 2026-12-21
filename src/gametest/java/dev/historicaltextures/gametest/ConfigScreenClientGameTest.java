@@ -152,6 +152,11 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			for (var source : net.minecraft.sounds.SoundSource.values()) {
+				client.options.getSoundSourceOptionInstance(source).set(0.0);
+			}
+		});
 		int initialWidth = context.computeOnClient(client -> client.getWindow().getWidth());
 		int initialHeight = context.computeOnClient(client -> client.getWindow().getHeight());
 		List<String> failures = new ArrayList<>();
@@ -2523,12 +2528,21 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			var events = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 			for (var entry : preset.soundChoices().entrySet()) {
 				var sounds = events.getAsJsonObject(entry.getKey()).getAsJsonArray("sounds");
+				check(failures, step, "pool_size", sounds.size() == entry.getValue().size(), entry.getKey());
 				for (var sound : sounds) {
 					String name = sound.getAsString();
-					boolean loaded = context.computeOnClient(client -> client.getResourceManager()
-							.getResource(Identifier.parse("minecraft:sounds/" + name + ".ogg")).isPresent());
-					check(failures, step, "loaded_sound", loaded && entry.getValue().stream()
-							.anyMatch(id -> name.equals("historical_textures/" + id)), entry.getKey() + "=" + name);
+					boolean matches = context.computeOnClient(client -> {
+						String id = name.substring("historical_textures/".length());
+						var variant = HistoricalCatalog.get().soundVariant(id).orElseThrow();
+						try (var loaded = client.getResourceManager().open(Identifier.parse("minecraft:sounds/" + name + ".ogg"));
+								var expected = HistoricalCatalog.get().openAsset(variant.assetPath())) {
+							return entry.getValue().contains(id) && variant.soundEvent().equals(entry.getKey())
+									&& Arrays.equals(expected.readAllBytes(), loaded.readAllBytes());
+						} catch (java.io.IOException error) {
+							throw new AssertionError(name, error);
+						}
+					});
+					check(failures, step, "loaded_sound", matches, entry.getKey() + "=" + name);
 				}
 			}
 		} catch (java.io.IOException exception) {

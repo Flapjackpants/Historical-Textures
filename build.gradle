@@ -106,3 +106,8 @@ jar {
 		rename { "${it}_${project.base.archivesName.get()}" }
 	}
 }
+
+// Keep game audio running for event resolution without opening the user's speakers.
+tasks.named('runClientGameTest').configure {
+	environment 'ALSOFT_DRIVERS', 'null'
+}

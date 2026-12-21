@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "Historical Textures Client GameTest",
   "environment": "client",
+  "mixins": ["historical_textures_gametest.mixins.json"],
   "entrypoints": {
     "fabric-client-gametest": [
       "dev.historicaltextures.gametest.ConfigScreenClientGameTest"
