@@ -432,6 +432,10 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		clickSelectionRow(context, 0, presetRowIndex(context, "1.8"));
 		clickSelectionRow(context, 0, presetRowIndex(context, "1.8.9"));
 		check(failures, "editions", "java_after_cleanup", presetSelectedName(context).equals("1.8.9"), presetSelectedName(context));
+		String cowEgg = HistoricalCatalog.get().textureVariant("cow_spawn_egg_je2_be1_png").isPresent()
+				? "Cow Spawn Egg 12w01a / 0.7.0" : "Cow Spawn Egg 12w01a";
+		check(failures, "editions", "spawn_egg_dates", selectionRowNarrationStartsWith(context, cowEgg)
+				&& selectionRowNarrationStartsWith(context, "Enderman Spawn Egg 12w01a"), cowEgg);
 		clickButton(context, "Back");
 		clickButton(context, "Back");
 		clickButton(context, "Console: OFF");
