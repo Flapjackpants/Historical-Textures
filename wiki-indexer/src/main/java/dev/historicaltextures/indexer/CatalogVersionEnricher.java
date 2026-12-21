@@ -53,6 +53,7 @@ public final class CatalogVersionEnricher {
 			root = GSON.fromJson(reader, JsonObject.class);
 		}
 		int texturesUpdated = enrichVariantArray(root.getAsJsonArray("variants"), versionByFile);
+		if (root.has("variants")) SpawnEggHistory.fillJavaVersions(root.getAsJsonArray("variants"));
 		int soundsUpdated = enrichVariantArray(root.getAsJsonArray("soundVariants"), versionByFile);
 		Files.writeString(catalogPath, GSON.toJson(root));
 		System.out.println("Updated " + texturesUpdated + " texture variant(s) and " + soundsUpdated + " sound variant(s) in " + catalogPath);

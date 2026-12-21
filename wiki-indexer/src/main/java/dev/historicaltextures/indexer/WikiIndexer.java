@@ -1137,6 +1137,7 @@ public final class WikiIndexer {
 			object.add("targets", targets);
 			variantArray.add(object);
 		}
+		SpawnEggHistory.fillJavaVersions(variantArray);
 		root.add("variants", variantArray);
 
 		JsonArray soundArray = new JsonArray();

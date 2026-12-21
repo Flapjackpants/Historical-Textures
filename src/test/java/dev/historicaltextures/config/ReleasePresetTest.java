@@ -1,6 +1,7 @@
 package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.HistoricalCatalog;
+import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +17,22 @@ class ReleasePresetTest {
 
 	private String choice(Preset preset, String path) {
 		return preset.textureChoices().get("minecraft:textures/" + path + ".png");
+	}
+
+	@Test
+	void sharedSpawnEggsHaveIndependentJavaAndBedrockDates() {
+		var cow = catalog.textureVariant("cow_spawn_egg_je2_be1_png");
+		if (cow.isEmpty()) return; // Optional wiki export.
+		assertEquals("12w01a", cow.get().javaVersion());
+		assertEquals("0.7.0", cow.get().bedrockVersion());
+		assertEquals("12w01a / 0.7.0", cow.get().versionLabel());
+		for (Preset preset : presets) {
+			assertEquals(cow.get().id(), choice(preset, "item/cow_spawn_egg"), preset.name());
+		}
+		var bedrock = BuiltInPresets.resolve(catalog, HistoricalVersion.parseBuild("Bedrock 0.7.0").orElseThrow());
+		assertEquals(cow.get().id(), choice(bedrock, "item/cow_spawn_egg"));
+		var redesign = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("25w08a").orElseThrow());
+		assertEquals("cow_spawn_egg_je3_be2_png", choice(redesign, "item/cow_spawn_egg"));
 	}
 
 	@Test

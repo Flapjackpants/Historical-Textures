@@ -176,6 +176,7 @@ public final class ReleaseCatalog {
 				}
 			}
 		}
+		SpawnEggHistory.fillJavaVersions(variants);
 		if (catalog.has("soundVariants")) {
 			addDoorEvents(catalog.getAsJsonArray("soundVariants"));
 		}
