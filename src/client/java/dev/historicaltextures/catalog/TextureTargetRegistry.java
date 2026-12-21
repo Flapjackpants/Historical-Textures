@@ -141,9 +141,11 @@ public final class TextureTargetRegistry {
 					continue;
 				}
 				String path = id.getPath();
-				Set<String> textures = path.equals("water")
-						? Set.of("minecraft:textures/block/water_still.png", "minecraft:textures/block/water_flow.png")
-						: BlockModelTextures.collect(path, loader);
+				Set<String> textures = switch (path) {
+					case "water" -> Set.of("minecraft:textures/block/water_still.png", "minecraft:textures/block/water_flow.png");
+					case "chest" -> Set.copyOf(LegacyChest.TARGETS);
+					default -> BlockModelTextures.collect(path, loader);
+				};
 				List<String> members = TextureGroups.members(path, textures, allBlockPaths);
 				if (members.size() < 2) {
 					continue;

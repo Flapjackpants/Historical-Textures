@@ -2529,6 +2529,10 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("fill -7 158 -7 7 165 7 minecraft:air");
 			sp.getServer().runCommand("setblock 0 158 0 minecraft:sandstone");
 			sp.getServer().runCommand("setblock 0 161 0 minecraft:sandstone");
+			sp.getServer().runCommand("setblock -2 158 0 minecraft:chest[facing=south]");
+			sp.getServer().runCommand("setblock 1 158 0 minecraft:chest[facing=south,type=right]");
+			sp.getServer().runCommand("setblock 2 158 0 minecraft:chest[facing=south,type=left]");
+			sp.getServer().runCommand("setblock 4 158 0 minecraft:trapped_chest[facing=south]");
 			var catalog = HistoricalCatalog.get();
 			for (Preset preset : BuiltInPresets.create(catalog)) {
 				if (!Set.of("Beta 1.7.3", "1.8.9").contains(preset.name())) {
@@ -2559,8 +2563,16 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 						client.getModelManager().getFluidStateModelSet().get(net.minecraft.world.level.material.Fluids.WATER.defaultFluidState())
 								.tintSource() == null), "pre-18w15a blue sprites");
 				recordScreenshot(context, step, screenshots);
+				String chestSprite = context.computeOnClient(client -> client.getModelManager().getBlockStateModelSet()
+						.getParticleMaterial(net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()).sprite().contents().name().getPath());
+				check(failures, step, "chest_baked", chestSprite.equals("block/legacy_chest_side") == preset.name().startsWith("Beta"), chestSprite);
+				sp.getServer().runCommand("tp @p 1 158.8 4 180 21");
+				context.waitTicks(8);
+				recordScreenshot(context, "chest_" + step, screenshots);
+				sp.getServer().runCommand("tp @p 3 158 4 145 0");
+				context.waitTicks(8);
 			}
-			sp.getServer().runCommand("fill 0 158 0 0 161 0 air");
+			sp.getServer().runCommand("fill -2 158 0 4 161 0 air");
 			sp.getServer().runCommand("tp @p 3 157.5 4 180 0");
 			sp.getServer().runCommand("summon minecraft:villager 4 158 0 {NoAI:1b,Rotation:[0f,0f]}");
 			sp.getServer().runCommand("summon minecraft:villager 3 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");

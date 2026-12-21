@@ -165,6 +165,14 @@ public final class LocalTextureArchive {
 				if (!safe(name)) { unmatched++; continue; }
 				String logical = logical(name);
 				if (version.edition() == CatalogEdition.JE && (logical.equals("terrain.png") || logical.equals("gui/items.png"))) {
+					if (logical.equals("terrain.png") && version.order() >= HistoricalVersion.orderOf("Alpha v1.0.0")
+							&& version.order() < HistoricalVersion.orderOf("Beta 1.8")) {
+						LegacyChest.TILES.forEach((part, tile) -> {
+							String target = LegacyChest.PREFIX + part;
+							if (targets.contains(target)) candidates.computeIfAbsent(target, ignored -> new ArrayList<>())
+									.add(new Candidate(name, 2, new Legacy(tile, 0)));
+						});
+					}
 					for (var mapping : legacy.entrySet()) {
 						if (mapping.getValue().tile() >= 0 && mapping.getKey().startsWith(logical.equals("terrain.png") ? "block/" : "item/")) {
 							candidates.computeIfAbsent(mapping.getKey(), ignored -> new ArrayList<>()).add(new Candidate(name, 2, mapping.getValue()));

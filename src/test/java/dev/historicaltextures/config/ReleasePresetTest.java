@@ -2,6 +2,7 @@ package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.HistoricalVersion;
+import dev.historicaltextures.catalog.LegacyChest;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,19 @@ class ReleasePresetTest {
 
 	private String choice(Preset preset, String path) {
 		return preset.textureChoices().get("minecraft:textures/" + path + ".png");
+	}
+
+	@Test
+	void chestCubeIsAnAtomicChoiceEndingAtBeta18() {
+		for (String version : List.of("Alpha v1.2.6", "Beta 1.7.3", "Beta 1.8", "1.8.9", "26.3")) {
+			var preset = BuiltInPresets.resolve(catalog, HistoricalVersion.parse(version).orElseThrow());
+			boolean legacy = HistoricalVersion.orderOf(version) < HistoricalVersion.orderOf("Beta 1.8");
+			for (String target : LegacyChest.TARGETS) assertEquals(legacy, preset.textureChoices().containsKey(target), version);
+		}
+		assertEquals("block/legacy_chest_front_right", LegacyChest.face("left", "north"));
+		assertEquals("block/legacy_chest_back_left", LegacyChest.face("left", "south"));
+		assertEquals("block/legacy_chest_front_left", LegacyChest.face("right", "north"));
+		assertEquals("block/legacy_chest_back_right", LegacyChest.face("right", "south"));
 	}
 
 	@Test

@@ -9,6 +9,7 @@ import dev.historicaltextures.GamePaths;
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.LegacyBabies;
+import dev.historicaltextures.catalog.LegacyChest;
 import dev.historicaltextures.catalog.LegacyModels;
 import dev.historicaltextures.catalog.LegacyTextureFixes;
 import dev.historicaltextures.catalog.SoundVariant;
@@ -182,6 +183,9 @@ public final class OverlayPackManager {
 			}
 		}
 
+		if (writtenChoices.keySet().containsAll(LegacyChest.TARGETS)) {
+			LegacyChestPack.write(root.resolve("assets/minecraft"));
+		}
 		for (String relative : LegacyTextureFixes.layersToBlank(writtenChoices, catalog)) {
 			Path destination = root.resolve("assets/minecraft").resolve(relative);
 			Files.createDirectories(destination.getParent());

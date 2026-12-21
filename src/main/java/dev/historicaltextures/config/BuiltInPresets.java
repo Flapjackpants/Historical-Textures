@@ -4,6 +4,7 @@ import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.CatalogEdition;
 import dev.historicaltextures.catalog.LegacyBabies;
+import dev.historicaltextures.catalog.LegacyChest;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import dev.historicaltextures.catalog.SoundFolders;
 import dev.historicaltextures.catalog.SoundVariant;
@@ -109,6 +110,9 @@ public final class BuiltInPresets {
 		// A missing layer means it did not exist on these models. It must not
 		// receive a future overlay from a newer model.
 		if (version.edition() == CatalogEdition.JE) {
+			if (version.order() >= HistoricalVersion.orderOf("Beta 1.8")) {
+				choices.keySet().removeAll(LegacyChest.TARGETS);
+			}
 			String undercoat = "minecraft:textures/entity/sheep/sheep_wool_undercoat.png";
 			if (!prior.containsKey(undercoat)) choices.remove(undercoat);
 			if (version.order() >= HistoricalVersion.orderOf("26.3")) {

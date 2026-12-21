@@ -2,6 +2,7 @@ package dev.historicaltextures.indexer;
 
 import com.google.gson.Gson;
 import dev.historicaltextures.catalog.LegacyArt;
+import dev.historicaltextures.catalog.LegacyChest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -127,6 +128,8 @@ public final class ReleaseCatalog {
 					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/") || name.startsWith(ROOT + "entity/") || name.startsWith(ROOT + "gui/") || name.startsWith(ROOT + "map/"))
 					.filter(name -> name.endsWith(".png"))
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).distinct().sorted().toList();
+			targets = java.util.stream.Stream.concat(targets.stream(), LegacyChest.TILES.keySet().stream()
+					.map(name -> LegacyChest.PREFIX + name)).distinct().sorted().toList();
 			Files.writeString(output.resolve("modern-targets.txt"), String.join("\n", targets) + "\n", StandardCharsets.UTF_8);
 			builder.animationMetadata(Path.of(args[2]), modern);
 			builder.addMissingSpawnEggs(reference, modern);
@@ -320,6 +323,13 @@ public final class ReleaseCatalog {
 		Map<String, String> choices = new TreeMap<>();
 		BufferedImage blocks = read(archive, "terrain.png");
 		BufferedImage items = read(archive, "gui/items.png");
+		if (release.version().equals("a1.2.6") || release.version().equals("b1.7.3")) {
+			for (var tile : new TreeMap<>(LegacyChest.TILES).entrySet()) {
+				int slot = tile.getValue();
+				add(choices, release, LegacyChest.PREFIX + tile.getKey(),
+						blocks.getSubimage(slot % 16 * 16, slot / 16 * 16, 16, 16));
+			}
+		}
 		for (String path : paths) {
 			String target = RENAMES.getOrDefault(path, path);
 			if (modern.getEntry(ROOT + target + ".png") == null) {
