@@ -152,6 +152,9 @@
     }
   },
   "minecraft:textures/entity/zombie_villager/zombie_villager.png": {
+    "release_entity_zombie_villager_zombie_villager_4514b6da50ef2089": {
+      "optifine/cem/zombie_villager.jem": "zombie_villager_legacy.jem"
+    },
     "zombie_villager_texture_je1_png": {
       "optifine/cem/zombie_villager.jem": "zombie_villager_legacy.jem"
     }

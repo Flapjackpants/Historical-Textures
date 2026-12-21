@@ -182,7 +182,7 @@ public final class OverlayPackManager {
 			}
 		}
 
-		for (String relative : LegacyTextureFixes.villagerTypeTexturesToBlank(includeSounds ? config.textureChoices() : writtenChoices)) {
+		for (String relative : LegacyTextureFixes.layersToBlank(writtenChoices, catalog)) {
 			Path destination = root.resolve("assets/minecraft").resolve(relative);
 			Files.createDirectories(destination.getParent());
 			try (NativeImage image = new NativeImage(64, 64, true)) {

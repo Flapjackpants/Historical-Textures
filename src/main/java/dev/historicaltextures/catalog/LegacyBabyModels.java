@@ -19,11 +19,19 @@ public final class LegacyBabyModels {
 	private LegacyBabyModels() {
 	}
 	public static JsonObject onQuadrupedRig(JsonObject adult, JsonObject baby) {
+		return onRig(adult, baby, Set.of("head", "body"));
+	}
+
+	public static JsonObject onZombieVillagerRig(JsonObject adult, JsonObject baby) {
+		return onRig(adult, baby, Set.of("head", "body", "left_arm", "right_arm", "left_leg", "right_leg"));
+	}
+
+	private static JsonObject onRig(JsonObject adult, JsonObject baby, Set<String> partsToReplace) {
 		Map<String, JsonArray> localBoxes = new HashMap<>();
 		for (var element : adult.getAsJsonArray("models")) {
 			var part = element.getAsJsonObject();
 			String name = part.get("part").getAsString();
-			if (!name.equals("head") && !name.equals("body")) {
+			if (!partsToReplace.contains(name)) {
 				continue;
 			}
 			var boxes = part.getAsJsonArray("boxes").deepCopy();

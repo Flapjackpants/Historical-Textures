@@ -161,6 +161,14 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		int initialHeight = context.computeOnClient(client -> client.getWindow().getHeight());
 		List<String> failures = new ArrayList<>();
 		List<Path> screenshots = new ArrayList<>();
+		if (System.getenv("HT_TEST_SCENE_ONLY") != null) {
+			try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+				sp.getConnection().waitForChunksRender();
+				runReleaseDiagnostic(context, sp, failures, screenshots);
+			}
+			if (!failures.isEmpty()) throw new AssertionError(failures);
+			return;
+		}
 		runInterfaceSmoke(context, failures, screenshots);
 		boolean releaseOnly = HistoricalCatalog.get().textureVariants().stream().allMatch(variant -> variant.id().startsWith("release_"));
 
@@ -2505,8 +2513,12 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 					});
 					check(failures, step, "loaded_face", matches, target);
 				}
+				check(failures, step, "untinted_water", context.computeOnClient(client ->
+						client.getModelManager().getFluidStateModelSet().get(net.minecraft.world.level.material.Fluids.WATER.defaultFluidState())
+								.tintSource() == null), "pre-18w15a blue sprites");
 				recordScreenshot(context, step, screenshots);
 			}
+			sp.getServer().runCommand("fill 0 158 0 0 161 0 air");
 			sp.getServer().runCommand("tp @p 3 157.5 4 180 0");
 			sp.getServer().runCommand("summon minecraft:villager 4 158 0 {NoAI:1b,Rotation:[0f,0f]}");
 			sp.getServer().runCommand("summon minecraft:villager 3 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");
@@ -2514,6 +2526,29 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("summon minecraft:pig 5 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");
 			context.waitTicks(12);
 			recordScreenshot(context, "release_1.8.9_villagers_and_calf", screenshots);
+			sp.getServer().runCommand("tp @p 0 157.9 -6 0 7");
+			sp.getServer().runCommand("time set midnight");
+			sp.getServer().runCommand("effect give @p minecraft:night_vision infinite 0 true");
+			sp.getServer().runCommand("fill -5 157 -5 5 157 -4 minecraft:water");
+			sp.getServer().runCommand("setblock 3 158 -2 minecraft:lantern");
+			sp.getServer().runCommand("setblock 3 161 -2 minecraft:stone");
+			sp.getServer().runCommand("setblock 3 160 -2 minecraft:lantern[hanging=true]");
+			sp.getServer().runCommand("summon minecraft:sheep 2 158 -2 {NoAI:1b,Color:12b,Rotation:[180f,0f]}");
+			sp.getServer().runCommand("summon minecraft:sheep 1 158 -2 {NoAI:1b,Color:12b,Age:-24000,Rotation:[180f,0f]}");
+			sp.getServer().runCommand("summon minecraft:zombie_villager -1 158 -2 {NoAI:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+			sp.getServer().runCommand("summon minecraft:zombie_villager -2 158 -2 {NoAI:1b,Invulnerable:1b,IsBaby:1b,Rotation:[180f,0f]}");
+			context.waitTicks(18);
+			recordScreenshot(context, "release_1.8.9_mobs", screenshots);
+			sp.getServer().runCommand("tp @p -3.5 157.1 -3.5 -45 2");
+			context.waitTicks(10);
+			recordScreenshot(context, "release_1.8.9_baby", screenshots);
+			sp.getServer().runCommand("tp @p 0 157.9 -6 0 7");
+			sp.getServer().runCommand("execute as @e[type=zombie_villager,distance=..400] run data merge entity @s {Fire:200s}");
+			context.waitTicks(10);
+			recordScreenshot(context, "release_1.8.9_fire", screenshots);
+			sp.getServer().runCommand("time set noon");
+			sp.getServer().runCommand("effect clear @p");
+			sp.getServer().runCommand("kill @e[type=!player,x=-7,y=157,z=-7,dx=14,dy=9,dz=14]");
 		} finally {
 			ModConfig.get().clearAll();
 			ModConfig.get().save();

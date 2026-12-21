@@ -57,7 +57,9 @@ public final class PresetPackReader {
 					continue;
 				}
 				String target = TARGET_ROOT + name.substring(ROOT.length());
-				if (LegacyBabies.forBabyTexture(target).isPresent() || target.startsWith(TARGET_ROOT + "entity/villager/type/")) {
+				if (LegacyBabies.forBabyTexture(target).isPresent() || target.startsWith(TARGET_ROOT + "entity/villager/type/")
+						|| target.startsWith(TARGET_ROOT + "entity/zombie_villager/") && !target.endsWith("/zombie_villager.png")
+						|| target.equals(TARGET_ROOT + "entity/sheep/sheep_wool_undercoat.png")) {
 					deferred.add(name);
 					continue;
 				}
@@ -84,7 +86,7 @@ public final class PresetPackReader {
 			skipped += panoramas(matches,choices,catalog);
 			for (String name : deferred) {
 				String target = TARGET_ROOT + name.substring(ROOT.length());
-				if (LegacyTextureFixes.villagerTypeTexturesToBlank(choices).contains("textures/" + name.substring(ROOT.length()))) {
+				if (LegacyTextureFixes.layersToBlank(choices, catalog).contains("textures/" + name.substring(ROOT.length()))) {
 					try {
 						byte[] bytes = source.bytes(name,IMAGE_LIMIT);
 						BufferedImage image = LocalTextureArchive.image(bytes);

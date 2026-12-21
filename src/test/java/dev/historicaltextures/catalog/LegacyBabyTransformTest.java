@@ -114,6 +114,26 @@ class LegacyBabyTransformTest {
 	}
 
 	@Test
+	void zombieVillagerKeepsItsBabyRigAndClearsModernHeadwear() throws Exception {
+		var adult = loadJem("zombie_villager_legacy.jem");
+		var template = loadJem("babies/zombie_villager_baby.jem");
+		var result = LegacyBabyModels.onZombieVillagerRig(adult, template);
+		assertEquals(0, modelByPart(result, "headwear").getAsJsonArray("boxes").size());
+		var parts = modelByPart(result, "root").getAsJsonArray("submodels");
+		assertEquals(6, parts.size());
+		for (var element : parts) {
+			var part = element.getAsJsonObject();
+			String name = part.get("id").getAsString().substring("legacy_".length());
+			assertEquals(name.equals("head") ? 0.75 : 0.5, part.get("scale").getAsDouble(), name);
+			var source = modelByPart(adult, name).getAsJsonArray("boxes");
+			var boxes = part.getAsJsonArray("boxes");
+			assertEquals(source.size(), boxes.size(), name);
+			assertEquals(source.get(0).getAsJsonObject().get("textureOffset"), boxes.get(0).getAsJsonObject().get("textureOffset"), name);
+			if (name.endsWith("_leg")) assertEquals(-18, part.getAsJsonArray("translate").get(1).getAsInt());
+		}
+	}
+
+	@Test
 	void inputJemIsNotMutated() throws Exception {
 		JsonObject input = freshCow();
 		JsonObject snapshot = freshCow();

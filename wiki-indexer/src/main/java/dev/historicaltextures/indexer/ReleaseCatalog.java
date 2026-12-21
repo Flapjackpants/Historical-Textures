@@ -161,6 +161,11 @@ public final class ReleaseCatalog {
 				Release release = new Release(fields[0], fields[0], fields[1]);
 				var choices = new TreeMap<String, String>();
 				try (ZipFile archive = new ZipFile(release.client(cache, offline).toFile())) {
+					for (String entity : List.of("sheep/sheep", "sheep/sheep_wool", "sheep/sheep_fur",
+							"sheep/sheep_wool_undercoat", "zombie_villager/zombie_villager")) {
+						var image = read(archive, ROOT + "entity/" + entity + ".png");
+						if (image != null) add(choices, release, "entity/" + entity.replace("_fur", "_wool"), image);
+					}
 					for (String target : targets) {
 						if (!target.startsWith("block/") && !target.startsWith("item/")) continue;
 						// The pre-redesign egg layers are dated independently in SpawnEggHistory.
@@ -316,6 +321,15 @@ public final class ReleaseCatalog {
 				addSprite(choices, release.label(), target, image, modern);
 			}
 		}
+		String mob = blocks != null ? "mob/" : ROOT + "entity/";
+		for (String part : List.of("sheep", "sheep_fur")) {
+			var image = read(archive, mob + (blocks != null ? "" : "sheep/") + part + ".png");
+			if (image != null) add(choices, release, "entity/sheep/" + part.replace("_fur", "_wool"), image);
+		}
+		var zombie = read(archive, mob + "zombie_villager/zombie_villager.png");
+		if (zombie == null) zombie = read(archive, mob + (blocks != null ? "" : "zombie/") + "zombie_villager.png");
+		if (zombie != null) add(choices, release, "entity/zombie_villager/zombie_villager", zombie);
+
 		for (var robe : new TreeMap<>(ROBES).entrySet()) {
 			BufferedImage image = read(archive, (blocks != null ? "mob/" : ROOT + "entity/") + "villager/" + robe.getKey() + ".png");
 			if (image != null) {
@@ -346,7 +360,9 @@ public final class ReleaseCatalog {
 
 	private void addSprite(Map<String, String> choices, String version, String path, BufferedImage image, ZipFile modern) throws Exception {
 		if (image.getHeight() % image.getWidth() != 0) return;
-		String id = addVariant(path, image, version, "Java Edition client");
+		String since = (path.equals("block/water_still") || path.equals("block/water_flow")) && version.equals("1.13.2")
+				? "18w15a" : version;
+		String id = addVariant(path, image, since, "Java Edition client");
 		choices.put("minecraft:textures/" + path + ".png", id);
 		if (image.getWidth() != image.getHeight()) animation(id, path, image, modern);
 	}

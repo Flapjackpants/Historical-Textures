@@ -267,9 +267,9 @@
         {
           "legacy_head.rx": "torad(head_pitch)",
           "legacy_head.ry": "torad(head_yaw)",
-          "legacy_right_arm.rx": "cos(limb_swing*0.6662+pi)*limb_speed",
+          "legacy_right_arm.rx": "-pi/2+cos(limb_swing*0.6662+pi)*limb_speed*0.12",
           "legacy_left_leg.rx": "cos(limb_swing*0.6662+pi)*1.4*limb_speed",
-          "legacy_left_arm.rx": "cos(limb_swing*0.6662)*limb_speed",
+          "legacy_left_arm.rx": "-pi/2+cos(limb_swing*0.6662)*limb_speed*0.12",
           "legacy_right_leg.rx": "cos(limb_swing*0.6662)*1.4*limb_speed"
         }
       ]
@@ -332,6 +332,17 @@
     {
       "part": "right_leg",
       "id": "right_leg",
+      "invertAxis": "xy",
+      "translate": [
+        0,
+        0,
+        0
+      ],
+      "boxes": []
+    },
+    {
+      "part": "headwear",
+      "id": "headwear",
       "invertAxis": "xy",
       "translate": [
         0,

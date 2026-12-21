@@ -106,6 +106,12 @@ public final class BuiltInPresets {
 		Map<String, String> choices = new TreeMap<>();
 		later.forEach((target, observation) -> choices.put(target, observation.variant().id()));
 		prior.forEach((target, observation) -> choices.put(target, observation.variant().id()));
+		// A missing layer means it did not exist on these models. It must not
+		// receive a future overlay from a newer model.
+		if (version.edition() == CatalogEdition.JE) {
+			String undercoat = "minecraft:textures/entity/sheep/sheep_wool_undercoat.png";
+			if (!prior.containsKey(undercoat)) choices.remove(undercoat);
+		}
 		int cutoff = ReleaseTimeline.releaseKey(version.id());
 		boolean verifiedHistory = prior.values().stream().anyMatch(Observation::verified);
 		if (version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("26.1")) {

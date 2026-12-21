@@ -49,7 +49,7 @@ public final class LegacyBabyResolver {
 		if (adultRelative.isEmpty()) {
 			return Optional.empty();
 		}
-		if (LegacyTextureFixes.villagerTypeTexturesToBlank(config.textureChoices()).contains(adultRelative)) {
+		if (LegacyTextureFixes.layersToBlank(config.textureChoices(), catalog).contains(adultRelative)) {
 			return transparentPng();
 		}
 		Optional<TextureVariant> variant = adultVariant(entry, config, catalog);
@@ -82,6 +82,12 @@ public final class LegacyBabyResolver {
 	}
 
 	private static Optional<JsonObject> babyJem(LegacyBabies.Entry entry, ModConfig config, HistoricalCatalog catalog) {
+		// Biome overlays share one JEM with the base skin. Never let map iteration
+		// order replace a transformed zombie villager with the modern UV layout.
+		if (entry.emfModel().equals("zombie_villager_baby") && entry.legacyTransform() == null) {
+			return babyJem(LegacyBabies.forBabyTexture(
+					"minecraft:textures/entity/zombie_villager/zombie_villager_baby.png").orElseThrow(), config, catalog);
+		}
 		if (entry.legacyTransform() != null && adultVariant(entry, config, catalog).isPresent()) {
 			for (Map.Entry<String, String> file : legacyFiles(entry, config).entrySet()) {
 				if (file.getKey() == null || !file.getKey().endsWith(".jem")) {
@@ -89,6 +95,9 @@ public final class LegacyBabyResolver {
 				}
 				Optional<JsonObject> adult = parseJem(file.getValue());
 				if (adult.isPresent()) {
+					if ("zombie_villager_legacy.jem".equals(file.getValue())) {
+						return parseJem(entry.jem()).map(rig -> LegacyBabyModels.onZombieVillagerRig(adult.get(), rig));
+					}
 					if ("cow_legacy.jem".equals(file.getValue()) || "pig_legacy.jem".equals(file.getValue())) {
 						return parseJem(entry.jem()).map(rig -> LegacyBabyModels.onQuadrupedRig(adult.get(), rig));
 					}

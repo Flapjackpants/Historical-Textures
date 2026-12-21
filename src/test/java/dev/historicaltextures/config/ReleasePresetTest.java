@@ -20,6 +20,21 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void oldSheepAndZombieVillagersSuppressOnlyIncompatibleLayers() {
+		var old = presets.get(5).textureChoices();
+		var blank = dev.historicaltextures.catalog.LegacyTextureFixes.layersToBlank(old, catalog);
+		assertTrue(blank.contains("textures/entity/sheep/sheep_wool_undercoat.png"));
+		assertTrue(blank.contains("textures/entity/zombie_villager/type/plains.png"));
+		assertTrue(blank.contains("textures/entity/zombie_villager/profession/farmer.png"));
+		assertTrue(blank.contains("textures/entity/zombie_villager/profession_level/stone.png"));
+		assertTrue(dev.historicaltextures.catalog.LegacyModels.filesFor("minecraft:textures/entity/zombie_villager/zombie_villager.png",
+				choice(presets.get(5), "entity/zombie_villager/zombie_villager")).containsKey("optifine/cem/zombie_villager.jem"));
+		var modern = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("1.21.5").orElseThrow());
+		assertTrue(dev.historicaltextures.catalog.LegacyTextureFixes.layersToBlank(modern.textureChoices(), catalog)
+				.stream().noneMatch(path -> path.contains("zombie_villager/") || path.contains("sheep/")));
+	}
+
+	@Test
 	void animatedSpritesKeepTheirFrameMetadata() throws Exception {
 		for (String block : List.of("fire_0", "fire_1", "water_still", "water_flow", "lantern", "soul_lantern", "copper_lantern")) {
 			String target = "minecraft:textures/block/" + block + ".png";
