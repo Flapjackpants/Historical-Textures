@@ -153,12 +153,17 @@ public final class WikiIndexer {
 		} else if (quickMode) {
 			indexOverrideFiles(textures, sounds);
 		} else {
-			for (String page : discoverTexturePages()) {
+			// A shared PNG is downloaded only once. Collect dates from both editions
+			// before the first page that references it creates its catalog record.
+			List<String> texturePages = discoverTexturePages();
+			for (String page : texturePages) {
 				System.out.println("Indexing page: " + page);
 				String wikitext = fetchPageWikitext(page);
 				mergeVersions(WikiTableParser.parseVersionsFromWikitext(wikitext, pageEdition(page)));
-				crawlPage(page, wikitext, textures);
 				Thread.sleep(250);
+			}
+			for (String page : texturePages) {
+				crawlPage(page, wikitextCache.get(page), textures);
 			}
 			for (String page : SOUND_SEED_PAGES) {
 				System.out.println("Indexing sound page: " + page);
