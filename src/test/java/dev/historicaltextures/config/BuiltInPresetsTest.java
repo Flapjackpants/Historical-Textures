@@ -203,6 +203,24 @@ class BuiltInPresetsTest {
 	}
 
 	@Test
+	void fallbackReplaysOnlyTheFirstShippingCycle() throws Exception {
+		for (String kind : List.of("block", "item")) {
+			String path = "minecraft:textures/" + kind + "/example.png";
+			var variants = List.of(texture("later", path, "1.11", "JE3"),
+					texture("second", path, "13w42a", "JE2"), texture("initial", path, "13w41a", "JE1"));
+			for (var order : List.of(variants, variants.reversed())) {
+				var inferred = fixture(order, Map.of());
+				assertEquals("second", resolve(inferred, "Beta 1.7.3").textureChoices().get(path));
+				assertEquals("initial", resolve(inferred, "13w41a").textureChoices().get(path));
+				assertEquals("second", resolve(inferred, "1.7.2").textureChoices().get(path));
+				assertEquals("later", resolve(inferred, "1.11").textureChoices().get(path));
+				var reverted = fixture(order, Map.of("1.7.2", Map.of(path, "initial")));
+				assertEquals("initial", resolve(reverted, "1.6.4").textureChoices().get(path));
+			}
+		}
+	}
+
+	@Test
 	void futureBlockAndItemFallbackUsesFirstReleaseEvidenceIncludingReusedWikiIds() throws Exception {
 		String block = "minecraft:textures/block/example.png";
 		String item = "minecraft:textures/item/example.png";

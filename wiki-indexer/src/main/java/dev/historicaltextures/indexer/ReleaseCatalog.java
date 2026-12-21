@@ -37,11 +37,25 @@ public final class ReleaseCatalog {
 			new Release("a1.2.6", "Alpha v1.2.6", "a68c817afd6c05c253ba5462287c2c19bbb57935"),
 			new Release("b1.7.3", "Beta 1.7.3", "43db9b498cb67058d2e12d394e6507722e71bb45"),
 			new Release("b1.8", "Beta 1.8", "3139e9c29b2c74f59ea04de760ac2af5bc21b410"),
+			new Release("1.0", "1.0", "b679fea27f2284836202e9365e13a82552092e5d"),
+			new Release("1.1", "1.1", "f690d4136b0026d452163538495b9b0e8513d718"),
+			new Release("1.2.1", "1.2.1", "c7662ac43dd04bfd677694a06972a2aaaf426505"),
 			new Release("1.2.5", "1.2.5", "4a2fac7504182a97dcbcd7560c6392d7c8139928"),
+			new Release("1.3.1", "1.3.1", "33167e71e85ab8e6ddbe168bc67f6ec19d708d62"),
+			new Release("1.4.2", "1.4.2", "42d6744cfbbd2958f9e6688dd6e78d86d658d0d4"),
 			new Release("1.4.7", "1.4.7", "53ed4b9d5c358ecfff2d8b846b4427b888287028"),
+			new Release("1.5", "1.5", "a3da981fc9b875a51975d8f8100cc0c201c2ce54"),
+			new Release("1.6.1", "1.6.1", "17e2c28fb54666df5640b2c822ea8042250ef592"),
 			new Release("1.6.4", "1.6.4", "1703704407101cf72bd88e68579e3696ce733ecd"),
+			new Release("1.7.2", "1.7.2", "0c8689f904922af71c7144dcfb81bce976cadd49"),
+			new Release("1.8", "1.8", "d722504db9de2b47f46cc592b8528446272ae648"),
 			new Release("1.8.9", "1.8.9", "3870888a6c3d349d3771a3e9d16c9bf5e076b908"),
+			new Release("1.9", "1.9", "2f67dfe8953299440d1902f9124f0f2c3a2c940f"),
+			new Release("1.10", "1.10", "ba038efbc6d9e4a046927a7658413d0276895739"),
+			new Release("1.11", "1.11", "780e46b3a96091a7f42c028c615af45974629072"),
+			new Release("1.12", "1.12", "909823f9c467f9934687f136bc95a667a0d19d7f"),
 			new Release("1.12.2", "1.12.2", "0f275bc1547d01fa5f56ba34bdc87d981ee12daf"),
+			new Release("1.13", "1.13", "c0b970952cdd279912da384cdbfc0c26e6c6090b"),
 			new Release("1.13.2", "1.13.2", "30bfe37a8db404db11c7edf02cb5165817afb4d9")
 	);
 	private static final Map<String, String> RENAMES = Map.ofEntries(
@@ -139,8 +153,7 @@ public final class ReleaseCatalog {
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).sorted().toList();
 			for (Release release : RELEASES) {
 				try (ZipFile archive = new ZipFile(clients.get(release.version()).toFile())) {
-					var choices = release.version().equals("b1.8") ? new TreeMap<String, String>()
-							: builder.collect(release, archive, modern, paths);
+					var choices = builder.collect(release, archive, modern, paths);
 					builder.menu(choices, release, archive);
 					var dirt = read(archive, "gui/background.png");
 					for (int face = 0; face < 6; face++) {
@@ -347,11 +360,23 @@ public final class ReleaseCatalog {
 				if (emptyTile(image)) {
 					continue;
 				}
-			} else if (release.equals(RELEASES.getLast())) {
+			} else if (release.version().startsWith("1.13")) {
 				image = read(archive, ROOT + path + ".png");
 			} else {
 				String name = mapping == null ? path.substring(path.indexOf('/') + 1) : mapping.name();
-				image = read(archive, ROOT + (block ? "blocks/" : "items/") + name + ".png");
+				if (release.version().equals("1.5")) {
+					String stem = switch (path) {
+						case "item/map" -> "emptyMap";
+						case "item/filled_map" -> "map";
+						case "block/water_still" -> "water";
+						case "block/furnace_front_on" -> "furnace_front_lit";
+						case "block/furnace_front", "block/fire_0", "block/fire_1" -> path.substring(6);
+						default -> name;
+					};
+					image = read(archive, "textures/" + (block ? "blocks/" : "items/") + stem + ".png");
+				} else {
+					image = read(archive, ROOT + (block ? "blocks/" : "items/") + name + ".png");
+				}
 			}
 			if (image != null) {
 				addSprite(choices, release.label(), target, mapLayers(archive, target, image), modern);
@@ -478,7 +503,7 @@ public final class ReleaseCatalog {
 
 	private void addSprite(Map<String, String> choices, String version, String path, BufferedImage image, ZipFile modern) throws Exception {
 		if (image.getHeight() % image.getWidth() != 0) return;
-		String since = (path.equals("block/water_still") || path.equals("block/water_flow")) && version.equals("1.13.2")
+		String since = (path.equals("block/water_still") || path.equals("block/water_flow")) && version.startsWith("1.13")
 				? "18w15a" : version;
 		String id = addVariant(path, image, since, "Java Edition client");
 		choices.put("minecraft:textures/" + path + ".png", id);

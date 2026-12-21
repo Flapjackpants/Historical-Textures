@@ -68,13 +68,13 @@ public final class BuiltInPresets {
 		return resolve(catalog.textureVariants(), catalog.soundVariants(), catalog.releaseChoices(), version);
 	}
 
-	private record Observation(TextureVariant variant, long order, boolean verified, CatalogEdition edition, boolean snapshot) {}
+	private record Observation(TextureVariant variant, long order, boolean verified, CatalogEdition edition, long releaseOrder) {}
 
 	private static Preset resolve(List<TextureVariant> textures, List<SoundVariant> sounds,
 			Map<String, Map<String, String>> releases, HistoricalVersion version) {
 		Map<String, TextureVariant> byId = new LinkedHashMap<>();
 		Map<String, Long> orders = new LinkedHashMap<>();
-		Map<String, Boolean> snapshots = new LinkedHashMap<>();
+		Map<String, Long> firstReleases = new LinkedHashMap<>();
 		Map<String, Observation> prior = new LinkedHashMap<>();
 		Map<String, Observation> later = new LinkedHashMap<>();
 		for (TextureVariant variant : textures) {
@@ -84,10 +84,12 @@ public final class BuiltInPresets {
 					? orders.computeIfAbsent(variant.javaVersion(), HistoricalVersion::orderOf)
 					: editionDate(variant, version.edition()).map(HistoricalVersion::order).orElse(-1L);
 			if (order < 0) continue;
-			boolean snapshot = version.edition() == CatalogEdition.JE && snapshots.computeIfAbsent(variant.javaVersion(),
-					id -> HistoricalVersion.parse(id).map(HistoricalVersion::snapshot).orElse(false));
+			long releaseOrder = version.edition() == CatalogEdition.JE
+					? firstReleases.computeIfAbsent(variant.javaVersion(),
+							id -> HistoricalVersion.parse(id).map(HistoricalVersion::firstReleaseOrder).orElse(order))
+					: order;
 			for (String target : variant.targets()) {
-				observe(target, new Observation(variant, order, false, version.edition(), snapshot), version.order(), prior, later);
+				observe(target, new Observation(variant, order, false, version.edition(), releaseOrder), version.order(), prior, later);
 			}
 		}
 		for (var release : releases.entrySet()) {
@@ -97,10 +99,11 @@ public final class BuiltInPresets {
 					? orders.computeIfAbsent(release.getKey(), HistoricalVersion::orderOf)
 					: build.filter(v -> v.edition() == version.edition()).map(HistoricalVersion::order).orElse(-1L);
 			if (order < 0) continue;
+			long releaseOrder = build.map(HistoricalVersion::firstReleaseOrder).orElse(order);
 			for (var choice : release.getValue().entrySet()) {
 				TextureVariant variant = byId.get(choice.getValue());
 				if (variant != null && variant.targets().contains(choice.getKey())) {
-					observe(choice.getKey(), new Observation(variant, order, true, version.edition(), build.map(HistoricalVersion::snapshot).orElse(false)), version.order(), prior, later);
+					observe(choice.getKey(), new Observation(variant, order, true, version.edition(), releaseOrder), version.order(), prior, later);
 				}
 			}
 		}
@@ -156,11 +159,14 @@ public final class BuiltInPresets {
 		boolean before = candidate.order() <= cutoff;
 		Map<String, Observation> pool = before ? prior : later;
 		Observation best = pool.get(target);
-		// Use the build that supplied the evidence, even when a release reuses
-		// a wiki variant whose original introduction was a snapshot.
-		if (best != null && !before && candidate.snapshot() != best.snapshot()
+		// For a block or item that didn't exist yet, replay its first release
+		// cycle. The last revision wins, including an explicit release reversion
+		// to a much earlier sprite. Never let a later cycle supersede that art.
+		if (best != null && !before && candidate.edition() == CatalogEdition.JE
 				&& (target.startsWith("minecraft:textures/block/") || target.startsWith("minecraft:textures/item/"))) {
-			if (!candidate.snapshot()) pool.put(target, candidate);
+			if (candidate.releaseOrder() < best.releaseOrder()
+					|| candidate.releaseOrder() == best.releaseOrder() && (candidate.order() > best.order()
+					|| candidate.order() == best.order() && preferred(candidate, best))) pool.put(target, candidate);
 			return;
 		}
 		if (best == null || (before ? candidate.order() > best.order() : candidate.order() < best.order())

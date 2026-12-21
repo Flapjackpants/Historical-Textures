@@ -21,6 +21,21 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void preGlassPresetsUseTheRevisionShippedInJava172() {
+		int colors = 0;
+		for (var entry : catalog.releaseChoices().get("1.7.2").entrySet()) {
+			if (!entry.getKey().endsWith("_stained_glass.png")) continue;
+			colors++;
+			for (var preset : presets.subList(0, 5)) {
+				assertEquals(entry.getValue(), preset.textureChoices().get(entry.getKey()), preset.name() + " " + entry.getKey());
+			}
+			var variant = catalog.textureVariant(entry.getValue()).orElseThrow();
+			if (variant.textureTags().contains("JE2")) assertEquals("13w42a", variant.javaVersion());
+		}
+		assertEquals(16, colors);
+	}
+
+	@Test
 	void chestCubeIsAnAtomicChoiceEndingAtBeta18() {
 		for (String version : List.of("Alpha v1.2.6", "Beta 1.7.3", "Beta 1.8", "1.8.9", "26.3")) {
 			var preset = BuiltInPresets.resolve(catalog, HistoricalVersion.parse(version).orElseThrow());

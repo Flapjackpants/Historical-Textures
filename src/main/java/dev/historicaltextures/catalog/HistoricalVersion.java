@@ -117,6 +117,24 @@ public record HistoricalVersion(String id, String label, Era era, String family,
 		return Optional.of(descriptor(id, era, family(numeric), order, preview.matches()));
 	}
 
+	/** Release in which the last build of this development cycle shipped. */
+	public long firstReleaseOrder() {
+		if (edition() != CatalogEdition.JE) return order;
+		if (era == Era.BETA && snapshot && family.equals("1.9")) return orderOf("1.0");
+		long release = snapshot ? (order / SCALE + 1) * SCALE : order;
+		// These cycles first shipped under a patch number. The timeline also
+		// accepts their shorter family names, e.g. 1.7 for the 1.7.2 release.
+		if (era == Era.RELEASE) {
+			String first = switch (family) {
+				case "1.2", "1.3", "1.6" -> family + ".1";
+				case "1.4", "1.7" -> family + ".2";
+				default -> null;
+			};
+			if (first != null) release = Math.max(release, orderOf(first));
+		}
+		return release;
+	}
+
 	public static long orderOf(String value) {
 		Optional<HistoricalVersion> parsed = parse(value);
 		if (parsed.isPresent()) {

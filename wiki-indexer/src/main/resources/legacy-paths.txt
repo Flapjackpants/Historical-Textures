@@ -119,7 +119,7 @@ block/dirt dirt 2
 block/dispenser_front dispenser_front_horizontal 46
 block/dragon_egg dragon_egg 167
 block/dropper_front dropper_front_horizontal
-block/emerald_block emerald_block 25 1.4.7
+block/emerald_block emerald_block 25 1.3.1
 block/emerald_ore emerald_ore 171
 block/enchanting_table_bottom enchanting_table_bottom 183
 block/enchanting_table_side enchanting_table_side 182
@@ -511,7 +511,7 @@ item/lime_dye dye_powder_lime 111
 item/lingering_potion potion_bottle_lingering
 item/magenta_dye dye_powder_magenta 159
 item/magma_cream magma_cream 173
-item/map map_empty 205 1.4.7
+item/map map_empty 205 1.4.2
 item/melon_seeds seeds_melon 62
 item/melon_slice melon 109
 item/milk_bucket bucket_milk 77
