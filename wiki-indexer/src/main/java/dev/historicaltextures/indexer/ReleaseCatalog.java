@@ -124,6 +124,7 @@ public final class ReleaseCatalog {
 					.filter(name -> name.endsWith(".png"))
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).distinct().sorted().toList();
 			Files.writeString(output.resolve("modern-targets.txt"), String.join("\n", targets) + "\n", StandardCharsets.UTF_8);
+			builder.addMissingSpawnEggs(reference, modern);
 			List<String> paths = reference.stream().map(entry -> entry.getName())
 					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/"))
 					.filter(name -> name.endsWith(".png") && reference.getEntry(name + ".mcmeta") == null)
@@ -181,6 +182,18 @@ public final class ReleaseCatalog {
 			addDoorEvents(catalog.getAsJsonArray("soundVariants"));
 		}
 		return catalog;
+	}
+
+	private void addMissingSpawnEggs(ZipFile reference, ZipFile modern) throws Exception {
+		BufferedImage shell = read(reference, ROOT + "item/spawn_egg.png");
+		BufferedImage spots = read(reference, ROOT + "item/spawn_egg_overlay.png");
+		if (shell == null || spots == null) throw new IOException("Missing Java 1.13.2 spawn egg layers");
+		for (var entry : SpawnEggHistory.missingTints(variants).entrySet()) {
+			String path = entry.getKey().path();
+			if (modern.getEntry(ROOT + path + ".png") == null) continue;
+			var tint = entry.getValue();
+			addVariant(path, tint.render(shell, spots), tint.since(), "Java Edition spawn egg colors");
+		}
 	}
 
 	private static void addDoorEvents(JsonArray sounds) {
@@ -308,6 +321,11 @@ public final class ReleaseCatalog {
 	}
 
 	private void add(Map<String, String> choices, Release release, String path, BufferedImage image) throws Exception {
+		String id = addVariant(path, image, release.label(), "Java Edition client");
+		choices.put("minecraft:textures/" + path + ".png", id);
+	}
+
+	private String addVariant(String path, BufferedImage image, String javaVersion, String label) throws Exception {
 		String target = "minecraft:textures/" + path + ".png";
 		String hash = fingerprint(image);
 		String id = variantIds.get(target + hash);
@@ -319,12 +337,12 @@ public final class ReleaseCatalog {
 			variant.addProperty("id", id);
 			variant.addProperty("wikiFile", path + ".png");
 			variant.addProperty("assetPath", asset);
-			variant.addProperty("javaVersion", release.label());
-			variant.addProperty("label", "Java Edition client");
+			variant.addProperty("javaVersion", javaVersion);
+			variant.addProperty("label", label);
 			variant.add("targets", GSON.toJsonTree(List.of(target)));
 			variants.add(variant);
 			variantIds.put(target + hash, id);
 		}
-		choices.put(target, id);
+		return id;
 	}
 }

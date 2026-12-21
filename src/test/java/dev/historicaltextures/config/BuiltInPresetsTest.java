@@ -58,6 +58,18 @@ class BuiltInPresetsTest {
 	}
 
 	@Test
+	void redesignEndsTheTintedEggFallbackButRespectsNewArchiveEvidence() throws Exception {
+		String target = "minecraft:textures/item/cow_spawn_egg.png";
+		var catalog = fixture(List.of(texture("cow", target, "12w01a", "JE2")),
+				Map.of("1.21.6", Map.of(target, "cow")));
+		assertEquals("cow", resolve(catalog, "1.21.4").textureChoices().get(target));
+		assertEquals("cow", resolve(catalog, "1.21.6").textureChoices().get(target));
+		var classicOnly = fixture(catalog.textureVariants(), Map.of());
+		assertFalse(resolve(classicOnly, "25w08a").textureChoices().containsKey(target));
+		assertFalse(resolve(classicOnly, "1.21.5").textureChoices().containsKey(target));
+	}
+
+	@Test
 	void legacyBabiesRespectIntroductionExactAssetsAndModernCutoff() throws Exception {
 		String baby = "minecraft:textures/entity/cow/cow_temperate_baby.png";
 		var catalog = fixture(List.of(texture("modern", baby, "26.1", "JE1")),

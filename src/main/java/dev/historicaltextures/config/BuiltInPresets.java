@@ -45,6 +45,7 @@ public final class BuiltInPresets {
 	private static final Pattern JE_TAG = Pattern.compile("JE(\\d+)");
 	private static final Pattern RANGE = Pattern.compile("^(.+?)\\s+[–-]\\s+(.+?)$");
 	private static final int SOUNDS_UNTIL_KEY = ReleaseTimeline.releaseKey("1.9");
+	private static final long SPAWN_EGG_REDESIGN = HistoricalVersion.orderOf("25w08a");
 
 	private BuiltInPresets() {
 	}
@@ -127,6 +128,10 @@ public final class BuiltInPresets {
 
 	private static void observe(String target, Observation candidate, long cutoff,
 			Map<String, Observation> prior, Map<String, Observation> later) {
+		// Without a dated replacement, let vanilla supply the redesigned egg.
+		if (candidate.edition() == CatalogEdition.JE && cutoff >= SPAWN_EGG_REDESIGN
+				&& candidate.order() < SPAWN_EGG_REDESIGN && target.startsWith("minecraft:textures/item/")
+				&& target.endsWith("_spawn_egg.png")) return;
 		boolean before = candidate.order() <= cutoff;
 		Map<String, Observation> pool = before ? prior : later;
 		Observation best = pool.get(target);

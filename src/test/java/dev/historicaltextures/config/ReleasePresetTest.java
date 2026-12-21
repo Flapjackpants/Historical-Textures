@@ -36,6 +36,51 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void javaPresetsUseTheTwoLayerEggsUntilTheRedesignWithOrWithoutWikiArt() throws Exception {
+		var old = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("25w07a").orElseThrow());
+		var modern = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("25w08a").orElseThrow());
+		long redesign = HistoricalVersion.orderOf("25w08a");
+		int classic = 0;
+		for (var entry : old.textureChoices().entrySet()) {
+			String target = entry.getKey();
+			if (!target.endsWith("_spawn_egg.png")) continue;
+			var variant = catalog.textureVariant(entry.getValue()).orElseThrow();
+			long date = HistoricalVersion.orderOf(variant.javaVersion());
+			assertTrue(date >= 0 && BuiltInPresets.isJavaVariant(variant), target);
+			if (date >= redesign) continue; // Mobs added after the redesign.
+			classic++;
+			try (var stream = catalog.openAsset(variant.assetPath())) {
+				assertNotNull(ImageIO.read(stream), target);
+			}
+			String replacement = modern.textureChoices().get(target);
+			if (replacement != null) {
+				assertTrue(HistoricalVersion.orderOf(catalog.textureVariant(replacement).orElseThrow().javaVersion()) >= redesign, target);
+			}
+		}
+		assertEquals(81, classic);
+		assertEquals("12w01a", eggVersion("1.2.5", "enderman"));
+		assertEquals("17w13a", eggVersion("1.12.2", "parrot"));
+		assertEquals("18w43a", eggVersion("1.14", "pillager"));
+	}
+
+	@Test
+	void eggRecolorsSwitchAtTheirJavaBuilds() {
+		assertEquals("18w07a", eggVersion("18w18a", "phantom"));
+		assertEquals("18w19a", eggVersion("18w19a", "phantom"));
+		assertEquals("19w34a", eggVersion("19w40a", "bee"));
+		assertEquals("19w41a", eggVersion("19w41a", "bee"));
+		assertEquals("16w20a", eggVersion("1.19.2", "polar_bear"));
+		assertEquals("22w44a", eggVersion("1.19.3", "polar_bear"));
+		assertEquals("23w07a", eggVersion("23w07a", "sniffer"));
+		assertEquals("1.19.4-pre1", eggVersion("1.19.4", "sniffer"));
+	}
+
+	private String eggVersion(String version, String mob) {
+		var preset = BuiltInPresets.resolve(catalog, HistoricalVersion.parse(version).orElseThrow());
+		return catalog.textureVariant(choice(preset, "item/" + mob + "_spawn_egg")).orElseThrow().javaVersion();
+	}
+
+	@Test
 	void verifiedArtIsNeverLabelledLaterThanItsRelease() {
 		assertEquals(BuiltInPresets.CUTOFFS.size(), catalog.releaseChoices().size());
 		for (String cutoff : BuiltInPresets.CUTOFFS) {
