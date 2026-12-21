@@ -35,6 +35,18 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void redstoneUpdateUsesTheSameArtworkAcrossTheResourcePackRename() {
+		var redstone = catalog.releaseChoices().get("1.5");
+		var renamed = catalog.releaseChoices().get("1.6.1");
+		for (String name : List.of("block/cobblestone", "block/stone_bricks", "block/redstone_block", "block/quartz_block_top",
+				"block/activator_rail", "block/comparator_on", "item/hopper_minecart", "item/map", "item/filled_map")) {
+			String key = "minecraft:textures/" + name + ".png";
+			assertNotNull(redstone.get(key), name);
+			assertEquals(renamed.get(key), redstone.get(key), name);
+		}
+	}
+
+	@Test
 	void preGlassPresetsUseTheRevisionShippedInJava172() {
 		int colors = 0;
 		for (var entry : catalog.releaseChoices().get("1.7.2").entrySet()) {

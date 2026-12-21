@@ -123,9 +123,10 @@ class LegacyModelsIndexTest {
 	}
 
 	@Test
-	void entriesMatchCatalogVariantsAndTargets() {
+	void wikiEntriesMatchCatalogVariantsAndTargets() {
 		Path catalogPath = Path.of("build/catalog/catalog.json");
-		Assumptions.assumeTrue(Files.isRegularFile(catalogPath), "wiki-indexer/build/catalog/catalog.json is not present");
+		if (!Files.isRegularFile(catalogPath)) catalogPath = ROOT.resolveSibling("catalog/catalog.json");
+		Assumptions.assumeTrue(Files.isRegularFile(catalogPath), "No optional wiki export present");
 		JsonObject catalog;
 		try {
 			catalog = JsonParser.parseString(Files.readString(catalogPath)).getAsJsonObject();
@@ -133,6 +134,9 @@ class LegacyModelsIndexTest {
 			throw new UncheckedIOException(exception);
 		}
 		for (Entry entry : entries()) {
+			// Release-only IDs are generated after the wiki export. ReleasePresetTest
+			// checks that the active model resolves with either catalog.
+			if (entry.variantId().startsWith("release_")) continue;
 			JsonObject variant = null;
 			for (JsonElement element : catalog.getAsJsonArray("variants")) {
 				JsonObject candidate = element.getAsJsonObject();
