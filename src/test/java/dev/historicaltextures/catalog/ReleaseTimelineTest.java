@@ -10,6 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ReleaseTimelineTest {
 	@Test
 	void patchSnapshotsAndModernSnapshotsKeepCoarseKeys() {
+		assertEquals(ReleaseTimeline.releaseKey("1.16.2") - 1, ReleaseTimeline.releaseKey("20w27a"));
+		assertEquals(ReleaseTimeline.releaseKey("1.19.3") - 1, ReleaseTimeline.releaseKey("22w44a"));
+		assertEquals(ReleaseTimeline.releaseKey("1.19.4") - 1, ReleaseTimeline.releaseKey("23w07a"));
+		assertEquals(ReleaseTimeline.releaseKey("1.20.3") - 1, ReleaseTimeline.releaseKey("23w45a"));
+		assertEquals(ReleaseTimeline.releaseKey("1.20.5") - 1, ReleaseTimeline.releaseKey("24w03a"));
 		assertEquals(ReleaseTimeline.releaseKey("1.21.4") - 1, ReleaseTimeline.releaseKey("24w44a"));
 		assertEquals(ReleaseTimeline.releaseKey("1.21.5") - 1, ReleaseTimeline.releaseKey("25w02a"));
 		assertEquals(ReleaseTimeline.releaseKey("26.1") - 1, ReleaseTimeline.releaseKey("26.1-snapshot-1"));
