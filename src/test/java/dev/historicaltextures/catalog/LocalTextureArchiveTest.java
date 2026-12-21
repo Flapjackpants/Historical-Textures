@@ -38,6 +38,21 @@ class LocalTextureArchiveTest {
 	}
 
 	@Test
+	void java15KeepsTheOriginalMeaningOfReusedSpriteNames() throws Exception {
+		var reader = LocalTextureArchive.bundled();
+		var first = png(16, 16, 0xff123456);
+		var second = png(16, 16, 0xff654321);
+		var result = read(reader, "1.5.2", Map.of("textures/blocks/stonebrick.png", first,
+				"textures/blocks/stonebricksmooth.png", second, "textures/items/map.png", first,
+				"textures/items/emptyMap.png", second));
+		assertEquals(4, result.size());
+		assertArrayEquals(first, result.get("minecraft:textures/block/cobblestone.png").png());
+		assertArrayEquals(second, result.get("minecraft:textures/block/stone_bricks.png").png());
+		assertArrayEquals(first, result.get("minecraft:textures/item/filled_map.png").png());
+		assertArrayEquals(second, result.get("minecraft:textures/item/map.png").png());
+	}
+
+	@Test
 	void atlasPixelsFloorsMissingItemsAndSharedTiles() throws Exception {
 		var reader = fixture("block/stone\nblock/birch_log_top\nblock/oak_log_top\nitem/apple\n",
 				"block/stone stone 1\nblock/birch_log_top log_birch_top 21 b1.7.3\nblock/oak_log_top log_oak_top 21\nitem/apple apple 10\n");

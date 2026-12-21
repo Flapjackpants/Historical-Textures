@@ -14,7 +14,7 @@ block/anvil_top anvil_top_damaged_0 231
 block/attached_melon_stem melon_stem_connected 127
 block/attached_pumpkin_stem pumpkin_stem_connected 127
 block/azure_bluet flower_houstonia
-block/beacon beacon 41 1.4.7
+block/beacon beacon 41 1.4.2
 block/bedrock bedrock 17
 block/beetroots_stage0 beetroots_stage_0
 block/beetroots_stage1 beetroots_stage_1
@@ -85,7 +85,7 @@ block/cocoa_stage0 cocoa_stage_0 170
 block/cocoa_stage1 cocoa_stage_1 169
 block/cocoa_stage2 cocoa_stage_2 168
 block/comparator comparator_off
-block/cracked_stone_bricks stonebrick_cracked 101 1.2.5
+block/cracked_stone_bricks stonebrick_cracked 101 b1.8
 block/crafting_table_front crafting_table_front 60
 block/crafting_table_side crafting_table_side 59
 block/crafting_table_top crafting_table_top 43
@@ -168,7 +168,7 @@ block/green_stained_glass_pane_top glass_pane_top_green
 block/green_terracotta hardened_clay_stained_green
 block/green_wool wool_colored_green 145 b1.7.3
 block/ice ice 67
-block/iron_bars iron_bars 85 1.2.5
+block/iron_bars iron_bars 85 b1.8
 block/iron_block iron_block 22
 block/iron_door_bottom door_iron_lower 98
 block/iron_door_top door_iron_upper 82
@@ -181,7 +181,7 @@ block/jungle_door_bottom door_jungle_lower
 block/jungle_door_top door_jungle_upper
 block/jungle_leaves leaves_jungle 196
 block/jungle_log log_jungle 153
-block/jungle_log_top log_jungle_top 21 1.2.5
+block/jungle_log_top log_jungle_top 21 1.2.1
 block/jungle_planks planks_jungle 199
 block/jungle_sapling sapling_jungle 30
 block/ladder ladder 83
@@ -229,7 +229,7 @@ block/melon_side melon_side 136
 block/melon_stem melon_stem_disconnected 111
 block/melon_top melon_top 137
 block/mossy_cobblestone cobblestone_mossy 36
-block/mossy_stone_bricks stonebrick_mossy 100 1.2.5
+block/mossy_stone_bricks stonebrick_mossy 100 b1.8
 block/mushroom_block_inside mushroom_block_inside 142
 block/mushroom_stem mushroom_block_skin_stem 141
 block/mycelium_side mycelium_side 77
@@ -345,7 +345,7 @@ block/spruce_log_top log_spruce_top 21 b1.7.3
 block/spruce_planks planks_spruce 198
 block/spruce_sapling sapling_spruce 63
 block/stone stone 1
-block/stone_bricks stonebrick 54 1.2.5
+block/stone_bricks stonebrick 54 b1.8
 block/stone_slab_side stone_slab_side 5
 block/stone_slab_top stone_slab_top 6
 block/sugar_cane reeds 73

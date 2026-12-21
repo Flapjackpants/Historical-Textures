@@ -11,6 +11,7 @@ base {
 }
 
 sourceSets.main.java.srcDir(rootProject.file('src/shared/java'))
+sourceSets.main.resources.srcDir(rootProject.file('src/shared/resources'))
 
 repositories {
 	mavenCentral()

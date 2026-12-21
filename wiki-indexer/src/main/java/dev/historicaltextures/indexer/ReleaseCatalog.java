@@ -1,6 +1,7 @@
 package dev.historicaltextures.indexer;
 
 import com.google.gson.Gson;
+import dev.historicaltextures.catalog.Java15Sprites;
 import dev.historicaltextures.catalog.LegacyArt;
 import dev.historicaltextures.catalog.LegacyChest;
 import com.google.gson.JsonArray;
@@ -365,15 +366,7 @@ public final class ReleaseCatalog {
 			} else {
 				String name = mapping == null ? path.substring(path.indexOf('/') + 1) : mapping.name();
 				if (release.version().equals("1.5")) {
-					String stem = switch (path) {
-						case "item/map" -> "emptyMap";
-						case "item/filled_map" -> "map";
-						case "block/water_still" -> "water";
-						case "block/furnace_front_on" -> "furnace_front_lit";
-						case "block/furnace_front", "block/fire_0", "block/fire_1" -> path.substring(6);
-						default -> name;
-					};
-					image = read(archive, "textures/" + (block ? "blocks/" : "items/") + stem + ".png");
+					image = read(archive, Java15Sprites.source(target, name));
 				} else {
 					image = read(archive, ROOT + (block ? "blocks/" : "items/") + name + ".png");
 				}
@@ -383,17 +376,18 @@ public final class ReleaseCatalog {
 			}
 		}
 		maps(choices, release, archive);
-		String mob = blocks != null ? "mob/" : ROOT + "entity/";
+		boolean oldMobs = archive.getEntry("mob/sheep.png") != null;
+		String mob = oldMobs ? "mob/" : ROOT + "entity/";
 		for (String part : List.of("sheep", "sheep_fur")) {
-			var image = read(archive, mob + (blocks != null ? "" : "sheep/") + part + ".png");
+			var image = read(archive, mob + (oldMobs ? "" : "sheep/") + part + ".png");
 			if (image != null) add(choices, release, "entity/sheep/" + part.replace("_fur", "_wool"), image);
 		}
 		var zombie = read(archive, mob + "zombie_villager/zombie_villager.png");
-		if (zombie == null) zombie = read(archive, mob + (blocks != null ? "" : "zombie/") + "zombie_villager.png");
+		if (zombie == null) zombie = read(archive, mob + (oldMobs ? "" : "zombie/") + "zombie_villager.png");
 		if (zombie != null) add(choices, release, "entity/zombie_villager/zombie_villager", zombie);
 
 		for (var robe : new TreeMap<>(ROBES).entrySet()) {
-			BufferedImage image = read(archive, (blocks != null ? "mob/" : ROOT + "entity/") + "villager/" + robe.getKey() + ".png");
+			BufferedImage image = read(archive, mob + "villager/" + robe.getKey() + ".png");
 			if (image != null) {
 				for (String target : robe.getValue()) {
 					add(choices, release, "entity/villager/" + target, image);

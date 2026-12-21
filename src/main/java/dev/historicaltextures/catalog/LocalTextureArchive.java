@@ -180,6 +180,16 @@ public final class LocalTextureArchive {
 					}
 					continue;
 				}
+				if (version.edition() == CatalogEdition.JE && version.family().equals("1.5")) {
+					var sprites = Java15Sprites.targets(logical);
+					if (!sprites.isEmpty()) {
+						for (String target : sprites) {
+							if (targets.contains(target)) candidates.computeIfAbsent(target, ignored -> new ArrayList<>())
+									.add(new Candidate(name, 1, null));
+						}
+						continue;
+					}
+				}
 				String direct = logical.startsWith(ROOT) ? logical.substring(ROOT.length(), logical.length() - 4) : "";
 				if (logical.startsWith("textures/")) direct = logical.substring("textures/".length(), logical.length() - 4);
 				else if (logical.startsWith("gui/")) direct = logical.substring(0, logical.length() - 4);

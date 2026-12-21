@@ -21,6 +21,20 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void reusedAtlasSlotsOnlyCountAfterTheCorrectBlockAppears() {
+		for (var group : Map.of("Beta 1.8", List.of("stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "iron_bars"),
+				"1.2.1", List.of("jungle_log_top"), "1.3.1", List.of("emerald_block"), "1.4.2", List.of("beacon")).entrySet()) {
+			for (var name : group.getValue()) {
+				String target = "minecraft:textures/block/" + name + ".png";
+				var first = catalog.releaseChoices().entrySet().stream().filter(entry -> entry.getValue().containsKey(target))
+						.min(java.util.Comparator.comparingLong(entry -> HistoricalVersion.orderOf(entry.getKey()))).orElseThrow();
+				assertEquals(group.getKey(), first.getKey(), name);
+				assertEquals(first.getValue().get(target), presets.getFirst().textureChoices().get(target), name);
+			}
+		}
+	}
+
+	@Test
 	void preGlassPresetsUseTheRevisionShippedInJava172() {
 		int colors = 0;
 		for (var entry : catalog.releaseChoices().get("1.7.2").entrySet()) {
