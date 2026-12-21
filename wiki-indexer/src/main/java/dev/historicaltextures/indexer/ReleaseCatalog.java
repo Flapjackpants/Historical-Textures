@@ -63,27 +63,28 @@ public final class ReleaseCatalog {
 
 	private record Release(String version, String label, String sha1) {
 		Path client(Path cache, boolean offline) throws Exception {
-			Path file = cache.resolve(sha1 + ".jar");
-			MessageDigest digest = MessageDigest.getInstance("SHA-1");
-			if (Files.isRegularFile(file) && sha1.equals(HexFormat.of().formatHex(digest.digest(Files.readAllBytes(file))))) {
-				return file;
-			}
-			if (offline) {
-				throw new IOException("Missing or corrupt " + version + " client. Run :wiki-indexer:releaseCatalog once without --offline.");
-			}
-			String host = version.equals("1.12.2") || version.equals("1.13.2") ? "piston-data.mojang.com" : "launcher.mojang.com";
-			URI uri = URI.create("https://" + host + "/v1/objects/" + sha1 + "/client.jar");
-			HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(90)).build();
-			try (HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()) {
-				var response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
-				if (response.statusCode() != 200 || !sha1.equals(HexFormat.of().formatHex(digest.digest(response.body())))) {
-					throw new IOException("Cannot verify Minecraft " + version + " from " + uri);
-				}
-				Files.createDirectories(cache);
-				Files.write(file, response.body());
-			}
+			return download(cache, offline, sha1, ".jar", "https://piston-data.mojang.com/v1/objects/" + sha1 + "/client.jar");
+		}
+	}
+
+	private static Path download(Path cache, boolean offline, String hash, String extension, String url) throws Exception {
+		if (!hash.matches("[a-f0-9]{40}")) throw new IOException("Invalid asset hash");
+		Path file = cache.resolve(hash + extension);
+		MessageDigest digest = MessageDigest.getInstance("SHA-1");
+		if (Files.isRegularFile(file) && hash.equals(HexFormat.of().formatHex(digest.digest(Files.readAllBytes(file))))) {
 			return file;
 		}
+		if (offline) throw new IOException("Missing or corrupt " + file + ". Run :wiki-indexer:releaseCatalog once without --offline.");
+		HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(90)).build();
+		try (HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()) {
+			var response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+			if (response.statusCode() != 200 || !hash.equals(HexFormat.of().formatHex(digest.digest(response.body())))) {
+				throw new IOException("Cannot verify Minecraft asset from " + url);
+			}
+			Files.createDirectories(cache);
+			Files.write(file, response.body());
+		}
+		return file;
 	}
 
 	private record LegacyPath(String name, int tile, int firstRelease) {}
@@ -138,12 +139,40 @@ public final class ReleaseCatalog {
 					System.out.println(release.label() + ": " + choices.size() + " verified textures");
 				}
 			}
+			builder.collectModern(releases, modern, targets, Path.of(args[0]), Boolean.parseBoolean(args[4]));
 		}
 		root.addProperty("schemaVersion", 3);
 		root.add("variants", builder.variants);
 		root.add("metadata", builder.metadata);
 		root.add("releaseChoices", releases);
 		Files.writeString(output.resolve("catalog.json"), GSON.toJson(root));
+	}
+
+	private void collectModern(JsonObject releases, ZipFile modern, List<String> targets, Path cache, boolean offline) throws Exception {
+		// Save changes only. In particular, don't add thousands of identical menu
+		// entries for artwork that was carried forward from one release to another.
+		Map<String, String> previous = new HashMap<>();
+		try (var input = new BufferedReader(new InputStreamReader(
+				ReleaseCatalog.class.getResourceAsStream("/modern-releases.txt"), StandardCharsets.UTF_8))) {
+			for (var line : input.lines().toList()) {
+				if (line.isBlank() || line.startsWith("#")) continue;
+				String[] fields = line.split(" ");
+				if (fields.length != 2 && fields.length != 8) throw new IOException("Invalid release record " + line);
+				Release release = new Release(fields[0], fields[0], fields[1]);
+				var choices = new TreeMap<String, String>();
+				try (ZipFile archive = new ZipFile(release.client(cache, offline).toFile())) {
+					for (String target : targets) {
+						if (!target.startsWith("block/") && !target.startsWith("item/")) continue;
+						// The pre-redesign egg layers are dated independently in SpawnEggHistory.
+						if (target.endsWith("_spawn_egg")) continue;
+						var image = read(archive, ROOT + target + ".png");
+						if (image != null) addSprite(choices, release.label(), target, image, modern);
+					}
+					choices.entrySet().removeIf(entry -> entry.getValue().equals(previous.put(entry.getKey(), entry.getValue())));
+				}
+				releases.add(release.label(), GSON.toJsonTree(choices));
+			}
+		}
 	}
 
 	private JsonObject readWiki(Path folder) throws Exception {

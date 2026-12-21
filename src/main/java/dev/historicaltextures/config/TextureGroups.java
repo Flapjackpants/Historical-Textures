@@ -50,10 +50,11 @@ public final class TextureGroups {
 		for (var release : releases.entrySet()) {
 			if (order(release.getKey()) < 0) continue;
 			Map<String, String> choices = new TreeMap<>();
-			release.getValue().forEach((target, id) -> {
-				if (variantsByTarget.getOrDefault(target, List.of()).stream().anyMatch(variant -> variant.id().equals(id)
+			for (String target : memberList) {
+				String id = release.getValue().get(target);
+				if (id != null && variantsByTarget.getOrDefault(target, List.of()).stream().anyMatch(variant -> variant.id().equals(id)
 						&& variant.mapped() && BuiltInPresets.isJavaVariant(variant))) choices.put(target, id);
-			});
+			}
 			if (!choices.isEmpty()) javaReleases.put(release.getKey(), choices);
 		}
 		for (var entry : javaReleases.entrySet()) {

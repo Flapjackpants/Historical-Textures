@@ -37,6 +37,8 @@ class ReleasePresetTest {
 			}
 		}
 		assertNotNull(choice(presets.get(5), "block/fire_0"));
+		assertEquals(catalog.releaseChoices().get("1.16").get("minecraft:textures/block/soul_lantern.png"),
+				choice(presets.getFirst(), "block/soul_lantern"));
 	}
 
 	@Test
@@ -102,8 +104,8 @@ class ReleasePresetTest {
 
 	@Test
 	void verifiedArtIsNeverLabelledLaterThanItsRelease() {
-		assertEquals(BuiltInPresets.CUTOFFS.size(), catalog.releaseChoices().size());
-		for (String cutoff : BuiltInPresets.CUTOFFS) {
+		assertTrue(catalog.releaseChoices().keySet().containsAll(BuiltInPresets.CUTOFFS));
+		for (String cutoff : catalog.releaseChoices().keySet()) {
 			var release = catalog.releaseChoices().get(cutoff);
 			assertNotNull(release, cutoff);
 			assertFalse(release.isEmpty(), cutoff);
