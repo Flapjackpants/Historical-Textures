@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.HistoricalCatalog;
+import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.LegacyModels;
 import dev.historicaltextures.catalog.TextureTarget;
@@ -161,6 +162,11 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		int initialHeight = context.computeOnClient(client -> client.getWindow().getHeight());
 		List<String> failures = new ArrayList<>();
 		List<Path> screenshots = new ArrayList<>();
+		if (System.getenv("HT_TEST_MENU_ONLY") != null) {
+			runTitleDiagnostic(context, failures, screenshots);
+			if (!failures.isEmpty()) throw new AssertionError(failures);
+			return;
+		}
 		if (System.getenv("HT_TEST_SCENE_ONLY") != null) {
 			try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 				sp.getConnection().waitForChunksRender();
@@ -169,6 +175,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			if (!failures.isEmpty()) throw new AssertionError(failures);
 			return;
 		}
+		runTitleDiagnostic(context, failures, screenshots);
 		runInterfaceSmoke(context, failures, screenshots);
 		boolean releaseOnly = HistoricalCatalog.get().textureVariants().stream().allMatch(variant -> variant.id().startsWith("release_"));
 
@@ -323,6 +330,41 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				client.getSoundManager().stop(music);
 				ModConfig.get().setMusicOutput(original);
 			});
+		}
+	}
+
+	private void runTitleDiagnostic(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+		var config = ModConfig.get();
+		Preset original = config.snapshot("Restore");
+		var catalog = HistoricalCatalog.get();
+		try {
+			context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			for (String version : List.of("Beta 1.7.3", "1.8.9", "1.20", "26.3")) {
+				String step = "title_" + version.replace(' ', '_');
+				var preset = BuiltInPresets.resolve(catalog, HistoricalVersion.parse(version).orElseThrow());
+				config.clearAll();
+				preset.textureChoices().forEach((target, choice) -> {
+					if (target.startsWith("minecraft:textures/gui/")) config.setTextureChoice(target, choice);
+				});
+				var applied = applyDiagnosticOverlay(context);
+				check(failures, step, "reload", applied.skipped() == 0, applied.toString());
+				for (int face = 0; face < 6; face++) {
+					String target = InterfaceFixtures.PANORAMA + face + ".png";
+					boolean matches = context.computeOnClient(client -> {
+						var variant = catalog.textureVariant(config.getTextureChoice(target));
+						if (version.equals("26.3")) return variant.isEmpty();
+						try (var expected = catalog.openAsset(variant.orElseThrow().assetPath());
+								var loaded = client.getResourceManager().open(Identifier.parse(target))) {
+							return Arrays.equals(expected.readAllBytes(), loaded.readAllBytes());
+						} catch (java.io.IOException e) { throw new AssertionError(target, e); }
+					});
+					check(failures, step, "active_panorama", matches, target);
+				}
+				recordScreenshot(context, step, screenshots);
+			}
+		} finally {
+			config.applyPreset(original);
+			applyDiagnosticOverlay(context);
 		}
 	}
 

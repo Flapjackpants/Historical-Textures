@@ -294,30 +294,14 @@ public final class LocalTextureArchive {
 	private static Texture gui(BufferedImage image, byte[] png, byte[] metadata, String path, String target) throws IOException {
 		if (metadata != null) guiMetadata(metadata);
 		if (target.startsWith("gui/sprites/widget/button") && Set.of("gui/gui.png", ROOT + "gui/widgets.png", "textures/gui/widgets.png", "gui/widgets.png").contains(path)) {
-			int scale = image.getWidth() / 256;
-			if (scale < 1 || image.getWidth() != 256 * scale || image.getHeight() != 256 * scale) throw new IOException("Unknown widget sheet");
-			int y = target.endsWith("_disabled") ? 46 : target.endsWith("_highlighted") ? 86 : 66;
-			image = image.getSubimage(0, y * scale, 200 * scale, 20 * scale);
+			image = LegacyArt.button(image, target);
 			png = encode(image);
 		}
 		if (panorama(target) && (image.getWidth() < 2 || image.getWidth() != image.getHeight())) throw new IOException("Invalid panorama face");
 		if (Set.of("gui/title/minecraft", "gui/title/minceraft").contains(target)) {
-			int scale = image.getWidth() / 256;
-			if (scale < 1 || image.getWidth() != 256 * scale) throw new IOException("Unknown logo width");
-			if (image.getHeight() == 256 * scale) {
-				var joined = new BufferedImage(275 * scale, 44 * scale, BufferedImage.TYPE_INT_ARGB);
-				var graphics = joined.createGraphics();
-				try {
-					graphics.drawImage(image.getSubimage(0, 0, 155 * scale, 44 * scale), 0, 0, null);
-					graphics.drawImage(image.getSubimage(0, 45 * scale, 120 * scale, 44 * scale), 155 * scale, 0, null);
-				} finally { graphics.dispose(); }
-				var canvas = new BufferedImage(256 * scale, 64 * scale, BufferedImage.TYPE_INT_ARGB);
-				graphics = canvas.createGraphics();
-				try { graphics.drawImage(joined, 0, 0, 256 * scale, 44 * scale, null); }
-				finally { graphics.dispose(); }
-				image = canvas;
-				png = encode(image);
-			} else if (image.getHeight() != 64 * scale) throw new IOException("Unknown logo layout");
+			var converted = LegacyArt.logo(image);
+			if (converted != image) png = encode(converted);
+			image = converted;
 		}
 		int width = 0, height = 0, border = 0;
 		boolean stretch = false;

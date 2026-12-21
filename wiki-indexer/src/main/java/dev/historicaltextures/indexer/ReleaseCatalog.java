@@ -35,6 +35,7 @@ public final class ReleaseCatalog {
 	private static final List<Release> RELEASES = List.of(
 			new Release("a1.2.6", "Alpha v1.2.6", "a68c817afd6c05c253ba5462287c2c19bbb57935"),
 			new Release("b1.7.3", "Beta 1.7.3", "43db9b498cb67058d2e12d394e6507722e71bb45"),
+			new Release("b1.8", "Beta 1.8", "3139e9c29b2c74f59ea04de760ac2af5bc21b410"),
 			new Release("1.2.5", "1.2.5", "4a2fac7504182a97dcbcd7560c6392d7c8139928"),
 			new Release("1.4.7", "1.4.7", "53ed4b9d5c358ecfff2d8b846b4427b888287028"),
 			new Release("1.6.4", "1.6.4", "1703704407101cf72bd88e68579e3696ce733ecd"),
@@ -135,7 +136,16 @@ public final class ReleaseCatalog {
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).sorted().toList();
 			for (Release release : RELEASES) {
 				try (ZipFile archive = new ZipFile(clients.get(release.version()).toFile())) {
-					var choices = builder.collect(release, archive, modern, paths);
+					var choices = release.version().equals("b1.8") ? new TreeMap<String, String>()
+							: builder.collect(release, archive, modern, paths);
+					builder.menu(choices, release, archive);
+					var dirt = read(archive, "gui/background.png");
+					for (int face = 0; face < 6; face++) {
+						var image = read(archive, "title/bg/panorama" + face + ".png");
+						if (image == null) image = read(archive, ROOT + PANORAMA + face + ".png");
+						if (image == null && (release.version().equals("a1.2.6") || release.version().equals("b1.7.3"))) image = dirt;
+						builder.panorama(choices, release, face, image);
+					}
 					releases.add(release.label(), GSON.toJsonTree(choices));
 					System.out.println(release.label() + ": " + choices.size() + " verified textures");
 				}
@@ -162,6 +172,7 @@ public final class ReleaseCatalog {
 				Release release = new Release(fields[0], fields[0], fields[1]);
 				var choices = new TreeMap<String, String>();
 				try (ZipFile archive = new ZipFile(release.client(cache, offline).toFile())) {
+					menu(choices, release, archive);
 					maps(choices, release, archive);
 					for (String entity : List.of("sheep/sheep", "sheep/sheep_wool", "sheep/sheep_fur",
 							"sheep/sheep_wool_undercoat", "zombie_villager/zombie_villager")) {
@@ -176,6 +187,15 @@ public final class ReleaseCatalog {
 						if (image != null) addSprite(choices, release.label(), target, mapLayers(archive, target, image), modern);
 					}
 					choices.entrySet().removeIf(entry -> entry.getValue().equals(previous.put(entry.getKey(), entry.getValue())));
+				}
+				// Store all faces together, including faces reused from another panorama.
+				if (fields.length == 8) {
+					for (int face = 0; face < 6; face++) {
+						String hash = fields[face + 2];
+						Path file = download(cache, offline, hash, ".png",
+								"https://resources.download.minecraft.net/" + hash.substring(0, 2) + "/" + hash);
+						panorama(choices, release, face, ImageIO.read(file.toFile()));
+					}
 				}
 				releases.add(release.label(), GSON.toJsonTree(choices));
 			}
@@ -346,6 +366,64 @@ public final class ReleaseCatalog {
 			}
 		}
 		return choices;
+	}
+
+	private static final String PANORAMA = "gui/title/background/panorama_";
+
+	private void panorama(Map<String, String> choices, Release release, int face, BufferedImage image) throws Exception {
+		if (image == null || image.getWidth() < 2 || image.getWidth() != image.getHeight()) {
+			throw new IOException("Invalid panorama face " + face + " for " + release.label());
+		}
+		add(choices, release, PANORAMA + face, image);
+	}
+
+	private void menu(Map<String, String> choices, Release release, ZipFile archive) throws Exception {
+		boolean atlas = archive.getEntry("gui/gui.png") != null;
+		var logo = read(archive, atlas ? "title/mclogo.png" : ROOT + "gui/title/minecraft.png");
+		if (logo != null) {
+			var joined = LegacyArt.logo(logo);
+			add(choices, release, "gui/title/minecraft", joined);
+			var alternate = read(archive, ROOT + "gui/title/minceraft.png");
+			add(choices, release, "gui/title/minceraft", alternate == null ? joined : LegacyArt.logo(alternate));
+		}
+		var edition = read(archive, ROOT + "gui/title/edition.png");
+		if (edition == null) edition = new BufferedImage(128, 16, BufferedImage.TYPE_INT_ARGB);
+		else if (edition.getWidth() == 128) {
+			// Older screens sampled just the leftmost 98 pixels, centered below the title.
+			var centered = new BufferedImage(128, 16, BufferedImage.TYPE_INT_ARGB);
+			var graphics = centered.createGraphics();
+			try { graphics.drawImage(edition, 15, 0, null); } finally { graphics.dispose(); }
+			edition = centered;
+		}
+		add(choices, release, "gui/title/edition", edition);
+		var overlay = read(archive, ROOT + PANORAMA + "overlay.png");
+		if (overlay != null) add(choices, release, PANORAMA + "overlay", overlay);
+		var sheet = read(archive, atlas ? "gui/gui.png" : ROOT + "gui/widgets.png");
+		for (String state : List.of("", "_disabled", "_highlighted")) {
+			String name = "gui/sprites/widget/button" + state;
+			var button = read(archive, ROOT + name + ".png");
+			if (button == null && sheet != null) button = LegacyArt.button(sheet, name);
+			if (button == null) continue;
+			add(choices, release, name, button);
+			String id = choices.get("minecraft:textures/" + name + ".png");
+			metadata.add(id, JsonParser.parseString("""
+					{"gui":{"scaling":{"type":"nine_slice","width":200,"height":20,"border":3,"stretch_inner":false}}}
+					"""));
+		}
+		var dirt = read(archive, atlas ? "gui/background.png" : ROOT + "gui/options_background.png");
+		for (String type : List.of("menu_background", "menu_list_background")) {
+			var image = read(archive, ROOT + "gui/" + type + ".png");
+			if (image == null && dirt != null) {
+				image = new BufferedImage(dirt.getWidth(), dirt.getHeight(), BufferedImage.TYPE_INT_ARGB);
+				int shade = type.equals("menu_background") ? 4 : 8;
+				for (int y = 0; y < dirt.getHeight(); y++) for (int x = 0; x < dirt.getWidth(); x++) {
+					int rgb = dirt.getRGB(x, y);
+					image.setRGB(x, y, 0xff000000 | (rgb >> 16 & 255) / shade << 16
+							| (rgb >> 8 & 255) / shade << 8 | (rgb & 255) / shade);
+				}
+			}
+			if (image != null) add(choices, release, "gui/" + type, image);
+		}
 	}
 
 	private static BufferedImage mapLayers(ZipFile archive, String target, BufferedImage image) throws IOException {

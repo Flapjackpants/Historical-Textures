@@ -5,6 +5,7 @@
   "client": [
     "ResourcePackManagerMixin",
     "LegacyWaterMixin",
+    "LegacyTitleBackgroundMixin",
     "MusicEventsMixin",
     "MusicManagerMixin",
     "MusicOutputMixin",

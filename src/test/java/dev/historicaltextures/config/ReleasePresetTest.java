@@ -20,6 +20,37 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void releaseMenusHaveCompleteBackgroundsAndVersionedBranding() throws Exception {
+		String face = "gui/title/background/panorama_";
+		int complete = 0;
+		for (var entry : catalog.releaseChoices().entrySet()) {
+			var group = entry.getValue();
+			int faces = 0;
+			for (int i = 0; i < 6; i++) if (group.containsKey("minecraft:textures/" + face + i + ".png")) faces++;
+			assertTrue(faces == 0 || faces == 6, entry.getKey());
+			if (faces == 6) complete++;
+		}
+		assertTrue(complete >= 20);
+		assertNotEquals(choice(presets.get(1), face + 0), choice(presets.get(2), face + 0));
+		assertNotEquals(choice(presets.get(5), face + 0), choice(presets.get(7), face + 0));
+		assertNotEquals(choice(presets.get(5), "gui/title/edition"), choice(presets.get(6), "gui/title/edition"));
+		for (var preset : presets) {
+			var logo = catalog.textureVariant(choice(preset, "gui/title/minecraft")).orElseThrow();
+			try (var png = catalog.openAsset(logo.assetPath())) {
+				var image = ImageIO.read(png);
+				assertEquals(4 * image.getHeight(), image.getWidth());
+			}
+			var button = catalog.textureVariant(choice(preset, "gui/sprites/widget/button")).orElseThrow();
+			try (var metadata = catalog.openMetadata(button)) {
+				assertTrue(new String(metadata.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("nine_slice"));
+			}
+		}
+		var current = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("26.3").orElseThrow());
+		assertNull(choice(current, face + 0));
+		assertNull(choice(current, "gui/title/minecraft"));
+	}
+
+	@Test
 	void mapParchmentAndMarkingsSurviveTheSingleLayerItemModel() throws Exception {
 		assertEquals(choice(presets.get(1), "item/filled_map"), choice(presets.get(5), "item/filled_map"));
 		for (Preset preset : presets) {

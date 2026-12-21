@@ -113,6 +113,9 @@ public final class BuiltInPresets {
 			if (!prior.containsKey(undercoat)) choices.remove(undercoat);
 			if (version.order() >= HistoricalVersion.orderOf("26.3")) {
 				choices.keySet().removeIf(target -> (target.startsWith("minecraft:textures/map/")
+						|| target.startsWith("minecraft:textures/gui/title/")
+						|| target.startsWith("minecraft:textures/gui/sprites/widget/button")
+						|| target.startsWith("minecraft:textures/gui/menu_")
 						|| target.equals("minecraft:textures/item/filled_map.png") || target.equals("minecraft:textures/item/map.png"))
 						&& !releases.getOrDefault(version.id(), Map.of()).containsKey(target));
 			}
