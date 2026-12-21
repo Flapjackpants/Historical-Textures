@@ -1857,11 +1857,8 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		clickVariantRow(context, currentRow);
 		context.waitTicks(3);
 		String saved = context.computeOnClient(client -> ModConfig.get().getTextureChoice(stoneKey));
-		Object textureId = previewTextureId(context);
-		String textureIdString = String.valueOf(textureId);
-		check(failures, stepSaved, "current_choice_saved",
-				HistoricalCatalog.CURRENT_VARIANT_ID.equals(saved) && textureIdString.contains("builtin"),
-				"choice=" + saved + " texture=" + textureIdString);
+		check(failures, stepSaved, "current_choice_saved", HistoricalCatalog.CURRENT_VARIANT_ID.equals(saved), "choice=" + saved);
+		checkCubePixels(context, failures, stepSaved, "stone", List.of(""));
 		recordScreenshot(context, stepSaved, screenshots);
 
 		// current_overlay_written: overlay stone.png equals the built-in resource bytes
@@ -2531,7 +2528,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				}
 			}
 			recordScreenshot(context, step, screenshots);
-			checkSandstonePixels(context, failures, step);
+			checkCubePixels(context, failures, step, "sandstone", List.of("", "_top", "_bottom"));
 			boolean weeklyFixtures = HistoricalCatalog.get().textureVariants().stream()
 					.anyMatch(variant -> variant.id().equals("sandstone_top_texture_je2_png"));
 			List<String> labels = weeklyFixtures
@@ -2558,7 +2555,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 								.getTextureChoice(key.replace(".png", "_" + face + ".png"))), expectedId);
 					}
 				}
-				checkSandstonePixels(context, failures, step + "_" + label);
+				checkCubePixels(context, failures, step + "_" + label, "sandstone", List.of("", "_top", "_bottom"));
 				String shot = switch (label) {
 					case "18w47a" -> "mixed";
 					case "18w50a" -> "newer";
@@ -2576,7 +2573,8 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 	}
 
-	private void checkSandstonePixels(ClientGameTestContext context, List<String> failures, String step) {
+	private void checkCubePixels(ClientGameTestContext context, List<String> failures, String step,
+			String block, List<String> suffixes) {
 		Object preview = previewCall(context, "currentPreviewTexture");
 		generateOverlay(context);
 		String result = context.computeOnClient(client -> {
@@ -2584,8 +2582,10 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			if (!(client.getTextureManager().getTexture(cached.textureId()) instanceof DynamicTexture dynamic)) return "not dynamic";
 			NativeImage atlas = dynamic.getPixels();
 			if (atlas == null) return "missing preview atlas";
-			for (String suffix : List.of("", "_top", "_bottom")) {
-				String target = "minecraft:textures/block/sandstone" + suffix + ".png";
+			if (cached.block().faces().size() != 6 || cached.block().faces().stream().map(face -> face.direction()).distinct().count() != 6)
+				return "expected one face per direction";
+			for (String suffix : suffixes) {
+				String target = "minecraft:textures/block/" + block + suffix + ".png";
 				String id = ModConfig.get().getTextureChoice(target);
 				try {
 					byte[] bytes;
@@ -2604,11 +2604,12 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 					}
 					try (var source = NativeImage.read(new java.io.ByteArrayInputStream(bytes))) {
 						var faces = cached.block().faces().stream().filter(face -> face.target().equals(target)).toList();
-						if (faces.size() != (suffix.isEmpty() ? 4 : 1)) return "wrong face count " + target;
+						if (faces.size() != (suffixes.size() == 1 ? 6 : suffix.isEmpty() ? 4 : 1)) return "wrong face count " + target;
 						int size = cached.block().tileSize();
 						for (var face : faces) {
 							String direction = face.direction().getName();
-							if (direction.equals("up") != suffix.equals("_top") || direction.equals("down") != suffix.equals("_bottom"))
+							if (!java.util.Objects.equals(face.choice(), id)) return "wrong choice " + target;
+							if (suffixes.size() > 1 && (direction.equals("up") != suffix.equals("_top") || direction.equals("down") != suffix.equals("_bottom")))
 								return "wrong direction " + target;
 							for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
 								int pixel = source.getPixel(x * source.getWidth() / size, y * source.getHeight() / size);
