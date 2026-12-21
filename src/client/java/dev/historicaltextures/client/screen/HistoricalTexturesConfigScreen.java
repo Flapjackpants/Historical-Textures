@@ -73,8 +73,6 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	private String selectedSoundEvent;
 	private MusicBrowser music;
 	private Map<String, List<MusicBrowser.Song>> musicGroups = Map.of();
-	private Button eraButton;
-	private Button outputButton;
 	private Button toggleSongsButton;
 	private String filter = "";
 	private final Set<String> openSoundFolders = new HashSet<>();
@@ -146,10 +144,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			targetList.setScrollAmount(0);
 		});
 		addRenderableWidget(searchBox);
-		eraButton = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.setScreenAndShow(new MusicEraScreen(this)))
-				.bounds(col2X, 32, col2W, 20).build());
-		outputButton = addRenderableWidget(Button.builder(Component.literal("Recording…"), b -> minecraft.setScreenAndShow(new MusicOutputScreen(this)))
-				.bounds(col3X, 32, previewW, 20).build());
+		addRenderableWidget(GeneralSettingsScreen.button(this, col3X, 32, previewW));
 		toggleSongsButton = addRenderableWidget(Button.builder(Component.literal("Toggle shown"), b -> {
 			var songs = musicGroups.getOrDefault(selectedSoundEvent, List.of());
 			if (!songs.isEmpty()) music.toggle(songs.stream().map(song -> song.track().path()).toList());
@@ -213,13 +208,9 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	}
 
 	private void rebuildLists() {
-		eraButton.visible = outputButton.visible = toggleSongsButton.visible = activeTab == Tab.MUSIC;
+		toggleSongsButton.visible = activeTab == Tab.MUSIC;
 		searchBox.setHint(activeTab == Tab.MUSIC ? Component.literal("Search music…") : Component.empty());
 		if (activeTab == Tab.MUSIC) {
-			String version = ModConfig.get().music().version();
-			String label = "Era: " + (version == null ? "Current" : version);
-			eraButton.setMessage(Component.literal(ColumnList.fit(font, label, col2W - 8)));
-			eraButton.setTooltip(Tooltip.create(Component.literal(label + " • Change music only")));
 			musicGroups = music.matching(filter);
 			if (selectedSoundEvent == null || !musicGroups.containsKey(selectedSoundEvent)) {
 				selectedSoundEvent = musicGroups.keySet().stream().findFirst().orElse(null);
@@ -624,6 +615,10 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		updateHoodButton();
 		extractPreview(graphics, mouseX, mouseY, partialTick);
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		if (activeTab == Tab.MUSIC) {
+			graphics.text(font, ColumnList.fit(font, GeneralSettingsScreen.soundtrack(), col2W), col2X, 32, TEXT_WHITE);
+			graphics.text(font, ColumnList.fit(font, "Choose in Presets", col2W), col2X, 43, TEXT_MUTED);
+		}
 		graphics.text(font, Component.literal(activeTab == Tab.MUSIC ? "Categories" : "Targets"), col1X, 58, TEXT_WHITE);
 		graphics.text(font, Component.literal(activeTab == Tab.MUSIC ? "Songs" : "Variants"), col2X, 58, TEXT_WHITE);
 		graphics.text(font, Component.literal("Preview"), col3X, 58, TEXT_WHITE);

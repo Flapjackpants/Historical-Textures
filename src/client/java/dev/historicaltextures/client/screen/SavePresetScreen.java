@@ -22,9 +22,12 @@ public final class SavePresetScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableWidget(GeneralSettingsScreen.button(this));
+		String draft = nameBox == null ? "" : nameBox.getValue();
 		nameBox = new EditBox(font, width / 2 - 150, height / 2 - 30, 300, 20,
 				Component.literal("Preset name"));
 		nameBox.setMaxLength(32);
+		nameBox.setValue(draft);
 		nameBox.setResponder(value -> updateNext());
 		addRenderableWidget(nameBox);
 

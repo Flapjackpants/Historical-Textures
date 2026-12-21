@@ -61,6 +61,7 @@ public final class PackTransferScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableWidget(GeneralSettingsScreen.button(this));
 		if (!busy) addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 50, height - 34, 100, 20).build());
 		if (started) return;
 		started = true;

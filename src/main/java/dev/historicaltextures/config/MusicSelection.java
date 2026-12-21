@@ -20,7 +20,7 @@ public record MusicSelection(String version, Set<String> allowed) {
 	}
 
 	public static MusicSelection historical(HistoricalVersion version) {
-		return new MusicSelection(version.id(), null);
+		return MusicCatalog.CURRENT.equals(version.id()) ? VANILLA : new MusicSelection(version.id(), null);
 	}
 
 	public Map<String, List<MusicCatalog.Entry>> pools(boolean hasCalm4) {

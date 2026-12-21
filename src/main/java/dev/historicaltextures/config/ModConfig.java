@@ -26,7 +26,6 @@ public final class ModConfig {
 	private Map<String, List<String>> soundChoices = new HashMap<>();
 	private boolean hideVillagerHood = true;
 	private MusicSelection music = MusicSelection.VANILLA;
-	private boolean matchMusic;
 	private MusicOutput musicOutput = MusicOutput.DEFAULT;
 
 	public ModConfig(Path configPath) {
@@ -61,7 +60,6 @@ public final class ModConfig {
 				}
 				config.soundChoices = new HashMap<>(SoundChoices.fromJson(data.soundChoices));
 				if (data.music != null) config.music = data.music;
-				config.matchMusic = data.matchMusic;
 				if (data.musicOutput != null) config.musicOutput = data.musicOutput;
 				if (data.hideVillagerHood != null) {
 					config.hideVillagerHood = data.hideVillagerHood;
@@ -81,7 +79,6 @@ public final class ModConfig {
 			data.soundChoices = SoundChoices.toJson(soundChoices);
 			data.hideVillagerHood = hideVillagerHood;
 			data.music = music;
-			data.matchMusic = matchMusic;
 			data.musicOutput = musicOutput;
 			try (Writer writer = Files.newBufferedWriter(configPath)) {
 				GSON.toJson(data, writer);
@@ -156,14 +153,6 @@ public final class ModConfig {
 		music = selection;
 	}
 
-	public boolean matchMusic() {
-		return matchMusic;
-	}
-
-	public void setMatchMusic(boolean match) {
-		matchMusic = match;
-	}
-
 	public void clearAll() {
 		music = MusicSelection.VANILLA;
 		textureChoices.clear();
@@ -178,7 +167,7 @@ public final class ModConfig {
 		textureChoices.clear();
 		soundChoices.clear();
 		// Older and texture-only imported presets have no music field.
-		if (preset.music() != null && (!preset.builtIn() || matchMusic)) music = preset.music();
+		if (preset.music() != null) music = preset.music();
 		preset.textureChoices().forEach(this::setTextureChoice);
 		preset.soundChoices().forEach(this::setSoundChoices);
 		setHideVillagerHood(preset.hideVillagerHood());
@@ -193,7 +182,6 @@ public final class ModConfig {
 		Map<String, JsonElement> soundChoices;
 		Boolean hideVillagerHood;
 		MusicSelection music;
-		boolean matchMusic;
 		MusicOutput musicOutput;
 	}
 }

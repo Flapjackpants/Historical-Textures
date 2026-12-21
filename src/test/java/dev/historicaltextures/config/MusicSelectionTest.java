@@ -45,23 +45,24 @@ class MusicSelectionTest {
 	}
 
 	@Test
-	void applyingHistoricalMusicIsOptInAndIndependentOfLegacySoundCutoff() {
-		ModConfig config = new ModConfig(dir.resolve("config.json"));
+	void historicalPresetsAlwaysApplyMusicEvenWithALegacyOptOut() throws Exception {
+		Path file = dir.resolve("config.json");
+		Files.writeString(file, "{\"matchMusic\":false}");
+		ModConfig config = ModConfig.load(file);
 		var old = new MusicSelection(null, Set.of("records/cat"));
 		config.setMusic(old);
 		var preset = BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parse("1.18").orElseThrow());
 		assertEquals(57, preset.music().paths(false).size());
 		config.applyPreset(preset);
-		assertEquals(old, config.music());
-		config.setMatchMusic(true);
-		config.applyPreset(preset);
 		assertEquals("1.18", config.music().version());
 		assertTrue(config.music().paths(false).contains("records/otherside"));
 		assertFalse(config.music().paths(false).contains("records/5"));
 		config.save();
-		var restored = ModConfig.load(dir.resolve("config.json"));
+		var restored = ModConfig.load(file);
 		assertEquals(config.music(), restored.music());
-		assertTrue(restored.matchMusic());
+		assertFalse(Files.readString(file).contains("matchMusic"));
+		restored.applyPreset(BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parse("26.3").orElseThrow()));
+		assertEquals(MusicSelection.VANILLA, restored.music());
 		restored.clearAll();
 		assertEquals(MusicSelection.VANILLA, restored.music());
 		assertFalse(restored.hasChoices());

@@ -10,8 +10,6 @@ import dev.historicaltextures.config.PresetStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Checkbox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -34,7 +32,6 @@ public final class PresetsScreen extends Screen {
 	private List<HistoricalVersion> versions = List.of();
 	private boolean custom;
 	private boolean snapshots;
-	private boolean matchMusic = ModConfig.get().matchMusic();
 	private boolean bedrock;
 	private boolean console;
 	private int listTop;
@@ -58,6 +55,7 @@ public final class PresetsScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableWidget(GeneralSettingsScreen.button(this));
 		catalog = HistoricalCatalog.get();
 		versions = BuiltInPresets.browserVersions(catalog);
 		resolved = null;
@@ -113,16 +111,6 @@ public final class PresetsScreen extends Screen {
 		consoleButton.active = !custom;
 
 		listTop = twoRows ? 88 : 64;
-		if (!custom && leaves) {
-			addRenderableWidget(Checkbox.builder(Component.literal("Match music to preset version"), font)
-					.pos(8, listTop - 12).selected(matchMusic)
-					.tooltip(Tooltip.create(Component.literal("Off keeps your current music. Apply saves this preference.")))
-					.onValueChange((box, value) -> {
-						matchMusic = value;
-						if (selectedPreset() != null) showPreset(selectedPreset());
-					}).build());
-			listTop += 22;
-		}
 		int listBottom = height - 40;
 		int listHeight = listBottom - listTop;
 		int listWidth = leaves ? (width - 24) * 2 / 5 : width - 16;
@@ -266,8 +254,7 @@ public final class PresetsScreen extends Screen {
 	}
 
 	private void showPreset(Preset preset) {
-		contentsList.show(preset.textureChoices(), preset.soundChoices(), preset.hideVillagerHood(),
-				preset.builtIn() && !matchMusic ? null : preset.music());
+		contentsList.show(preset.textureChoices(), preset.soundChoices(), preset.hideVillagerHood(), preset.music());
 	}
 
 	private void updateButtons() {
@@ -298,7 +285,6 @@ public final class PresetsScreen extends Screen {
 	}
 
 	private void applyPreset(Preset preset) {
-		if (preset.builtIn()) ModConfig.get().setMatchMusic(matchMusic);
 		ModConfig.get().applyPreset(preset);
 		ModConfig.get().save();
 		minecraft.setScreenAndShow(parent);

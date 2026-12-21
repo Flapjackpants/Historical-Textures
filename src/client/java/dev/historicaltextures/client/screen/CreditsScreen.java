@@ -16,6 +16,7 @@ public final class CreditsScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableWidget(GeneralSettingsScreen.button(this));
 		addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> onClose())
 				.bounds(width / 2 - 50, height - 28, 100, 20)
 				.build());

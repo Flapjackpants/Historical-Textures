@@ -54,6 +54,7 @@ public final class ImportPackScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableWidget(GeneralSettingsScreen.button(this));
 		list = addRenderableWidget(new PackList());
 		for (Path pack : packs) {
 			var entry = new PackEntry(pack);

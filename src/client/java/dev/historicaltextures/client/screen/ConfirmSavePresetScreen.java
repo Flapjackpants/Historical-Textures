@@ -26,6 +26,7 @@ public final class ConfirmSavePresetScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableWidget(GeneralSettingsScreen.button(this));
 		int listTop = 56;
 		int listBottom = height - 64;
 		contentsList = new PresetContentsList(minecraft, width - 16, listBottom - listTop, listTop);
@@ -50,10 +51,10 @@ public final class ConfirmSavePresetScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		graphics.centeredText(font, title, width / 2, 14, TEXT_WHITE);
+		graphics.centeredText(font, title, width / 2, 27, TEXT_WHITE);
 		String subtitle = "Preset: " + presetName
 				+ (PresetStore.get().exists(presetName) ? " (overwrites existing)" : "");
-		graphics.centeredText(font, Component.literal(subtitle), width / 2, 30, TEXT_MUTED);
+		graphics.centeredText(font, Component.literal(ColumnList.fit(font, subtitle, width - 16)), width / 2, 41, TEXT_MUTED);
 	}
 
 	@Override
