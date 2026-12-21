@@ -5,6 +5,7 @@ import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.CatalogResources;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.LegacyModels;
+import dev.historicaltextures.catalog.TextureTarget;
 import dev.historicaltextures.pack.OverlayPackManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -16,79 +17,45 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public final class CatalogThumbnailCache {
 	private static final Map<String, CachedPreview> CACHE = new HashMap<>();
-	private static final String DEFAULT_FACE = "resource";
+	private record BlockKey(TextureTarget target, Map<String, String> choices) {}
+	private static final Map<BlockKey, Optional<CachedPreview>> BLOCKS = new HashMap<>();
+	private static int nextBlockId;
 
 	private CatalogThumbnailCache() {
 	}
 
-	public record CachedPreview(Identifier textureId, int width, int height) {
-		public boolean cubeAtlas() {
-			return textureId.getPath().startsWith("preview/cube/");
-		}
-	}
+	public record CachedPreview(Identifier textureId, int width, int height, BlockPreview block) {}
 
-	public static Optional<CachedPreview> getCube(String block, Map<String, String> choices) {
-		String base = "minecraft:textures/block/" + block;
-		String side = choices.containsKey(base + "_side.png") ? base + "_side.png" : base + ".png";
-		String top = base + "_top.png";
-		String bottom = base + "_bottom.png";
-		if (!choices.containsKey(bottom) && block.endsWith("_log")) {
-			bottom = top;
+	public static Optional<CachedPreview> getBlock(TextureTarget target, Map<String, String> choices) {
+		if (target.registryId() == null) return Optional.empty();
+		var key = new BlockKey(target, Map.copyOf(choices));
+		var existing = BLOCKS.get(key);
+		if (existing != null && existing.isPresent() && existing.get().block().sharedFacesChanged(target)) {
+			var id = existing.get().textureId();
+			Minecraft.getInstance().getTextureManager().release(id);
+			CACHE.remove(id.getPath());
+			BLOCKS.remove(key);
 		}
-		if (!choices.containsKey(side) || !choices.containsKey(top) || !choices.containsKey(bottom)) {
-			return Optional.empty();
-		}
-		String key = "cube/" + block + "/" + choices.get(side) + "/" + choices.get(top) + "/" + choices.get(bottom);
-		CachedPreview cached = CACHE.get(key);
-		if (cached != null) {
-			return Optional.of(cached);
-		}
-		try (var sides = face(side, choices.get(side)); var up = face(top, choices.get(top));
-				var down = face(bottom, choices.get(bottom))) {
-			int size = sides.getWidth();
-			if (!squareFace(sides) || !squareFace(up) || !squareFace(down)) {
+		return BLOCKS.computeIfAbsent(key, ignored -> {
+			try {
+				var built = BlockPreview.build(target, choices);
+				if (built == null) return Optional.empty();
+				String id = "preview/block/" + nextBlockId++;
+				return Optional.of(register(id, id, built.image(), built.model()));
+			} catch (IOException | RuntimeException exception) {
+				HistoricalTextures.LOGGER.debug("Could not preview block {}", target.registryId(), exception);
 				return Optional.empty();
 			}
-			NativeImage atlas = new NativeImage(size * 4, size * 2, true);
-			for (int column = 0; column < 4; column++) {
-				copyFace(sides, atlas, column * size, size, size);
-			}
-			copyFace(up, atlas, size, 0, size);
-			copyFace(down, atlas, size * 2, 0, size);
-			return Optional.of(register(key, "preview/" + sanitizeId(key), atlas));
-		} catch (IOException exception) {
-			HistoricalTextures.LOGGER.debug("Could not load cube faces for {}", block, exception);
-			return Optional.empty();
-		}
+		});
 	}
 
-	public static Optional<CachedPreview> getDefaultCube(String block, List<String> members) {
-		Map<String, String> faces = new HashMap<>();
-		for (String member : members) faces.put(member, DEFAULT_FACE);
-		return getCube(block, faces);
-	}
-
-	private static boolean squareFace(NativeImage image) {
-		return image.getWidth() > 0 && image.getWidth() <= 1024 && image.getHeight() == image.getWidth();
-	}
-
-	private static void copyFace(NativeImage source, NativeImage atlas, int left, int top, int size) {
-		for (int y = 0; y < size; y++) {
-			for (int x = 0; x < size; x++) {
-				atlas.setPixel(left + x, top + y,
-						source.getPixel(x * source.getWidth() / size, y * source.getHeight() / size));
-			}
-		}
-	}
-
-	private static NativeImage face(String path, String id) throws IOException {
-		if (DEFAULT_FACE.equals(id)) {
+	static NativeImage face(String path, String id) throws IOException {
+		if (id == null) {
 			try (var stream = Minecraft.getInstance().getResourceManager().getResourceOrThrow(Identifier.parse(path)).open()) {
 				return NativeImage.read(stream);
 			}
@@ -102,7 +69,8 @@ public final class CatalogThumbnailCache {
 			}
 		} else {
 			var variant = HistoricalCatalog.get().textureVariant(id).orElseThrow(() -> new IOException(id));
-			try (var stream = CatalogResources.openAsset(variant.assetPath())) {
+			if (!variant.targets().contains(path)) throw new IOException("Wrong sprite for " + path);
+			try (var stream = HistoricalCatalog.get().openAsset(variant.assetPath())) {
 				if (stream != null) {
 					return NativeImage.read(stream);
 				}
@@ -251,11 +219,15 @@ public final class CatalogThumbnailCache {
 	}
 
 	private static CachedPreview register(String cacheKey, String idPath, NativeImage image) {
+		return register(cacheKey, idPath, image, null);
+	}
+
+	private static CachedPreview register(String cacheKey, String idPath, NativeImage image, BlockPreview block) {
 		Identifier textureId = Identifier.fromNamespaceAndPath(HistoricalTextures.MOD_ID, idPath);
 		DynamicTexture dynamicTexture = new DynamicTexture(textureId::toString, image);
 		Minecraft.getInstance().getTextureManager().register(textureId, dynamicTexture);
 		dynamicTexture.upload();
-		CachedPreview preview = new CachedPreview(textureId, image.getWidth(), image.getHeight());
+		CachedPreview preview = new CachedPreview(textureId, image.getWidth(), image.getHeight(), block);
 		CACHE.put(cacheKey, preview);
 		return preview;
 	}
@@ -270,6 +242,7 @@ public final class CatalogThumbnailCache {
 			minecraft.getTextureManager().release(preview.textureId());
 		}
 		CACHE.clear();
+		BLOCKS.clear();
 	}
 
 	private static String sanitizeId(String variantId) {

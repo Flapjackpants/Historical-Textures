@@ -41,7 +41,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -67,7 +66,7 @@ final class VariantPreviewRenderer {
 	private static final Map<String, ModelPart> PLANE_GEOMETRY = new HashMap<>();
 	private static final Map<String, ModelPart> CROSS_GEOMETRY = new HashMap<>();
 	private static final Map<String, Shape> BLOCK_SHAPES = new HashMap<>();
-	private static final Map<ModelPart, Bounds> BOUNDS = new IdentityHashMap<>();
+	private static final Map<ModelPart, Bounds> BOUNDS = new java.util.WeakHashMap<>();
 	private static final Map<String, Optional<ModelPart>> LEGACY_MODELS = new HashMap<>();
 	private static final Map<String, Optional<ModelPart>> LEGACY_BABY_MODELS = new HashMap<>();
 	private static boolean layersScanned;
@@ -417,15 +416,6 @@ final class VariantPreviewRenderer {
 			}
 		}
 		return LAYER_INDEX;
-	}
-
-	static ModelPart texturedCube() {
-		return CUBE_GEOMETRY.computeIfAbsent("atlas", key -> {
-			MeshDefinition mesh = new MeshDefinition();
-			mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create()
-					.addBox(-8.0f, -8.0f, -8.0f, 16.0f, 16.0f, 16.0f), PartPose.ZERO);
-			return LayerDefinition.create(mesh, 64, 32).bakeRoot();
-		});
 	}
 
 	static ModelPart cube(int texW, int texH) {

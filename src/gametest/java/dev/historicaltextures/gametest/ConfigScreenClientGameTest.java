@@ -162,6 +162,16 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		int initialHeight = context.computeOnClient(client -> client.getWindow().getHeight());
 		List<String> failures = new ArrayList<>();
 		List<Path> screenshots = new ArrayList<>();
+		if (System.getenv("HT_TEST_PREVIEWS_ONLY") != null) {
+			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
+			context.waitTicks(5);
+			runBlockPreviews(context, failures, screenshots);
+			runSandstoneSteps(context, "A", failures, screenshots);
+			clickButton(context, "Done");
+			context.waitTicks(5);
+			if (!failures.isEmpty()) throw new AssertionError(failures);
+			return;
+		}
 		if (System.getenv("HT_TEST_MENU_ONLY") != null) {
 			runTitleDiagnostic(context, failures, screenshots);
 			if (!failures.isEmpty()) throw new AssertionError(failures);
@@ -386,6 +396,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			});
 			context.setScreen(() -> new HistoricalTexturesConfigScreen(null));
 			context.waitTicks(5);
+			runBlockPreviews(context, failures, screenshots);
 			runMusicSmoke(context, failures, screenshots, window);
 			clickButton(context, "Presets…");
 			check(failures, "editions", "initial_java_eras", presetScreenInfo(context)[2] == 4, Arrays.toString(presetScreenInfo(context)));
@@ -2400,6 +2411,65 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		return Boolean.TRUE.equals(result);
 	}
 
+	private void runBlockPreviews(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+		var config = ModConfig.get();
+		var previous = config.snapshot("Restore");
+		try {
+			var report = context.computeOnClient(client -> {
+				List<String> missing = new ArrayList<>();
+				int checked = 0, variants = 0;
+				for (TextureTarget target : TextureTargetRegistry.blockTargets()) {
+					if (!target.isGroup()) continue;
+					var versions = TextureTargetRegistry.groupVersions(target.configKey());
+					if (versions.isEmpty()) continue;
+					checked++;
+					for (var version : versions) {
+						variants++;
+						var preview = CatalogThumbnailCache.getBlock(target, version.choices());
+						if (preview.isEmpty() || preview.get().block().faces().isEmpty()) {
+							missing.add(target.registryId().getPath() + " " + version.label());
+						}
+					}
+				}
+				return checked + " groups, " + variants + " variants, missing " + missing;
+			});
+			check(failures, "blocks", "baked_groups", !report.startsWith("0 ") && report.endsWith("missing []"), report);
+			for (String name : List.of("furnace", "crafting_table", "oak_log", "dispenser", "grass_block", "chest", "lantern")) {
+				String step = "preview_" + name;
+				setSearch(context, name.replace('_', ' '));
+				context.waitTicks(2);
+				int index = findDiagnosticTargetRow(context, "group:minecraft:" + name);
+				if (index < 0) index = findDiagnosticTargetRow(context, "minecraft:textures/block/" + name + ".png");
+				check(failures, step, "target", index >= 0, "index " + index);
+				if (index < 0) continue;
+				clickTargetRow(context, failures, index, step, "select");
+				if (name.equals("chest")) recordScreenshot(context, "chest_default", screenshots);
+				int first = findVariantRowIndex(context, 1, "current (") >= 0 ? 2 : 1;
+				clickVariantRow(context, first);
+				var preview = previewCall(context, "currentPreviewTexture");
+				if (!(preview instanceof CatalogThumbnailCache.CachedPreview cached) || cached.block() == null) {
+					check(failures, step, "baked", false, String.valueOf(preview));
+					continue;
+				}
+				var faces = cached.block().faces();
+				if (name.equals("furnace") || name.equals("dispenser")) {
+					check(failures, step, "front", faces.stream().anyMatch(face -> face.direction() == net.minecraft.core.Direction.NORTH
+							&& face.target().endsWith("_front.png")), faces.toString());
+					check(failures, step, "top", faces.stream().anyMatch(face -> face.direction() == net.minecraft.core.Direction.UP
+							&& face.target().endsWith("_top.png")), faces.toString());
+				}
+				if (name.equals("grass_block")) check(failures, step, "shared_dirt", faces.stream().anyMatch(face ->
+						face.direction() == net.minecraft.core.Direction.DOWN && face.target().endsWith("/dirt.png")), faces.toString());
+				if (name.equals("lantern")) check(failures, step, "non_cube", faces.size() > 6, faces.toString());
+				recordScreenshot(context, step, screenshots);
+			}
+		} finally {
+			config.applyPreset(previous);
+			config.save();
+			setSearch(context, "");
+		}
+	}
+
 	private void runSandstoneSteps(ClientGameTestContext context, String phase, List<String> failures, List<Path> screenshots) {
 		String step = phase + "_sandstone";
 		String key = "minecraft:textures/block/sandstone.png";
@@ -2418,7 +2488,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				context.waitTicks(3);
 				var preview = previewCall(context, "currentPreviewTexture");
 				check(failures, step, "face_atlas", preview instanceof CatalogThumbnailCache.CachedPreview texture
-						&& texture.width() == 64 && texture.height() == 32, String.valueOf(preview));
+						&& texture.block() != null && texture.block().faces().size() == 6, String.valueOf(preview));
 				var expected = HistoricalCatalog.get().releaseChoices().get("Beta 1.7.3");
 				for (String suffix : List.of("", "_top", "_bottom")) {
 					String face = key.replace(".png", suffix + ".png");
@@ -2475,10 +2545,10 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		Object preview = previewCall(context, "currentPreviewTexture");
 		generateOverlay(context);
 		String result = context.computeOnClient(client -> {
-			if (!(preview instanceof CatalogThumbnailCache.CachedPreview cached) || !cached.cubeAtlas()) return "not a cube atlas";
+			if (!(preview instanceof CatalogThumbnailCache.CachedPreview cached) || cached.block() == null) return "missing baked model";
 			if (!(client.getTextureManager().getTexture(cached.textureId()) instanceof DynamicTexture dynamic)) return "not dynamic";
 			NativeImage atlas = dynamic.getPixels();
-			if (atlas == null || atlas.getWidth() != 64 || atlas.getHeight() != 32) return "invalid atlas size";
+			if (atlas == null) return "missing preview atlas";
 			for (String suffix : List.of("", "_top", "_bottom")) {
 				String target = "minecraft:textures/block/sandstone" + suffix + ".png";
 				String id = ModConfig.get().getTextureChoice(target);
@@ -2498,14 +2568,16 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 						return "overlay mismatch " + target;
 					}
 					try (var source = NativeImage.read(new java.io.ByteArrayInputStream(bytes))) {
-						int left = suffix.equals("_top") ? 16 : suffix.equals("_bottom") ? 32 : 0;
-						int top = suffix.isEmpty() ? 16 : 0;
-						for (int y = 0; y < 16; y++) {
-							for (int x = 0; x < 16; x++) {
-								int pixel = source.getPixel(x * source.getWidth() / 16, y * source.getHeight() / 16);
-								for (int column = 0; column < (suffix.isEmpty() ? 4 : 1); column++) {
-									if (atlas.getPixel(left + x + column * 16, top + y) != pixel) return "pixel mismatch " + target + " " + x + "," + y;
-								}
+						var faces = cached.block().faces().stream().filter(face -> face.target().equals(target)).toList();
+						if (faces.size() != (suffix.isEmpty() ? 4 : 1)) return "wrong face count " + target;
+						int size = cached.block().tileSize();
+						for (var face : faces) {
+							String direction = face.direction().getName();
+							if (direction.equals("up") != suffix.equals("_top") || direction.equals("down") != suffix.equals("_bottom"))
+								return "wrong direction " + target;
+							for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+								int pixel = source.getPixel(x * source.getWidth() / size, y * source.getHeight() / size);
+								if (atlas.getPixel(face.left() + x, face.top() + y) != pixel) return "pixel mismatch " + target + " " + x + "," + y;
 							}
 						}
 					}

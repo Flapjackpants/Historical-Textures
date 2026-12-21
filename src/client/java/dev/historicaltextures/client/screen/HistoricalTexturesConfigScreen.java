@@ -679,9 +679,8 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		int innerY0 = boxY + inset;
 		int innerX1 = boxX + boxW - inset;
 		int innerY1 = boxY + boxH - inset;
-		Optional<ModelPart> part = switch (shape) {
-			case CUBE -> Optional.of(preview.cubeAtlas() ? VariantPreviewRenderer.texturedCube()
-					: VariantPreviewRenderer.cube(preview.width(), preview.height()));
+		Optional<ModelPart> part = preview.block() != null ? Optional.of(preview.block().part()) : switch (shape) {
+			case CUBE -> Optional.of(VariantPreviewRenderer.cube(preview.width(), preview.height()));
 			case PLANE -> Optional.of(VariantPreviewRenderer.plane(preview.width(), preview.height()));
 			case CROSS -> Optional.of(VariantPreviewRenderer.cross(preview.width(), preview.height()));
 			case ENTITY -> entityPreviewPart();
@@ -816,6 +815,9 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private VariantPreviewRenderer.Shape effectivePreviewShape(CatalogThumbnailCache.CachedPreview preview) {
 		VariantPreviewRenderer.Shape shape = previewShape();
+		if (preview != null && preview.block() != null && shape == VariantPreviewRenderer.Shape.PLANE) {
+			return VariantPreviewRenderer.Shape.CUBE;
+		}
 		if (selectedBabyEntry().isPresent()) {
 			return shape;
 		}
@@ -885,14 +887,21 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private CatalogThumbnailCache.CachedPreview currentPreviewTexture() {
 		VariantEntry variantEntry = selectedVariantEntry();
-		if (variantEntry != null && variantEntry.groupChoices != null && selectedTarget != null
-				&& selectedTarget.isGroup() && previewShape() == VariantPreviewRenderer.Shape.CUBE) {
-			var atlas = variantEntry.groupChoices.isEmpty()
-					? CatalogThumbnailCache.getDefaultCube(selectedTarget.registryId().getPath(), selectedTarget.members())
-					: CatalogThumbnailCache.getCube(selectedTarget.registryId().getPath(), variantEntry.groupChoices);
-			if (atlas.isPresent()) {
-				return atlas.get();
+		if (selectedTarget != null && selectedTarget.kind() == TextureTargetKind.BLOCK) {
+			Map<String, String> choices = Map.of();
+			if (variantEntry != null && variantEntry.groupChoices != null) {
+				choices = variantEntry.groupChoices;
+			} else if (variantEntry != null && variantEntry.variantId != null) {
+				choices = Map.of(selectedTarget.resourcePath(), variantEntry.variantId);
+			} else if (variantEntry == null && selectedTarget.isGroup()) {
+				choices = new TreeMap<>();
+				for (String member : selectedTarget.members()) {
+					String choice = ModConfig.get().getTextureChoice(member);
+					if (choice != null) choices.put(member, choice);
+				}
 			}
+			var baked = CatalogThumbnailCache.getBlock(selectedTarget, choices);
+			if (baked.isPresent()) return baked.get();
 		}
 		if (variantEntry != null && variantEntry.textureVariant != null) {
 			Optional<CatalogThumbnailCache.CachedPreview> opt = Optional.empty();
