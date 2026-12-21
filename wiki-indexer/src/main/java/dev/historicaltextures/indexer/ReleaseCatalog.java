@@ -196,9 +196,10 @@ public final class ReleaseCatalog {
 		}
 	}
 
-	private static void addDoorEvents(JsonArray sounds) {
-		Map<String, String> introductions = Map.of("iron_door", "Alpha v1.0.1", "wooden_trapdoor", "Beta 1.6",
-				"fence_gate", "Beta 1.8", "iron_trapdoor", "1.8");
+	// The 2011 Sound Update replaced both door clips and the single explosion.
+	// Alpha/Beta sampled the two door clips randomly. Java 1.8 sounds.json still
+	// assigns *both* random/door_* clips to each action, up to the 15w43a split.
+	static void addDoorEvents(JsonArray sounds) {
 		var existing = new HashSet<String>();
 		for (var element : sounds) {
 			var sound = element.getAsJsonObject();
@@ -207,35 +208,49 @@ public final class ReleaseCatalog {
 		for (var element : List.copyOf(sounds.asList())) {
 			var original = element.getAsJsonObject();
 			String event = original.get("soundEvent").getAsString();
-			if (event.startsWith("block.") && event.endsWith(".open")
-					&& original.get("wikiFile").getAsString().matches("(?i).* toggle[0-9]*\\.ogg")) {
-				String closing = event.replace(".open", ".close");
-				if (existing.add(closing + ":" + original.get("assetPath").getAsString())) {
-					var alias = original.deepCopy();
-					alias.addProperty("id", original.get("id").getAsString() + "_close");
-					alias.addProperty("soundEvent", closing);
-					sounds.add(alias);
+			String file = original.get("wikiFile").getAsString();
+			String id = original.get("id").getAsString();
+			if (event.startsWith("block.") && event.endsWith(".open") && file.matches("(?i).* toggle[0-9]*[.]ogg")) {
+				alias(sounds, existing, original, event.replace(".open", ".close"), id + "_close", null);
+			}
+			// Re-date existing exports as well as newly crawled files.
+			var mapping = WikiSoundUtil.mapFile(file).orElse(null);
+			if (mapping == null || !mapping.versionHint().contains(" – ")) continue;
+			original.addProperty("vanillaSoundPath", mapping.vanillaSoundPath());
+			dateSound(original, mapping.versionHint());
+			if (!event.startsWith("block.wooden_door.")) continue;
+			boolean old = file.toLowerCase(java.util.Locale.ROOT).contains("old");
+			Map<String, String> starts = old
+					? Map.of("wooden_door", "20100607", "iron_door", "Alpha v1.0.1",
+							"wooden_trapdoor", "Beta 1.6", "fence_gate", "Beta 1.8")
+					: Map.of("wooden_door", "1.0-rc1", "iron_door", "1.0-rc1", "wooden_trapdoor", "1.0-rc1",
+							"fence_gate", "1.0-rc1", "iron_trapdoor", "14w07a");
+			for (var block : new TreeMap<>(starts).entrySet()) {
+				for (String action : List.of("open", "close")) {
+					String target = "block." + block.getKey() + "." + action;
+					String aliasId = "legacy_" + block.getKey() + "_" + action;
+					if (!old || !event.endsWith("." + action)) aliasId += "_" + id;
+					alias(sounds, existing, original, target, aliasId,
+							block.getValue() + (old ? " – Beta 1.9 Prerelease 6" : " – 15w42a"));
 				}
 			}
-			String action = switch (original.get("id").getAsString()) {
-				case "door_opening_old_ogg" -> "open";
-				case "door_closing_old_ogg" -> "close";
-				default -> null;
-			};
-			if (action == null) {
-				continue;
-			}
-			for (var entry : new TreeMap<>(introductions).entrySet()) {
-				var alias = original.deepCopy();
-				alias.addProperty("id", "legacy_" + entry.getKey() + "_" + action);
-				alias.addProperty("soundEvent", "block." + entry.getKey() + "." + action);
-				String range = entry.getValue() + " – 1.8.9";
-				alias.addProperty("javaVersion", range);
-				alias.addProperty("displayVersion", range);
-				alias.addProperty("label", range + " — " + alias.get("wikiFile").getAsString());
-				sounds.add(alias);
-			}
 		}
+	}
+
+	private static void alias(JsonArray sounds, java.util.Set<String> existing, JsonObject original,
+			String event, String id, String range) {
+		if (!existing.add(event + ":" + original.get("assetPath").getAsString())) return;
+		var alias = original.deepCopy();
+		alias.addProperty("id", id);
+		alias.addProperty("soundEvent", event);
+		if (range != null) dateSound(alias, range);
+		sounds.add(alias);
+	}
+
+	private static void dateSound(JsonObject sound, String range) {
+		sound.addProperty("javaVersion", range);
+		sound.addProperty("displayVersion", range);
+		sound.addProperty("label", range + " — " + sound.get("wikiFile").getAsString());
 	}
 
 	private Map<String, String> collect(Release release, ZipFile archive, ZipFile modern, List<String> paths) throws Exception {

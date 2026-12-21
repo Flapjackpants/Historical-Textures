@@ -56,6 +56,8 @@ public final class WikiSoundUtil {
 			return fromHistory;
 		}
 
+		var known = mapByKey(WikiFilenameUtil.normalizeKey(fileName).replaceFirst("[.]ogg$", ""));
+		if (known.isPresent() && known.get().versionHint().contains(" – ")) return known.get().versionHint();
 		String lower = fileName.toLowerCase(Locale.ROOT);
 		if (lower.contains("revision 1")) {
 			return "Revision 1";
@@ -116,14 +118,16 @@ public final class WikiSoundUtil {
 			case "creeper_oldhurt1", "creeper_oldhurt2", "creeper_oldhurt3", "creeper_oldhurt4" ->
 					optional("entity.creeper.hurt", "sounds/mob/creeper/say1.ogg", "Historical (old)");
 			case "door_closing_old" ->
-					optional("block.wooden_door.close", "sounds/random/door_close.ogg", "0.0.14a – 1.8.9");
+					optional("block.wooden_door.close", "sounds/random/door_close.ogg", "20100607 – Beta 1.9 Prerelease 6");
 			case "door_opening_old" ->
-					optional("block.wooden_door.open", "sounds/random/door_open.ogg", "0.0.14a – 1.8.9");
+					optional("block.wooden_door.open", "sounds/random/door_open.ogg", "20100607 – Beta 1.9 Prerelease 6");
 			case "door_close" ->
-					optional("block.wooden_door.close", "sounds/block/wooden_door/close1.ogg", "1.9+");
+					optional("block.wooden_door.close", "sounds/random/door_close.ogg", "1.0-rc1 – 15w42a");
 			case "door_open" ->
-					optional("block.wooden_door.open", "sounds/block/wooden_door/open1.ogg", "1.9+");
-			case "explosion_old" -> optional("entity.generic.explode", "sounds/random/explode1.ogg", "Historical (old)");
+					optional("block.wooden_door.open", "sounds/random/door_open.ogg", "1.0-rc1 – 15w42a");
+			case "explosion_old" -> optional("entity.generic.explode", "sounds/random/explode.ogg", "0.24 – Beta 1.9 Prerelease 6");
+			case "explosion1", "explosion2", "explosion3", "explosion4" ->
+					optional("entity.generic.explode", "sounds/random/explode" + key.charAt(9) + ".ogg", "1.0-rc1 – 1.21.1");
 			case "flint_and_steel_old" ->
 					optional("item.flint_and_steel.use", "sounds/item/flintandsteel/use.ogg", "Historical (old)");
 			case "hurt_old", "hurtflesh1", "hurtflesh2", "hurtflesh3" ->
@@ -157,13 +161,13 @@ public final class WikiSoundUtil {
 		String lower = key.replace('_', ' ');
 		if (lower.contains("door") && lower.contains("clos")) {
 			if (lower.contains("old")) {
-				return optional("block.wooden_door.close", "sounds/random/door_close.ogg", "0.0.14a – 1.8.9");
+				return optional("block.wooden_door.close", "sounds/random/door_close.ogg", "20100607 – Beta 1.9 Prerelease 6");
 			}
 			return optional("block.wooden_door.close", "sounds/block/wooden_door/close1.ogg", "1.9+");
 		}
 		if (lower.contains("door") && lower.contains("open")) {
 			if (lower.contains("old")) {
-				return optional("block.wooden_door.open", "sounds/random/door_open.ogg", "0.0.14a – 1.8.9");
+				return optional("block.wooden_door.open", "sounds/random/door_open.ogg", "20100607 – Beta 1.9 Prerelease 6");
 			}
 			return optional("block.wooden_door.open", "sounds/block/wooden_door/open1.ogg", "1.9+");
 		}

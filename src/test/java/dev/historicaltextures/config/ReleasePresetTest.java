@@ -137,20 +137,34 @@ class ReleasePresetTest {
 	}
 
 	@Test
-	void legacyEventsUseOnlyTheMatchingAction() {
-		if (catalog.soundVariant("door_opening_old_ogg").isEmpty()) {
-			return;
-		}
+	void bothDoorActionsSampleTheCorrectPairAndExplosionsChangeAtTheSoundUpdate() {
+		if (catalog.soundVariant("door_opening_old_ogg").isEmpty()) return;
+		var beta = presets.get(1);
+		var rc = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("1.0-rc1").orElseThrow());
+		var split = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("15w43a").orElseThrow());
 		for (String block : List.of("wooden_door", "wooden_trapdoor", "iron_door", "iron_trapdoor", "fence_gate")) {
-			for (var action : Map.of("open", "Door opening old.ogg", "close", "Door closing old.ogg").entrySet()) {
-				String event = "block." + block + "." + action.getKey();
-				var ids = presets.get(5).soundChoices().get(event);
-				assertNotNull(ids, event);
-				assertEquals(List.of(action.getValue()), ids.stream().map(id -> catalog.soundVariant(id).orElseThrow().wikiFile()).toList());
-				assertTrue(catalog.soundsByEvent().get(event).stream().anyMatch(variant -> ids.contains(variant.id())));
-				assertFalse(presets.getLast().soundChoices().containsKey(event));
+			for (String action : List.of("open", "close")) {
+				String event = "block." + block + "." + action;
+				if (!block.equals("iron_trapdoor") && !block.equals("fence_gate")) {
+					assertEquals(List.of("Door closing old.ogg", "Door opening old.ogg"), clips(beta, event));
+				}
+				assertEquals(List.of("Door close.ogg", "Door open.ogg"), clips(presets.get(5), event));
+				assertFalse(split.soundChoices().containsKey(event));
 			}
 		}
+		assertEquals(List.of("Explosion Old.ogg"), clips(beta, "entity.generic.explode"));
+		for (Preset preset : List.of(rc, presets.get(5))) {
+			assertEquals(List.of("Explosion1.ogg", "Explosion2.ogg", "Explosion3.ogg", "Explosion4.ogg"),
+					clips(preset, "entity.generic.explode"));
+		}
+	}
+
+	private List<String> clips(Preset preset, String event) {
+		return preset.soundChoices().getOrDefault(event, List.of()).stream().map(id -> {
+			var variant = catalog.soundVariant(id).orElseThrow();
+			assertEquals(event, variant.soundEvent());
+			return variant.wikiFile();
+		}).sorted().toList();
 	}
 
 	@Test

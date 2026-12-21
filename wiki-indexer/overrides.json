@@ -78,22 +78,22 @@
     "Door_closing_old.ogg": {
       "soundEvent": "block.wooden_door.close",
       "vanillaSoundPath": "sounds/random/door_close.ogg",
-      "versionHint": "0.0.14a – 1.8.9"
+      "versionHint": "20100607 – Beta 1.9 Prerelease 6"
     },
     "Door_close.ogg": {
       "soundEvent": "block.wooden_door.close",
-      "vanillaSoundPath": "sounds/block/wooden_door/close1.ogg",
-      "versionHint": "1.9+"
+      "vanillaSoundPath": "sounds/random/door_close.ogg",
+      "versionHint": "1.0-rc1 – 15w42a"
     },
     "Door_opening_old.ogg": {
       "soundEvent": "block.wooden_door.open",
       "vanillaSoundPath": "sounds/random/door_open.ogg",
-      "versionHint": "0.0.14a – 1.8.9"
+      "versionHint": "20100607 – Beta 1.9 Prerelease 6"
     },
     "Door_open.ogg": {
       "soundEvent": "block.wooden_door.open",
-      "vanillaSoundPath": "sounds/block/wooden_door/open1.ogg",
-      "versionHint": "1.9+"
+      "vanillaSoundPath": "sounds/random/door_open.ogg",
+      "versionHint": "1.0-rc1 – 15w42a"
     },
     "Cow_Hurt_Old.ogg": {
       "soundEvent": "entity.cow.hurt",
@@ -112,8 +112,8 @@
     },
     "Explosion_Old.ogg": {
       "soundEvent": "entity.generic.explode",
-      "vanillaSoundPath": "sounds/random/explode1.ogg",
-      "versionHint": "Historical (old)"
+      "vanillaSoundPath": "sounds/random/explode.ogg",
+      "versionHint": "0.24 – Beta 1.9 Prerelease 6"
     },
     "Bow_Shooting_Old.ogg": {
       "soundEvent": "entity.arrow.shoot",

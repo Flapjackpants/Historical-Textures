@@ -44,7 +44,7 @@ public final class BuiltInPresets {
 
 	private static final Pattern JE_TAG = Pattern.compile("JE(\\d+)");
 	private static final Pattern RANGE = Pattern.compile("^(.+?)\\s+[–-]\\s+(.+?)$");
-	private static final int SOUNDS_UNTIL_KEY = ReleaseTimeline.releaseKey("1.9");
+	private static final long UNDATED_SOUNDS_END = HistoricalVersion.orderOf("1.9");
 	private static final long SPAWN_EGG_REDESIGN = HistoricalVersion.orderOf("25w08a");
 
 	private BuiltInPresets() {
@@ -117,9 +117,9 @@ public final class BuiltInPresets {
 			}
 		}
 		Map<String, List<String>> soundChoices = new TreeMap<>();
-		if (version.edition() == CatalogEdition.JE && cutoff >= 0 && cutoff < SOUNDS_UNTIL_KEY) {
+		if (version.edition() == CatalogEdition.JE) {
 			for (var entry : groupSoundsByEvent(sounds).entrySet()) {
-				SoundVariant best = bestSound(entry.getValue(), cutoff);
+				SoundVariant best = bestSound(entry.getValue(), version.order());
 				if (best != null) soundChoices.put(entry.getKey(), folderIds(entry.getValue(), best));
 			}
 		}
@@ -292,13 +292,13 @@ public final class BuiltInPresets {
 		return best;
 	}
 
-	private static SoundVariant bestSound(List<SoundVariant> candidates, int cutoffKey) {
+	private static SoundVariant bestSound(List<SoundVariant> candidates, long cutoffKey) {
 		List<SoundVariant> ranged = new ArrayList<>();
 		List<SoundVariant> historical = new ArrayList<>();
 		for (SoundVariant variant : candidates) {
 			if (matchesRange(variant.javaVersion(), cutoffKey) || matchesRange(variant.displayVersion(), cutoffKey)) {
 				ranged.add(variant);
-			} else if (isHistorical(variant.javaVersion()) || isHistorical(variant.displayVersion())) {
+			} else if (cutoffKey < UNDATED_SOUNDS_END && (isHistorical(variant.javaVersion()) || isHistorical(variant.displayVersion()))) {
 				historical.add(variant);
 			}
 		}
@@ -324,7 +324,7 @@ public final class BuiltInPresets {
 		return value.equals("historical (old)");
 	}
 
-	private static boolean matchesRange(String version, int cutoffKey) {
+	private static boolean matchesRange(String version, long cutoffKey) {
 		if (version == null) {
 			return false;
 		}
@@ -332,8 +332,8 @@ public final class BuiltInPresets {
 		if (!matcher.matches()) {
 			return false;
 		}
-		int start = ReleaseTimeline.releaseKey(matcher.group(1).trim());
-		int end = ReleaseTimeline.releaseKey(matcher.group(2).trim());
+		long start = HistoricalVersion.orderOf(matcher.group(1).trim());
+		long end = HistoricalVersion.orderOf(matcher.group(2).trim());
 		return start >= 0 && end >= start && cutoffKey >= start && cutoffKey <= end;
 	}
 }

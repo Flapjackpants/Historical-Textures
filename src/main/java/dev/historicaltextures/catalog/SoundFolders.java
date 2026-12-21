@@ -54,6 +54,11 @@ public final class SoundFolders {
 		if (noExt.toLowerCase(Locale.ROOT).endsWith(".ogg")) {
 			noExt = noExt.substring(0, noExt.length() - 4);
 		}
+		noExt = switch (noExt.toLowerCase(Locale.ROOT).replace('_', ' ')) {
+			case "door opening old", "door closing old" -> "Door toggle (original)";
+			case "door open", "door close" -> "Door toggle (Sound Update)";
+			default -> noExt;
+		};
 		String stripped = TRAILING_DIGITS.matcher(noExt).replaceFirst("").trim();
 		if (stripped.isEmpty()) {
 			stripped = noExt.trim();
