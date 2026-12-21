@@ -159,7 +159,7 @@ public final class MusicCatalog {
 	}
 
 	private static boolean existed(Track track, HistoricalVersion version, long cutoff) {
-		if (version.edition() == CatalogEdition.JE && version.era() == HistoricalVersion.Era.ALPHA
+		if (version.edition() == CatalogEdition.JE && cutoff >= order("20100227")
 				&& cutoff < order("Alpha v1.0.14")) return false;
 		if (version.edition() == CatalogEdition.LCE && track.disc()) {
 			return version.order() >= 5 ? order(track.since()) <= order("1.4.3")

@@ -137,6 +137,7 @@ final class PresetPackExportTest {
 			}
 			HistoricalCatalog.reload();
 			var resolved = BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parseBuild("1.21.11").orElseThrow());
+			var singleLayer = BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parseBuild("1.13.2").orElseThrow());
 			var baby = dev.historicaltextures.catalog.LegacyBabies.entries().stream().filter(e -> e.adultTexture().equals(villager)).findFirst().orElseThrow();
 			var currentBaby = PresetPackExporter.export(new Preset("Current baby", Map.of(baby.babyTexture(), HistoricalCatalog.CURRENT_VARIANT_ID), Map.of(), false, false), packs);
 			require(PresetPackImporter.read(currentBaby.file(), HistoricalCatalog.get()).textureChoices().equals(Map.of(baby.babyTexture(), HistoricalCatalog.CURRENT_VARIANT_ID)), "Current baby candidate remains available");
@@ -156,11 +157,15 @@ final class PresetPackExportTest {
 					}
 					require((zip.getEntry("assets/minecraft/" + farmer.substring(10) + ".mcmeta") != null) == hide, "chosen hood metadata");
 					require(zip.getEntry("assets/minecraft/optifine/cem/" + baby.emfModel() + ".jem") != null, "required baby model");
-					require(zip.getEntry("assets/minecraft/textures/entity/villager/type/plains.png") != null, "villager support layer");
+					require(zip.getEntry("assets/minecraft/textures/entity/villager/type/plains.png") == null, "modern villager retains biome layer");
 				}
 				var withBlank = new HashMap<>(choices);
+				withBlank.put(villager, singleLayer.textureChoices().get(villager));
 				withBlank.put(blankBaby.babyTexture(), dev.historicaltextures.catalog.LegacyBabies.VARIANT_ID);
 				var blankExport = PresetPackExporter.export(new Preset("Blank baby", withBlank, Map.of(), hide, false), packs);
+				try (ZipFile zip = new ZipFile(blankExport.file().toFile())) {
+					require(zip.getEntry("assets/minecraft/textures/entity/villager/type/plains.png") != null, "single-layer villager blanks biome layer");
+				}
 				var blankImport = PresetPackImporter.read(blankExport.file(), HistoricalCatalog.get());
 				require(blankImport.textureChoices().equals(withBlank) && blankImport.hideVillagerHood() == hide && blankImport.skipped() == 0, "blank legacy type baby round trip " + hide);
 			}

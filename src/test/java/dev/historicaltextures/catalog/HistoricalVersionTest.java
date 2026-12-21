@@ -46,6 +46,41 @@ class HistoricalVersionTest {
 	}
 
 	@Test
+	void ordersLauncherExceptionsAndPatchDevelopmentCycles() {
+		var versions = List.of("rd-132211", "rd-132328", "rd-20090515", "rd-160052", "rd-161348", "c0.0.11a",
+				"c0.30_01c", "inf-20100618", "a1.2.2a", "a1.2.2b", "a1.2.3", "b1.3b", "b1.3_01",
+				"1.8.3", "15w14a", "1.8.4", "1.9.2", "1.RV-Pre1", "16w14a", "1.13", "18w30a",
+				"1.13.1", "1.13.2", "18w43a", "19w13b", "3D Shareware v1.34", "19w14a", "20w14infinite",
+				"22w13oneblockatatime", "23w13a_or_b", "23w31a", "1.20.2-pre1", "1.20.2-rc1", "1.20.2",
+				"24w14potato", "25w14craftmine", "26.1", "26.1.1-rc-1", "26.1.1", "26w14a", "26.1.2-rc-1",
+				"26.1.2", "26.2-snapshot-1");
+		long previous = -1;
+		for (String raw : versions) {
+			var version = HistoricalVersion.parse(raw).orElseThrow();
+			assertTrue(version.order() > previous, raw);
+			assertEquals(version, HistoricalVersion.parse(version.id()).orElseThrow(), raw);
+			previous = version.order();
+		}
+		assertTrue(HistoricalVersion.parse("25w14craftmine").orElseThrow().snapshot());
+		assertEquals(HistoricalVersion.orderOf("1.20.2"), HistoricalVersion.parse("23w31a").orElseThrow().firstReleaseOrder());
+		assertEquals(ReleaseTimeline.releaseKey("1.21.4") - 1, ReleaseTimeline.releaseKey("1.21.4-rc1"));
+		assertEquals(ReleaseTimeline.releaseKey("26.1.1") - 1, ReleaseTimeline.releaseKey("26.1.1-rc-1"));
+	}
+
+	@Test
+	void weeklySnapshotsPrecedeThePatchesThatShippedThem() {
+		for (var pair : java.util.Map.of("13w49a", "1.7.4", "16w14a", "1.9.3", "16w50a", "1.11.1",
+				"17w31a", "1.12.1", "18w30a", "1.13.1", "22w03a", "1.18.2", "22w24a", "1.19.1").entrySet()) {
+			var snapshot = HistoricalVersion.parse(pair.getKey()).orElseThrow();
+			long shipped = HistoricalVersion.orderOf(pair.getValue());
+			assertTrue(snapshot.order() < shipped, pair.toString());
+			assertEquals(shipped, snapshot.firstReleaseOrder(), pair.toString());
+		}
+		assertTrue(HistoricalVersion.orderOf("13w49a") < HistoricalVersion.orderOf("1.7.3"));
+		assertTrue(HistoricalVersion.orderOf("1.6.4") < HistoricalVersion.orderOf("13w36a"));
+	}
+
+	@Test
 	void rejectsUnknownAmbiguousAndOverflowInputs() {
 		for (String value : List.of("", "1.8 – 1.9", "1.8/1.9", "pre1", "preview", "1.8 Preview", "BE 1.8",
 				"1.22", "27.1", "26.4", "27w01a", "14w00a", "14w54a", "14w32", "1.8junk",

@@ -1,0 +1,151 @@
+# Java asset indexes. Each @build changes the following events until the next observation.
+# Sources identify the index ID and the SHA-1 of minecraft/sounds.json. Shared indexes are dated by the first playable build.
+# A slot is the current track basename and volume. Repeat a slot for its weight. A dash means silence.
+# Index 1.7.10 fce0bb3e14ade7b292a7c1d5fa785533d8106d82
+@1.7.10-pre4
+music.creative aria_math@1.0 biome_fest@1.0 blind_spots@1.0 clark@1.0 danny@1.0 dreiton@1.0 dry_hands@1.0 haggstrom@1.0 haunt_muskie@1.0 key@1.0 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 taswell@1.0 wet_hands@1.0
+music.credits alpha@1.0
+music.dragon boss@1.0
+music.end the_end@1.0
+music.game clark@1.0 danny@1.0 dry_hands@1.0 haggstrom@1.0 key@1.0 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.menu beginning_2@1.0 floating_trees@1.0 moog_city_2@1.0 mutation@1.0
+music.nether.basalt_deltas ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 warmth@1.0
+music.nether.crimson_forest ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 warmth@1.0
+music.nether.nether_wastes ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 warmth@1.0
+music.nether.soul_sand_valley ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 warmth@1.0
+music_disc.11 11@1.0
+music_disc.13 13@1.0
+music_disc.blocks blocks@1.0
+music_disc.cat cat@1.0
+music_disc.chirp chirp@1.0
+music_disc.far far@1.0
+music_disc.mall mall@1.0
+music_disc.mellohi mellohi@1.0
+music_disc.stal stal@1.0
+music_disc.strad strad@1.0
+music_disc.wait wait@1.0
+music_disc.ward ward@1.0
+# Index 1.13 e6fbfd02f0c7b3cf745cd623e2a9e218ff41a32f
+@1.13-pre1
+music.under_water axolotl@0.4 dragon_fish@0.4 shuniji@0.4
+# Index 1.16 eba408d95e5cbb92a37f31524aaf7e4100302af6
+@20w15a
+music.nether.basalt_deltas ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 warmth@1.0
+music.nether.crimson_forest ballad_of_the_cats@1.0 chrysopoeia@0.5 chrysopoeia@0.5 chrysopoeia@0.5 chrysopoeia@0.5 chrysopoeia@0.5 chrysopoeia@0.5 chrysopoeia@0.5 concrete_halls@1.0 dead_voxel@1.0 warmth@1.0
+music.nether.nether_wastes ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 rubedo@0.5 rubedo@0.5 rubedo@0.5 rubedo@0.5 rubedo@0.5 rubedo@0.5 warmth@1.0
+music.nether.soul_sand_valley ballad_of_the_cats@1.0 concrete_halls@1.0 dead_voxel@1.0 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 so_below@0.5 warmth@1.0
+music.nether.warped_forest -
+# Index 1.16 eba408d95e5cbb92a37f31524aaf7e4100302af6
+@20w16a
+music_disc.pigstep pigstep@1.0
+# Index 1.18 438ca03b7388044ed19264a3813cf9cc992df4d5
+@21w42a
+music.creative aria_math@1.0 biome_fest@1.0 blind_spots@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dreiton@1.0 dry_hands@1.0 floating_dream@0.4 haggstrom@1.0 haunt_muskie@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 taswell@1.0 wet_hands@1.0
+music.game clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.menu beginning_2@1.0 floating_trees@1.0 infinite_amethyst@1.0 left_to_bloom@1.0 moog_city_2@1.0 mutation@1.0 one_more_day@1.0 stand_tall@1.0 wending@1.0
+music.overworld.dripstone_caves an_ordinary_day@1.0 danny@1.0 infinite_amethyst@0.4 key@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wending@0.4 wending@0.4
+music.overworld.frozen_peaks danny@1.0 dry_hands@1.0 haggstrom@1.0 living_mice@1.0 mice_on_venus@1.0 stand_tall@0.4 stand_tall@0.4 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.grove clark@1.0 comforting_memories@0.4 infinite_amethyst@0.4 key@1.0 mice_on_venus@1.0 minecraft@1.0 oxygene@1.0 sweden@1.0 wending@0.4
+music.overworld.jagged_peaks dry_hands@1.0 floating_dream@0.4 key@1.0 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 stand_tall@0.4 subwoofer_lullaby@1.0 wending@0.4 wet_hands@1.0
+music.overworld.lush_caves an_ordinary_day@1.0 clark@1.0 floating_dream@1.0 left_to_bloom@0.4 left_to_bloom@0.4 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 sweden@1.0
+music.overworld.meadow danny@1.0 haggstrom@1.0 left_to_bloom@0.4 living_mice@1.0 one_more_day@0.4 one_more_day@0.4 subwoofer_lullaby@1.0
+music.overworld.snowy_slopes an_ordinary_day@0.4 haggstrom@1.0 living_mice@1.0 one_more_day@0.4 stand_tall@0.4 subwoofer_lullaby@1.0
+music.overworld.stony_peaks danny@1.0 dry_hands@1.0 haggstrom@1.0 living_mice@1.0 mice_on_venus@1.0 stand_tall@0.4 stand_tall@0.4 subwoofer_lullaby@1.0 wending@0.4 wet_hands@1.0
+music_disc.otherside otherside@1.0
+# Index 1.19 a1daff5daa55f870c29becece97fc88e3da0b18e
+@22w16a
+music.menu aerie@1.0 beginning_2@1.0 firebugs@1.0 floating_trees@1.0 labyrinthine@1.0 moog_city_2@1.0 mutation@1.0
+music.overworld.bamboo_jungle aerie@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.deep_dark ancestry@1.0
+music.overworld.flower_forest aerie@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.forest aerie@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.jungle aerie@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.lush_caves aerie@1.0 an_ordinary_day@1.0 an_ordinary_day@1.0 clark@1.0 clark@1.0 firebugs@1.0 floating_dream@1.0 floating_dream@1.0 labyrinthine@1.0 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 mice_on_venus@1.0 mice_on_venus@1.0 minecraft@1.0 minecraft@1.0 one_more_day@0.4 one_more_day@0.4 sweden@1.0 sweden@1.0
+music.overworld.old_growth_taiga aerie@1.0 clark@1.0 clark@1.0 clark@1.0 comforting_memories@0.4 comforting_memories@0.4 comforting_memories@0.4 danny@1.0 danny@1.0 danny@1.0 dry_hands@1.0 dry_hands@1.0 dry_hands@1.0 firebugs@1.0 floating_dream@0.4 floating_dream@0.4 floating_dream@0.4 haggstrom@1.0 haggstrom@1.0 haggstrom@1.0 key@1.0 key@1.0 key@1.0 labyrinthine@1.0 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 living_mice@1.0 living_mice@1.0 living_mice@1.0 mice_on_venus@1.0 mice_on_venus@1.0 mice_on_venus@1.0 minecraft@1.0 minecraft@1.0 minecraft@1.0 one_more_day@0.4 one_more_day@0.4 one_more_day@0.4 oxygene@1.0 oxygene@1.0 oxygene@1.0 subwoofer_lullaby@1.0 subwoofer_lullaby@1.0 subwoofer_lullaby@1.0 sweden@1.0 sweden@1.0 sweden@1.0 wet_hands@1.0 wet_hands@1.0 wet_hands@1.0
+music.overworld.sparse_jungle aerie@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.swamp aerie@1.0 firebugs@1.0 labyrinthine@1.0
+music_disc.5 5@1.0
+# Index 2 508bb207d3fa3013a84638b2c8a8c29f5ba401df
+@22w45a
+music.menu aerie@0.4 beginning_2@1.0 firebugs@0.4 floating_trees@1.0 labyrinthine@0.4 moog_city_2@1.0 mutation@1.0
+music.overworld.bamboo_jungle aerie@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.flower_forest aerie@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.forest aerie@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.jungle aerie@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.lush_caves aerie@0.4 an_ordinary_day@1.0 an_ordinary_day@1.0 clark@1.0 clark@1.0 firebugs@0.4 floating_dream@1.0 floating_dream@1.0 labyrinthine@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 mice_on_venus@1.0 mice_on_venus@1.0 minecraft@1.0 minecraft@1.0 one_more_day@0.4 one_more_day@0.4 sweden@1.0 sweden@1.0
+music.overworld.old_growth_taiga aerie@0.4 clark@1.0 clark@1.0 clark@1.0 comforting_memories@0.4 comforting_memories@0.4 comforting_memories@0.4 danny@1.0 danny@1.0 danny@1.0 dry_hands@1.0 dry_hands@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 floating_dream@0.4 floating_dream@0.4 haggstrom@1.0 haggstrom@1.0 haggstrom@1.0 key@1.0 key@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 living_mice@1.0 living_mice@1.0 living_mice@1.0 mice_on_venus@1.0 mice_on_venus@1.0 mice_on_venus@1.0 minecraft@1.0 minecraft@1.0 minecraft@1.0 one_more_day@0.4 one_more_day@0.4 one_more_day@0.4 oxygene@1.0 oxygene@1.0 oxygene@1.0 subwoofer_lullaby@1.0 subwoofer_lullaby@1.0 subwoofer_lullaby@1.0 sweden@1.0 sweden@1.0 sweden@1.0 wet_hands@1.0 wet_hands@1.0 wet_hands@1.0
+music.overworld.sparse_jungle aerie@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.swamp aerie@0.4 firebugs@0.4 labyrinthine@0.4
+# Index 5 40a4222b7ada165fa98cb9215129aeb8d9b6b379
+@23w17a
+music.creative a_familiar_room@0.4 aria_math@1.0 biome_fest@1.0 blind_spots@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dreiton@1.0 dry_hands@1.0 floating_dream@0.4 haggstrom@1.0 haunt_muskie@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 taswell@1.0 wet_hands@1.0
+music.game a_familiar_room@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 floating_dream@0.4 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.menu a_familiar_room@0.4 beginning_2@1.0 bromeliad@0.4 crescent_dunes@0.4 echo_in_the_wind@0.4 floating_trees@1.0 moog_city_2@1.0 mutation@1.0
+music.overworld.badlands crescent_dunes@0.4 crescent_dunes@0.4 danny@1.0 dry_hands@1.0 echo_in_the_wind@0.4 haggstrom@1.0 key@1.0 living_mice@1.0 mice_on_venus@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.bamboo_jungle bromeliad@0.4 bromeliad@0.4 danny@1.0 dry_hands@1.0 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.cherry_grove bromeliad@0.4 bromeliad@0.4 bromeliad@0.4 clark@1.0 echo_in_the_wind@0.4 echo_in_the_wind@0.4 echo_in_the_wind@0.4 left_to_bloom@0.4 minecraft@1.0 sweden@1.0
+music.overworld.desert crescent_dunes@0.4 crescent_dunes@0.4 crescent_dunes@0.4 danny@1.0 haggstrom@1.0 key@1.0 living_mice@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0
+music.overworld.flower_forest bromeliad@0.4 danny@1.0 echo_in_the_wind@0.4 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 oxygene@1.0 subwoofer_lullaby@1.0
+music.overworld.forest aerie@0.4 bromeliad@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.jungle bromeliad@0.4 bromeliad@0.4 bromeliad@0.4 danny@1.0 dry_hands@1.0 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.lush_caves aerie@0.4 an_ordinary_day@1.0 an_ordinary_day@1.0 clark@1.0 clark@1.0 echo_in_the_wind@0.4 echo_in_the_wind@0.4 firebugs@0.4 floating_dream@1.0 floating_dream@1.0 labyrinthine@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 mice_on_venus@1.0 mice_on_venus@1.0 minecraft@1.0 minecraft@1.0 one_more_day@0.4 one_more_day@0.4 sweden@1.0 sweden@1.0
+music.overworld.sparse_jungle bromeliad@0.4 bromeliad@0.4 danny@1.0 dry_hands@1.0 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music_disc.relic relic@1.0
+# Index 17 09eab141cce7550f9a74c65db0e9abbb342cf50f
+@24w18a
+music.creative a_familiar_room@0.4 aria_math@1.0 biome_fest@1.0 blind_spots@1.0 clark@1.0 comforting_memories@0.4 danny@1.0 dreiton@1.0 dry_hands@1.0 featherfall@0.4 floating_dream@0.4 haggstrom@1.0 haunt_muskie@1.0 key@1.0 komorebi@0.8 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 puzzlebox@0.4 subwoofer_lullaby@1.0 sweden@1.0 taswell@1.0 watcher@0.4 wet_hands@1.0 yakusoku@0.8
+music.game a_familiar_room@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 featherfall@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 komorebi@0.8 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 puzzlebox@0.4 subwoofer_lullaby@1.0 sweden@1.0 watcher@0.4 wet_hands@1.0 yakusoku@0.8
+music.menu beginning_2@1.0 deeper@0.4 eld_unknown@0.4 endless@0.4 featherfall@0.4 floating_trees@1.0 komorebi@0.8 moog_city_2@1.0 mutation@1.0 pokopoko@0.8 puzzlebox@0.4 watcher@0.4 yakusoku@0.8
+music.overworld.badlands crescent_dunes@0.4 crescent_dunes@0.4 danny@1.0 dry_hands@1.0 echo_in_the_wind@0.4 featherfall@0.4 haggstrom@1.0 key@1.0 living_mice@1.0 mice_on_venus@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.cherry_grove bromeliad@0.4 bromeliad@0.4 bromeliad@0.4 clark@1.0 echo_in_the_wind@0.4 echo_in_the_wind@0.4 echo_in_the_wind@0.4 featherfall@0.4 featherfall@0.4 featherfall@0.4 left_to_bloom@0.4 minecraft@1.0 sweden@1.0
+music.overworld.deep_dark ancestry@1.0 deeper@0.4
+music.overworld.dripstone_caves an_ordinary_day@1.0 danny@1.0 deeper@0.4 eld_unknown@0.4 eld_unknown@0.4 endless@0.4 endless@0.4 infinite_amethyst@0.4 key@1.0 oxygene@1.0 pokopoko@0.8 pokopoko@0.8 subwoofer_lullaby@1.0 wending@0.4 wending@0.4
+music.overworld.flower_forest bromeliad@0.4 danny@1.0 echo_in_the_wind@0.4 featherfall@0.4 featherfall@0.4 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 oxygene@1.0 subwoofer_lullaby@1.0
+music.overworld.grove clark@1.0 comforting_memories@0.4 eld_unknown@0.4 endless@0.4 infinite_amethyst@0.4 key@1.0 mice_on_venus@1.0 minecraft@1.0 oxygene@1.0 pokopoko@0.8 sweden@1.0 wending@0.4
+music.overworld.jagged_peaks dry_hands@1.0 eld_unknown@0.4 endless@0.4 floating_dream@0.4 key@1.0 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 pokopoko@0.8 stand_tall@0.4 subwoofer_lullaby@1.0 wending@0.4 wet_hands@1.0
+music.overworld.lush_caves aerie@0.4 an_ordinary_day@1.0 an_ordinary_day@1.0 clark@1.0 clark@1.0 echo_in_the_wind@0.4 echo_in_the_wind@0.4 featherfall@0.4 featherfall@0.4 firebugs@0.4 floating_dream@1.0 floating_dream@1.0 labyrinthine@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 left_to_bloom@0.4 mice_on_venus@1.0 mice_on_venus@1.0 minecraft@1.0 minecraft@1.0 one_more_day@0.4 one_more_day@0.4 sweden@1.0 sweden@1.0
+music.overworld.snowy_slopes an_ordinary_day@0.4 haggstrom@1.0 living_mice@1.0 one_more_day@0.4 pokopoko@0.8 stand_tall@0.4 subwoofer_lullaby@1.0
+music.overworld.stony_peaks danny@1.0 dry_hands@1.0 eld_unknown@0.4 eld_unknown@0.4 endless@0.4 haggstrom@1.0 living_mice@1.0 mice_on_venus@1.0 stand_tall@0.4 stand_tall@0.4 subwoofer_lullaby@1.0 wending@0.4 wet_hands@1.0
+music_disc.creator creator@1.0
+music_disc.creator_music_box creator_music_box@1.0
+music_disc.precipice precipice@1.0
+# Index 25 34519fbf23064a186388612c8308724fa192cb94
+@25w20a
+music.creative a_familiar_room@0.4 aria_math@1.0 below_and_above@0.4 biome_fest@1.0 blind_spots@1.0 broken_clocks@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dreiton@1.0 dry_hands@1.0 featherfall@0.4 fireflies@0.4 floating_dream@0.4 haggstrom@1.0 haunt_muskie@1.0 key@1.0 komorebi@0.8 left_to_bloom@0.4 lilypad@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 os_piano@0.4 oxygene@1.0 puzzlebox@0.4 subwoofer_lullaby@1.0 sweden@1.0 taswell@1.0 watcher@0.4 wet_hands@1.0 yakusoku@0.8
+music.game a_familiar_room@0.4 below_and_above@0.4 broken_clocks@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 featherfall@0.4 fireflies@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 komorebi@0.8 left_to_bloom@0.4 lilypad@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 os_piano@0.4 oxygene@1.0 puzzlebox@0.4 subwoofer_lullaby@1.0 sweden@1.0 watcher@0.4 wet_hands@1.0 yakusoku@0.8
+music.menu beginning_2@1.0 below_and_above@0.4 broken_clocks@0.4 fireflies@0.4 floating_trees@1.0 lilypad@0.4 moog_city_2@1.0 mutation@1.0 os_piano@0.4
+music.overworld.cherry_grove below_and_above@0.4 below_and_above@0.4 bromeliad@0.4 clark@1.0 echo_in_the_wind@0.4 featherfall@0.4 left_to_bloom@0.4 minecraft@1.0 sweden@1.0
+music.overworld.desert crescent_dunes@0.4 danny@1.0 fireflies@0.4 fireflies@0.4 haggstrom@1.0 key@1.0 living_mice@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0
+music.overworld.forest aerie@0.4 broken_clocks@0.4 broken_clocks@0.4 bromeliad@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.frozen_peaks danny@1.0 dry_hands@1.0 haggstrom@1.0 lilypad@0.4 living_mice@1.0 mice_on_venus@1.0 stand_tall@0.4 stand_tall@0.4 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.grove clark@1.0 comforting_memories@0.4 eld_unknown@0.4 endless@0.4 infinite_amethyst@0.4 key@1.0 lilypad@0.4 lilypad@0.4 mice_on_venus@1.0 minecraft@1.0 oxygene@1.0 pokopoko@0.8 sweden@1.0 wending@0.4
+music.overworld.lush_caves aerie@0.4 an_ordinary_day@0.8 clark@1.0 echo_in_the_wind@0.4 featherfall@0.4 firebugs@0.4 floating_dream@0.5 labyrinthine@0.4 left_to_bloom@0.4 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 os_piano@0.4 os_piano@0.4 sweden@1.0
+music_disc.tears tears@1.0
+# Index 26 25fe1e45f2f3f67a59ccf53652f8e4182056f6cb
+@1.21.7-rc1
+music_disc.lava_chicken lava_chicken@1.0
+# Index 31 df92629162b7eefdb72cb156cbdbfe06d95fc254
+@26.2-snapshot-7
+music.creative a_familiar_room@0.4 aria_math@1.0 below_and_above@0.4 biome_fest@1.0 blind_spots@1.0 broken_clocks@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dreiton@1.0 dry_hands@1.0 ebb@0.4 ebb@0.4 featherfall@0.4 fireflies@0.4 floating_dream@0.4 haggstrom@1.0 haunt_muskie@1.0 home@0.4 home@0.4 key@1.0 komorebi@0.8 left_to_bloom@0.4 lilypad@0.4 living_mice@1.0 memories@0.4 memories@0.4 mice_on_venus@1.0 minecraft@1.0 nightly@0.4 nightly@0.4 one_more_day@0.4 os_piano@0.4 oxygene@1.0 puzzlebox@0.4 shores@0.4 shores@0.4 subwoofer_lullaby@1.0 sweden@1.0 taswell@1.0 watcher@0.4 wet_hands@1.0 yakusoku@0.8
+music.game a_familiar_room@0.4 below_and_above@0.4 broken_clocks@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 ebb@0.4 ebb@0.4 featherfall@0.4 fireflies@0.4 floating_dream@0.4 haggstrom@1.0 home@0.4 home@0.4 key@1.0 komorebi@0.8 left_to_bloom@0.4 lilypad@0.4 living_mice@1.0 memories@0.4 memories@0.4 mice_on_venus@1.0 minecraft@1.0 nightly@0.4 nightly@0.4 one_more_day@0.4 os_piano@0.4 oxygene@1.0 puzzlebox@0.4 shores@0.4 shores@0.4 subwoofer_lullaby@1.0 sweden@1.0 watcher@0.4 wet_hands@1.0 yakusoku@0.8
+music.menu beginning_2@1.0 ebb@0.4 ebb@0.4 floating_trees@1.0 home@0.4 home@0.4 memories@0.4 memories@0.4 moog_city_2@1.0 mutation@1.0 nightly@0.4 nightly@0.4 shores@0.4 shores@0.4
+music.overworld.badlands crescent_dunes@0.4 danny@1.0 dry_hands@1.0 echo_in_the_wind@0.4 featherfall@0.4 haggstrom@1.0 key@1.0 living_mice@1.0 memories@0.4 memories@0.4 mice_on_venus@1.0 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.bamboo_jungle bromeliad@0.4 danny@1.0 dry_hands@1.0 haggstrom@1.0 home@0.4 home@0.4 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.cherry_grove below_and_above@0.4 bromeliad@0.4 clark@1.0 echo_in_the_wind@0.4 featherfall@0.4 home@0.4 home@0.4 left_to_bloom@0.4 memories@0.4 memories@0.4 minecraft@1.0 nightly@0.4 nightly@0.4 sweden@1.0
+music.overworld.desert crescent_dunes@0.4 danny@1.0 fireflies@0.4 haggstrom@1.0 key@1.0 living_mice@1.0 memories@0.4 memories@0.4 one_more_day@0.4 oxygene@1.0 subwoofer_lullaby@1.0
+music.overworld.dripstone_caves an_ordinary_day@1.0 danny@1.0 deeper@0.4 ebb@0.4 ebb@0.4 eld_unknown@0.4 endless@0.4 infinite_amethyst@0.4 key@1.0 nightly@1.0 nightly@1.0 oxygene@1.0 pokopoko@0.8 shores@0.4 shores@0.4 subwoofer_lullaby@1.0 wending@0.4
+music.overworld.flower_forest bromeliad@0.4 danny@1.0 echo_in_the_wind@0.4 featherfall@0.4 haggstrom@1.0 key@1.0 left_to_bloom@0.4 living_mice@1.0 memories@0.4 memories@0.4 oxygene@1.0 shores@0.4 shores@0.4 subwoofer_lullaby@1.0
+music.overworld.forest aerie@0.4 broken_clocks@0.4 bromeliad@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 memories@0.4 memories@0.4 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 shores@0.4 shores@0.4 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.frozen_peaks danny@1.0 dry_hands@1.0 ebb@0.4 ebb@0.4 haggstrom@1.0 home@0.4 home@0.4 lilypad@0.4 living_mice@1.0 mice_on_venus@1.0 nightly@0.4 nightly@0.4 stand_tall@0.4 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.grove clark@1.0 comforting_memories@0.4 eld_unknown@0.4 endless@0.4 infinite_amethyst@0.4 key@1.0 lilypad@0.4 mice_on_venus@1.0 minecraft@1.0 oxygene@1.0 pokopoko@0.8 shores@0.4 shores@0.4 sweden@1.0 wending@0.4
+music.overworld.jagged_peaks dry_hands@1.0 ebb@0.4 ebb@0.4 eld_unknown@0.4 endless@0.4 floating_dream@0.4 key@1.0 living_mice@1.0 mice_on_venus@1.0 nightly@0.4 nightly@0.4 oxygene@1.0 pokopoko@0.8 stand_tall@0.4 subwoofer_lullaby@1.0 wending@0.4 wet_hands@1.0
+music.overworld.jungle bromeliad@0.4 danny@1.0 dry_hands@1.0 haggstrom@1.0 home@0.4 home@0.4 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.lush_caves aerie@0.4 an_ordinary_day@0.8 clark@1.0 echo_in_the_wind@0.4 featherfall@0.4 firebugs@0.4 floating_dream@0.5 labyrinthine@0.4 left_to_bloom@0.4 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 os_piano@0.4 shores@0.4 shores@0.4 sweden@1.0
+music.overworld.meadow danny@1.0 haggstrom@1.0 home@0.4 home@0.4 left_to_bloom@0.4 living_mice@1.0 one_more_day@0.4 one_more_day@0.4 subwoofer_lullaby@1.0
+music.overworld.old_growth_taiga aerie@0.4 clark@1.0 comforting_memories@0.4 danny@1.0 dry_hands@1.0 firebugs@0.4 floating_dream@0.4 haggstrom@1.0 key@1.0 labyrinthine@0.4 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 minecraft@1.0 one_more_day@0.4 oxygene@1.0 shores@0.4 shores@0.4 subwoofer_lullaby@1.0 sweden@1.0 wet_hands@1.0
+music.overworld.snowy_slopes an_ordinary_day@0.4 haggstrom@1.0 living_mice@1.0 nightly@0.4 nightly@0.4 one_more_day@0.4 pokopoko@0.8 stand_tall@0.4 subwoofer_lullaby@1.0
+music.overworld.sparse_jungle bromeliad@0.4 danny@1.0 dry_hands@1.0 haggstrom@1.0 home@0.4 home@0.4 key@1.0 left_to_bloom@0.4 living_mice@1.0 mice_on_venus@1.0 oxygene@1.0 subwoofer_lullaby@1.0 wet_hands@1.0
+music.overworld.stony_peaks danny@1.0 dry_hands@1.0 eld_unknown@0.4 endless@0.4 haggstrom@1.0 living_mice@1.0 mice_on_venus@1.0 nightly@0.4 nightly@0.4 stand_tall@0.4 subwoofer_lullaby@1.0 wending@0.4 wet_hands@1.0
+music.overworld.sulfur_caves an_ordinary_day@1.0 danny@1.0 deeper@0.4 ebb@0.4 ebb@0.4 eld_unknown@0.4 endless@0.4 infinite_amethyst@0.4 key@1.0 nightly@1.0 nightly@1.0 oxygene@1.0 pokopoko@0.8 shores@0.4 shores@0.4 subwoofer_lullaby@1.0 wending@0.4
+music.overworld.swamp aerie@0.4 ebb@0.4 firebugs@0.4 labyrinthine@0.4
+music_disc.bounce bounce@1.0

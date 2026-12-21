@@ -73,7 +73,7 @@ class ReleaseTimelineTest {
 
 	@Test
 	void unknownVersionsReturnMinusOne() {
-		for (String unknown : List.of("snap3", "pre5", "release", "", "25w14craftmine", "Pre-release", "preview", "Test Build 3", "rc1", "1.9+")) {
+		for (String unknown : List.of("snap3", "pre5", "release", "", "25w14unknown", "Pre-release", "preview", "Test Build 3", "rc1", "1.9+")) {
 			assertEquals(-1, ReleaseTimeline.releaseKey(unknown), unknown);
 		}
 		assertEquals(-1, ReleaseTimeline.releaseKey(null));

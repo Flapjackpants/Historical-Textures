@@ -1,0 +1,31 @@
+# Mojang pre-1.6 asset index 3d8e55480977e32acd9844e545177e69a52f594b
+# SHA-1, original asset path and local export name. Aliases share the same recording.
+f76d4efd860b599200e96401b2485cc83c1ec21e newsound/damage/fallbig1.ogg Fallbig1.ogg
+c7c9e86e3ccc55ea2312a498aef861def771d8cf newsound/damage/fallbig2.ogg Fallbig2.ogg
+6094b6620f2d1f2d19869a2e6498a52b1a265738 newsound/damage/fallsmall.ogg Fallsmall.ogg
+e40695b47209c3b4bbdc3496b38959d097c6afbc newsound/damage/hurtflesh1.ogg Hurtflesh1.ogg
+4e1651a728b394e054aaa24e3070e7dae849f14d newsound/damage/hurtflesh2.ogg Hurtflesh2.ogg
+4b49dd9329b254e38f17166b7daa51a758a25f94 newsound/damage/hurtflesh3.ogg Hurtflesh3.ogg
+17e66efe64256142c55ef6f35060f277f127bb44 newsound/liquid/lava.ogg Lava old.ogg
+22a491f266f5c3cdd6e669a9493daaf40c9c8575 newsound/liquid/splash.ogg Water Splash Old.ogg
+1298f4526580c8f10812253e7d9130ce4afc3a1e newsound/mob/cow1.ogg Cow1.ogg
+00b1a23c84bc7f7377de973040b2dd336670bb8f newsound/mob/cow2.ogg Cow2.ogg
+f75617763129506ae7220ed16cdff7a8084eebb3 newsound/mob/cow3.ogg Cow3.ogg
+e0bba792682878ee208a54184df9e2e8044f2815 newsound/mob/cow4.ogg Cow4.ogg
+2c849f4b6ec1cf084ac84d57ec90779266b23ae8 newsound/mob/cowhurt1.ogg Cowhurt1.ogg
+be0be76687eab152334a35fdb76e6ab4455bfaef newsound/mob/cowhurt2.ogg Cowhurt2.ogg
+87eceaa08df660cd1d4dadf7d1c64a6f7125dacb newsound/mob/cowhurt3.ogg Cowhurt3.ogg
+f7e8ae3a771d50ed827772b75c50958393b621e1 newsound/mob/skeletonhurt1.ogg Skeleton hurt1 Revision 1.ogg
+a12f98ac001492ff596b5da9e6297b3be98f9149 newsound/mob/skeletonhurt2.ogg Skeleton hurt2 Revision 1.ogg
+647c46f5704b3be0b7159961e1bc51721a33dfd5 newsound/mob/skeletonhurt3.ogg Skeleton hurt3 Revision 1.ogg
+0f3a7e5a20119853986d2cfae22ca3a46926ac76 newsound/mob/skeletonhurt4.ogg Skeleton hurt4 Revision 1.ogg
+9ea8a9e105321891bda18b9007b383b40aa7c076 newsound/random/door_close.ogg Door close.ogg
+5bb5a04e776d69ca12b1d7bc369975f9bf62e741 newsound/random/door_open.ogg Door open.ogg
+40a5a4307c1a2a5a1b9f71254275689845374104 newsound/random/drr.ogg Arrow Old.ogg
+cd46e41023887558b134547e28327de6e7df189a newsound/random/explode1.ogg Explosion1.ogg
+a116e396d95a0ee245000dd4cdcc333d38ea9e3b newsound/random/explode2.ogg Explosion2.ogg
+a94a69e56568f5789cab05382cfd81f601189fd1 newsound/random/explode3.ogg Explosion3.ogg
+f259be40364341edcaf88e339bc24ab01e49845a newsound/random/explode4.ogg Explosion4.ogg
+9d485556b89bf776042080774679c37300bc744b newsound/random/hurt.ogg Hurt Old.ogg
+9d52e43288d7f9e4d14199368a0f30ae3570d05a newsound/random/levelup.ogg XP Old.ogg
+9e22b5aeec31de99410b682cc161a6096a1cd00a newsound/random/old_explode.ogg Explosion Old.ogg

@@ -39,12 +39,16 @@ class MusicCatalogTest {
 		assertEquals(Set.of("music/game/clark", "music/game/minecraft", "music/game/sweden"), tracks("0.0.22a"));
 		assertEquals(4, MusicCatalog.paths(MusicCatalog.resolve(build("0.0.22a"), true, null)).size());
 		assertEquals(3, MusicCatalog.paths(MusicCatalog.resolve(build("0.0.23a"), true, null)).size());
+		assertTrue(tracks("inf-20100618").isEmpty());
 		assertTrue(tracks("Alpha v1.0.13").isEmpty());
 		assertEquals(8, tracks("Alpha v1.0.14").size());
 		assertEquals(14, tracks("Beta 1.7.3").size());
 		assertEquals(23, tracks("Beta 1.9 Prerelease 2").size());
 		assertEquals(23, tracks("1.2.5").size());
 		assertEquals(24, tracks("1.4.7").size());
+		assertEquals(24, tracks("1.7.2").size());
+		assertEquals(41, tracks("13w47a").size());
+		assertEquals(pool("1.7.4", "music.menu"), pool("13w47a", "music.menu"));
 		assertEquals(41, tracks("1.8.9").size());
 		assertTrue(pool("Beta 1.7.3", "music.menu").isEmpty());
 		assertEquals(List.of("cat"), pool("Beta 1.7.3", "music_disc.cat"));
@@ -66,6 +70,19 @@ class MusicCatalogTest {
 		assertEquals(86, tracks("1.21.7").size());
 		assertEquals(86, tracks("26.2-snapshot-6").size());
 		assertEquals(92, tracks("26.2-snapshot-7").size());
+	}
+
+	@Test
+	void swampTracksAreQuieterStartingWithAssetIndexTwo() {
+		for (String version : List.of("22w44a", "22w45a", "1.19.3", "1.19.4")) {
+			var pools = MusicCatalog.resolve(build(version), false, null);
+			for (String event : List.of("music.menu", "music.overworld.jungle", "music.overworld.lush_caves",
+					"music.overworld.old_growth_taiga", "music.overworld.swamp")) {
+				var tracks = pools.get(event).stream().filter(e -> e.track().path().contains("/swamp/")).toList();
+				assertEquals(3, tracks.size(), event);
+				for (var entry : tracks) assertEquals(version.equals("22w44a") ? 1f : 0.4f, entry.volume(), version + " " + event);
+			}
+		}
 	}
 
 	@Test

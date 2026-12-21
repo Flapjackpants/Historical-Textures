@@ -22,6 +22,36 @@ class PresetPackReaderTest {
 	private static final String STONE = "minecraft:textures/block/stone.png";
 	private static final String DIRT = "minecraft:textures/block/dirt.png";
 
+	@Test void importsRepairedEquineSkinsAndTheirPreviousExports() throws Exception {
+		var catalog = HistoricalCatalog.get();
+		var archived = catalog.releaseChoices().get("13w24a");
+		var originals = new HashMap<String,byte[]>();
+		var repaired = new HashMap<String,byte[]>();
+		var expected = new TreeMap<String,String>();
+		for (var entry : archived.entrySet()) {
+			String target = entry.getKey();
+			if (!target.startsWith("minecraft:textures/entity/horse/")) continue;
+			String file = "assets/" + target.replace(':','/');
+			String id = entry.getValue();
+			String source = LegacyModels.filesFor(target,id).get(target.substring("minecraft:".length()));
+			assertNotNull(source,target);
+			try (var raw = catalog.openAsset(catalog.textureVariant(id).orElseThrow().assetPath());
+					var mapped = LegacyModels.open(source)) {
+				originals.put(file,raw.readAllBytes());
+				repaired.put(file,mapped.readAllBytes());
+			}
+			assertEquals(128,image(originals.get(file)).getWidth());
+			assertEquals(64,image(repaired.get(file)).getWidth());
+			expected.put(target,id);
+		}
+		assertEquals(11,expected.size());
+		assertEquals(expected,PresetPackReader.read(pack(repaired,false),catalog).textureChoices());
+		String horse = "entity/horse/horse_white";
+		originals.put(ROOT + horse + "_baby.png",originals.get(ROOT + horse + ".png"));
+		expected.put("minecraft:textures/" + horse + "_baby.png",LegacyBabies.VARIANT_ID);
+		assertEquals(expected,PresetPackReader.read(pack(originals,true),catalog).textureChoices());
+	}
+
 	@Test void recognizesPixelsAtTheirOwnTargetAndIgnoresCustomArt() throws Exception {
 		byte[] known = png(16,16,0xff123456);
 		var catalog = catalog(Map.of("block/stone.png",known,"block/dirt.png",known));
@@ -256,6 +286,22 @@ class PresetPackReaderTest {
 		var stable = PresetPackReader.read(pack(Map.of(ROOT+"block/stone.png",known),false),catalog,
 				(target,choices,hide)-> { fail("Ordinary match should not load Current"); return Optional.empty(); });
 		assertEquals(catalog.textureVariantsForTarget(STONE).getFirst().id(),stable.textureChoices().get(STONE));
+	}
+
+	@Test void babyReferencesTakePriorityOnlyWhenTheirPixelsMatch() throws Exception {
+		String baby = LegacyBabies.entries().getFirst().babyTexture();
+		byte[] known = png(64,64,0xff123456);
+		var catalog = catalog(Map.of(baby.substring("minecraft:textures/".length()),known));
+		String dated = catalog.textureVariantsForTarget(baby).getFirst().id();
+		Path input = pack(Map.of("assets/"+baby.replace(':','/'),known),false);
+		for (String id : List.of(LegacyBabies.VARIANT_ID, HistoricalCatalog.CURRENT_VARIANT_ID)) {
+			var identical = PresetPackReader.read(input,catalog,(target,choices,hide) ->
+					Optional.of(new PresetPackReader.Reference(id,known,null)));
+			assertEquals(Map.of(baby,id),identical.textureChoices());
+			var different = PresetPackReader.read(input,catalog,(target,choices,hide) ->
+					Optional.of(new PresetPackReader.Reference(id,png(64,64,0xff123457),null)));
+			assertEquals(Map.of(baby,dated),different.textureChoices());
+		}
 	}
 
 	@Test void specialCandidatesAndUnavailableReferencesAreIsolated() throws Exception {

@@ -3,6 +3,7 @@ package dev.historicaltextures.config;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.LegacyChest;
+import dev.historicaltextures.catalog.LegacyModels;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,119 @@ class ReleasePresetTest {
 
 	private String choice(Preset preset, String path) {
 		return preset.textureChoices().get("minecraft:textures/" + path + ".png");
+	}
+
+	private Preset build(String id) {
+		return BuiltInPresets.resolve(catalog, HistoricalVersion.parse(id).orElseThrow());
+	}
+
+	@Test
+	void classicMetalTilesMovedWhenDiamondWasAdded() {
+		var classic = build("c0.30_01c");
+		var infdev = build("inf-20100618");
+		for (String name : List.of("iron_block", "gold_block", "oak_leaves")) {
+			assertEquals(choice(infdev, "block/" + name), choice(classic, "block/" + name), name);
+		}
+		assertEquals(choice(build("Alpha v1.0.4"), "block/snow"), choice(infdev, "block/snow"));
+		assertEquals(choice(build("Alpha v1.0.4"), "block/ice"), choice(infdev, "block/ice"));
+		assertNotEquals(choice(classic, "block/iron_block"), choice(classic, "block/oak_leaves"));
+	}
+
+	@Test
+	void intermediateAtlasesOverrideWikiDatesAndDistinguishThePistonFaceFromItsRecess() {
+		var piston = build("Beta 1.7");
+		assertEquals(choice(build("Beta 1.7.3"), "block/piston_top"), choice(piston, "block/piston_top"));
+		assertEquals(choice(piston, "block/piston_top"), choice(build("rd-132211"), "block/piston_top"));
+		assertNotEquals(choice(piston, "block/piston_inner"), choice(piston, "block/piston_top"));
+		catalog.textureVariant("piston_top_texture_je1_be1_png").ifPresent(recess -> {
+			var bedrock = BuiltInPresets.resolve(catalog, HistoricalVersion.parseEdition("Bedrock 0.2.0").orElseThrow());
+			assertEquals(recess.id(), choice(bedrock, "block/piston_inner"));
+			assertNotEquals(recess.id(), choice(bedrock, "block/piston_top"));
+		});
+		for (String path : List.of("block/chiseled_sandstone", "block/cut_sandstone", "block/sandstone")) {
+			assertNotEquals(choice(build("1.2.3"), path), choice(build("1.2.4"), path));
+			assertEquals(choice(build("1.2.4"), path), choice(build("1.2.5"), path));
+		}
+		assertEquals(choice(build("1.3.1"), "block/melon_stem"), choice(build("1.3"), "block/melon_stem"));
+		assertEquals(choice(build("1.4.2"), "item/beef"), choice(build("1.4"), "item/beef"));
+		assertEquals(choice(build("1.4.2"), "block/repeater"), choice(build("1.4.1"), "block/repeater"));
+	}
+
+	@Test
+	void snapshotChangesAreVisibleWithoutLeakingAcrossBranches() {
+		String pane = "block/red_stained_glass_pane_top";
+		assertNotEquals(choice(build("13w41a"), pane), choice(build("13w42a"), pane));
+		assertEquals(choice(build("1.7.2"), pane), choice(build("1.6.4"), pane));
+		String box = "block/red_shulker_box";
+		assertNotEquals(choice(build("1.12-pre3"), box), choice(build("1.12-pre4"), box));
+		assertEquals(choice(build("1.12-pre4"), box), choice(build("1.12"), box));
+		String sword = "item/wooden_sword";
+		assertNotEquals(choice(build("15w14a"), sword), choice(build("1.8.3"), sword));
+		assertEquals(choice(build("1.8.3"), sword), choice(build("1.8.4"), sword));
+		String sheep = "entity/sheep/sheep";
+		assertNotEquals(choice(build("1.20.1"), sheep), choice(build("23w31a"), sheep));
+		assertEquals(choice(build("23w31a"), sheep), choice(build("1.20.2"), sheep));
+	}
+
+	@Test
+	void onlyTheThreeDimensionalSpyglassUsesTheHandGeometryInDisplays() throws Exception {
+		String target = "minecraft:textures/item/spyglass.png";
+		String model = "models/item/spyglass.json";
+		String variant = build("20w48a").textureChoices().get(target);
+		assertEquals(variant, build("21w08b").textureChoices().get(target));
+		for (String version : List.of("1.16.5", "20w46a", "21w10a", "1.17")) {
+			assertFalse(LegacyModels.filesFor(target, build(version).textureChoices().get(target)).containsKey(model), version);
+		}
+		String file = LegacyModels.filesFor(target, variant).get(model);
+		assertNotNull(file);
+		try (var input = LegacyModels.open(file)) {
+			var json = com.google.gson.JsonParser.parseString(new String(input.readAllBytes(),
+					java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+			assertEquals("minecraft:item/spyglass_in_hand", json.get("parent").getAsString());
+			assertEquals("minecraft:item/spyglass", json.getAsJsonObject("textures").get("spyglass").getAsString());
+		}
+	}
+
+	@Test
+	void layeredVillagersAndReleaseCandidateBabiesHaveTheirOwnBoundaries() {
+		var old = build("18w49a");
+		var layered = build("18w50a");
+		assertNotEquals(choice(old, "entity/villager/villager"), choice(layered, "entity/villager/villager"));
+		assertTrue(old.hideVillagerHood());
+		assertFalse(layered.hideVillagerHood());
+		String plains = "textures/entity/villager/type/plains.png";
+		assertTrue(dev.historicaltextures.catalog.LegacyTextureFixes.layersToBlank(old.textureChoices(), catalog).contains(plains));
+		assertFalse(dev.historicaltextures.catalog.LegacyTextureFixes.layersToBlank(layered.textureChoices(), catalog).contains(plains));
+		for (String version : List.of("1.21.4-pre3", "1.21.4-rc1", "1.21.4", "26.1-snapshot-1")) {
+			assertEquals("legacy_baby", choice(build(version), "entity/cow/cow_temperate_baby"), version);
+		}
+		String cow = "entity/cow/cow_temperate_baby";
+		String villager = "entity/villager/villager_baby";
+		assertNull(choice(build("Beta 1.9 Prerelease 2"), cow));
+		assertEquals("legacy_baby", choice(build("Beta 1.9 Prerelease 3"), cow));
+		assertEquals(choice(build("26.1"), cow), choice(build("26.1-snapshot-2"), cow));
+		assertEquals(choice(build("26.1"), cow), choice(build("26.1-snapshot-3"), cow));
+		assertEquals("legacy_baby", choice(build("26.1-snapshot-6"), villager));
+		assertEquals(choice(build("26.1"), villager), choice(build("26.1-snapshot-7"), villager));
+		assertFalse(build("26.1-rc-1").textureChoices().containsValue("legacy_baby"));
+		assertFalse(build("26.1").textureChoices().containsValue("legacy_baby"));
+	}
+
+	@Test
+	void datedRecordingsDoNotPlayOutsideTheirHistory() {
+		if (catalog.soundVariant("cow_old_ogg").isEmpty()) return;
+		assertTrue(build("rd-132211").soundChoices().isEmpty());
+		assertEquals(List.of("cow_old_ogg"), build("a1.0.8").soundChoices().get("entity.cow.ambient"));
+		assertEquals(4, clips(build("a1.0.9"), "entity.cow.ambient").size());
+		assertEquals(4, clips(build("12w37a"), "entity.skeleton.death").size());
+		assertEquals(3, clips(build("1.0-rc1"), "entity.player.hurt").size());
+		assertFalse(build("12w38a").soundChoices().containsKey("entity.cow.ambient"));
+		assertEquals("entity.experience_orb.pickup", catalog.soundVariant("xp_old_ogg").orElseThrow().soundEvent());
+		assertEquals(List.of("XP Old.ogg"), clips(build("13w23b"), "entity.player.levelup"));
+		assertFalse(build("13w23b").soundChoices().containsKey("entity.experience_orb.pickup"));
+		assertFalse(build("13w24a").soundChoices().containsKey("entity.player.levelup"));
+		assertEquals(4, clips(build("24w35a"), "entity.generic.explode").size());
+		assertFalse(build("24w36a").soundChoices().containsKey("entity.generic.explode"));
 	}
 
 	@Test
@@ -107,6 +221,13 @@ class ReleasePresetTest {
 
 	@Test
 	void mapParchmentAndMarkingsSurviveTheSingleLayerItemModel() throws Exception {
+		String path = "item/filled_map";
+		assertNotEquals(choice(build("16w38a"), path), choice(build("16w39a"), path));
+		assertEquals(choice(build("1.11"), path), choice(build("16w39a"), path));
+		assertNotEquals(choice(build("1.13.2"), path), choice(build("18w43a"), path));
+		assertEquals(choice(build("1.14"), path), choice(build("18w43a"), path));
+		assertNotEquals(choice(build("26.3-snapshot-6"), path), choice(build("26.3-snapshot-7"), path));
+		assertEquals(choice(build("26.3-snapshot-7"), path), choice(build("26.3-rc-3"), path));
 		assertEquals(choice(presets.get(1), "item/filled_map"), choice(presets.get(5), "item/filled_map"));
 		for (Preset preset : presets) {
 			String filled = choice(preset, "item/filled_map");
@@ -122,6 +243,15 @@ class ReleasePresetTest {
 		var current = BuiltInPresets.resolve(catalog, HistoricalVersion.parse("26.3").orElseThrow());
 		assertNull(choice(current, "item/filled_map"));
 		assertNull(choice(current, "item/map"));
+		for (var pair : Map.of("map_item_je1_be1_png", "1.4.2", "map_item_be2_png", "1.14",
+				"map_item_je4_be3_png", "26.3-snapshot-7").entrySet()) {
+			catalog.textureVariant(pair.getKey()).ifPresent(filled -> {
+				var edition = HistoricalVersion.parseEdition("Bedrock " + filled.bedrockVersion()).orElseThrow();
+				var bedrock = BuiltInPresets.resolve(catalog, edition);
+				assertEquals(filled.id(), choice(bedrock, path));
+				assertEquals(choice(build(pair.getValue()), "item/map"), choice(bedrock, "item/map"));
+			});
+		}
 	}
 
 	@Test

@@ -1,0 +1,2454 @@
+# Java client artwork changes, in branch order. Generated from Mojang's version manifest through 26.3.
+# @build [client SHA-1, first and last byte (inclusive), SHA-1 of the ZIP section]
+# A path is relative to assets/minecraft/textures, without .png. A second field overrides
+# its source. terrain.png#N denotes a legacy atlas tile. =build reuses identical artwork
+# already collected at that build, listing up to six targets per line.
+
+@rd-132211	393e8d4b4d708587e2accd7c5221db65365e1075 24207 25278 97b8252303d6a4da47621ba70ed88747cb6bfe25
+block/grass_block_top terrain.png#0
+block/stone terrain.png#1
+
+@rd-20090515	6323bd14ed7f83852e17ebc8ec418e55c97ddfe4 52748 57124 0615da92628c2a2042b09c141bb3fde1397dba53
+block/cobblestone terrain.png#16
+block/grass_block_top terrain.png#0
+block/oak_planks terrain.png#4
+=Alpha v1.2.6	block/bedrock block/dirt block/grass_block_side block/stone
+
+@rd-160052	b100be8097195b6c9112046dc6a80d326c8df839 44333 46199 6a2955ad5360b66438e77ce29a5e304119b26155
+block/oak_planks terrain.png#4
+
+@rd-161348
+=rd-20090515	block/oak_planks
+
+@0.0.11a	3a799f179b6dcac5f3a46846d687ebbd95856984 61190 63069 dcf2dd557fe9e6fe2263523643c78fe67377f196
+block/oak_sapling terrain.png#15
+
+@0.0.13a	936d575b1ab1a04a341ad43d76e441e88d2cd987 86934 91256 a8f9ab010af6cd57b7f95a93526d416544fe5e44
+block/oak_sapling terrain.png#15
+
+@0.30_01c	54622801f5ef1bcc1549a842c5b04cb5d5583005 252536 279176 a142bd0c59db425e0cd0b7d321ba3937aca3f53b
+block/bricks terrain.png#7
+block/gold_block terrain.png#24
+block/iron_block terrain.png#23
+block/oak_leaves terrain.png#22
+=Alpha v1.2.6	block/bookshelf block/brown_mushroom block/coal_ore block/cobblestone block/cobweb block/dandelion
+=Alpha v1.2.6	block/glass block/gold_ore block/gravel block/iron_ore block/mossy_cobblestone block/oak_log
+=Alpha v1.2.6	block/oak_log_top block/oak_planks block/obsidian block/poppy block/red_mushroom block/sand
+=Alpha v1.2.6	block/tnt_bottom block/tnt_side block/tnt_top
+
+@inf-20100618	89eab2c1a353707cc00f074dffba9cb7a4f5e304 50514 83262 0cfc08e24f3b89ba29e4d031e658e054fb892f94
+block/oak_leaves terrain.png#52
+=Alpha v1.2.6	block/crafting_table_front block/crafting_table_side block/crafting_table_top block/diamond_block block/diamond_ore block/furnace_front
+=Alpha v1.2.6	block/furnace_front_on block/furnace_side block/gold_block block/iron_block block/oak_sapling
+
+@Alpha v1.0.4
+=Alpha v1.2.6	block/ice block/redstone_ore block/snow block/white_wool
+
+@Alpha v1.0.11
+=Alpha v1.2.6	block/bricks
+
+@Alpha v1.2.0
+=Alpha v1.2.6	block/grass_block_top block/oak_leaves
+
+@Beta 1.2
+=Beta 1.7.3	block/furnace_top
+
+@Beta 1.5
+=Beta 1.7.3	block/cobweb
+
+@Beta 1.7
+=Beta 1.7.3	block/bricks block/cobblestone block/piston_top
+
+@1.2.4
+=1.2.5	block/chiseled_sandstone block/cut_sandstone block/sandstone
+
+@1.3
+=1.3.1	block/attached_melon_stem block/attached_pumpkin_stem block/gravel block/melon_stem block/pumpkin_stem item/beef
+=1.3.1	item/blaze_powder item/cooked_beef item/nether_wart item/repeater item/rotten_flesh
+
+@1.4
+=1.4.2	block/enchanting_table_side block/repeater block/repeater_on item/baked_potato item/beef item/bread
+=1.4.2	item/carrot item/chicken item/cooked_beef item/cooked_chicken item/cooked_porkchop item/porkchop
+=1.4.2	item/potato
+
+@13w19a
+=1.6.1	block/lapis_block
+
+@13w24a	440abbedd473bdf38821906db6ea825d042848ae 1187364 1509403 a453fe1916a1f561965efb7197b7bba344c83d4a
+entity/cat/ocelot
+entity/creeper/creeper
+entity/creeper/creeper_armor
+entity/enderman/enderman
+entity/enderman/enderman_eyes
+entity/ghast/ghast
+entity/ghast/ghast_shooting
+entity/horse/donkey
+entity/horse/horse_black
+entity/horse/horse_brown
+entity/horse/horse_chestnut
+entity/horse/horse_creamy
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+entity/horse/horse_skeleton
+entity/horse/horse_white
+entity/horse/horse_zombie
+entity/horse/mule
+entity/minecart/minecart entity/minecart
+entity/skeleton/skeleton
+entity/skeleton/wither_skeleton
+entity/slime/magmacube
+entity/slime/slime
+entity/spider/cave_spider
+entity/spider/spider
+entity/wither/wither
+entity/wither/wither_armor
+entity/wither/wither_invulnerable
+entity/wolf/wolf
+entity/wolf/wolf_angry
+entity/wolf/wolf_collar
+entity/wolf/wolf_tame
+entity/zombie/zombie
+=1.0	entity/villager/villager
+=1.2.1	entity/sheep/sheep
+=1.5	block/cauldron_bottom block/cauldron_side block/cauldron_top block/dispenser_front_vertical block/dropper_front_vertical block/hopper_inside
+=1.5	block/hopper_top block/lava_flow block/sponge block/water_flow item/comparator item/hopper
+=1.6.1	block/black_terracotta block/blue_terracotta block/brown_terracotta block/coal_block block/cyan_terracotta block/gray_terracotta
+=1.6.1	block/green_terracotta block/hay_block_side block/hay_block_top block/light_blue_terracotta block/light_gray_terracotta block/lime_terracotta
+=1.6.1	block/magenta_terracotta block/orange_terracotta block/pink_terracotta block/purple_terracotta block/red_terracotta block/terracotta
+=1.6.1	block/white_terracotta block/yellow_terracotta item/charcoal item/diamond_horse_armor item/golden_horse_armor item/iron_horse_armor
+=1.6.1	item/lead item/name_tag
+=Alpha v1.2.6	entity/sheep/sheep_wool
+
+@13w36a	875b8f0cd1397b6eaaaef71090649382d46de2d6 2992011 2992775 39b753b07781d67a94d37f7fef63b40fde96e189
+item/pufferfish items/fish_pufferfish_raw
+=1.7.2	block/allium block/azure_bluet block/blue_orchid block/orange_tulip block/oxeye_daisy block/packed_ice
+=1.7.2	block/pink_tulip block/podzol_side block/podzol_top block/poppy block/red_tulip block/white_tulip
+=1.7.2	item/cod item/cooked_cod item/cooked_salmon item/salmon item/tropical_fish
+
+@13w39a
+=1.7.2	block/large_fern_bottom block/large_fern_top block/lilac_bottom block/lilac_top block/peony_bottom block/peony_top
+=1.7.2	block/red_sand block/rose_bush_bottom block/rose_bush_top block/sunflower_back block/sunflower_bottom block/sunflower_front
+=1.7.2	block/sunflower_top block/tall_grass_bottom block/tall_grass_top item/command_block_minecart
+
+@13w41a	e1577011742284794337ab4efeefd1414714fc45 1071626 1164802 381697010230af9d2cb747618e75db42495565e5
+block/black_stained_glass blocks/glass_black
+block/black_stained_glass_pane_top blocks/glass_pane_top_black
+block/blue_stained_glass blocks/glass_blue
+block/blue_stained_glass_pane_top blocks/glass_pane_top_blue
+block/brown_stained_glass blocks/glass_brown
+block/brown_stained_glass_pane_top blocks/glass_pane_top_brown
+block/cyan_stained_glass blocks/glass_cyan
+block/cyan_stained_glass_pane_top blocks/glass_pane_top_cyan
+block/gray_stained_glass blocks/glass_gray
+block/gray_stained_glass_pane_top blocks/glass_pane_top_gray
+block/green_stained_glass blocks/glass_green
+block/green_stained_glass_pane_top blocks/glass_pane_top_green
+block/light_blue_stained_glass blocks/glass_light_blue
+block/light_blue_stained_glass_pane_top blocks/glass_pane_top_light_blue
+block/light_gray_stained_glass blocks/glass_silver
+block/light_gray_stained_glass_pane_top blocks/glass_pane_top_silver
+block/lime_stained_glass blocks/glass_lime
+block/lime_stained_glass_pane_top blocks/glass_pane_top_lime
+block/magenta_stained_glass blocks/glass_magenta
+block/magenta_stained_glass_pane_top blocks/glass_pane_top_magenta
+block/orange_stained_glass blocks/glass_orange
+block/orange_stained_glass_pane_top blocks/glass_pane_top_orange
+block/pink_stained_glass blocks/glass_pink
+block/pink_stained_glass_pane_top blocks/glass_pane_top_pink
+block/purple_stained_glass blocks/glass_purple
+block/purple_stained_glass_pane_top blocks/glass_pane_top_purple
+block/red_stained_glass blocks/glass_red
+block/red_stained_glass_pane_top blocks/glass_pane_top_red
+block/white_stained_glass blocks/glass_white
+block/white_stained_glass_pane_top blocks/glass_pane_top_white
+block/yellow_stained_glass blocks/glass_yellow
+block/yellow_stained_glass_pane_top blocks/glass_pane_top_yellow
+
+@13w42a
+=1.7.2	block/black_stained_glass block/black_stained_glass_pane_top block/blue_stained_glass block/blue_stained_glass_pane_top block/brown_stained_glass block/brown_stained_glass_pane_top
+=1.7.2	block/cyan_stained_glass block/cyan_stained_glass_pane_top block/gray_stained_glass block/gray_stained_glass_pane_top block/green_stained_glass block/green_stained_glass_pane_top
+=1.7.2	block/light_blue_stained_glass block/light_blue_stained_glass_pane_top block/light_gray_stained_glass block/light_gray_stained_glass_pane_top block/lime_stained_glass block/lime_stained_glass_pane_top
+=1.7.2	block/magenta_stained_glass block/magenta_stained_glass_pane_top block/orange_stained_glass block/orange_stained_glass_pane_top block/pink_stained_glass block/pink_stained_glass_pane_top
+=1.7.2	block/purple_stained_glass block/purple_stained_glass_pane_top block/red_stained_glass block/red_stained_glass_pane_top block/white_stained_glass block/white_stained_glass_pane_top
+=1.7.2	block/yellow_stained_glass block/yellow_stained_glass_pane_top
+
+@13w43a	8012b0d70a55f7267f34d4fb414cfedce05defa7 1198851 1201406 f68f1dfabeeefdf49daab3f351c55191b252ed7a
+block/acacia_log blocks/log_acacia
+block/acacia_log_top blocks/log_acacia_top
+block/dark_oak_log blocks/log_big_oak
+block/dark_oak_log_top blocks/log_big_oak_top
+=1.7.2	block/acacia_leaves block/acacia_sapling block/dark_oak_leaves block/dark_oak_sapling item/pufferfish
+
+@1.7
+=1.7.2	block/acacia_log block/acacia_log_top block/acacia_planks block/birch_log_top block/dark_oak_log block/dark_oak_log_top
+=1.7.2	block/dark_oak_planks block/jungle_log_top block/spruce_log_top
+
+@14w02a
+=1.8	block/andesite block/diorite block/granite block/polished_andesite block/polished_diorite block/polished_granite
+=1.8	block/slime_block
+
+@14w05a
+=1.8	item/barrier
+
+@14w07a
+=1.8	block/iron_trapdoor
+
+@14w10a
+=1.8	block/cauldron_bottom block/cauldron_side block/cauldron_top block/hopper_top
+
+@14w17a
+=1.8	block/tripwire
+
+@14w25a
+=1.8	block/coarse_dirt block/dark_prismarine block/prismarine block/prismarine_bricks block/sea_lantern block/short_grass
+=1.8	block/sponge block/tall_grass_bottom block/tall_grass_top block/wet_sponge item/enchanted_book item/firework_star
+=1.8	item/leather_boots item/leather_helmet item/leather_leggings item/potion_overlay item/prismarine_crystals item/prismarine_shard
+
+@14w27a	7c9eac4e1b56e6a3583370d1f77111b111f986e5 2650034 5020022 fd441507cce5da508d6b37490306b46b995efa54
+entity/rabbit/rabbit_black entity/rabbit/black
+entity/rabbit/rabbit_brown entity/rabbit/brown
+entity/rabbit/rabbit_caerbannog entity/rabbit/caerbannog
+entity/rabbit/rabbit_gold entity/rabbit/gold
+entity/rabbit/rabbit_salt entity/rabbit/salt
+entity/rabbit/rabbit_toast entity/rabbit/toast
+entity/rabbit/rabbit_white entity/rabbit/white
+entity/rabbit/rabbit_white_splotched entity/rabbit/white_splotched
+item/cooked_mutton items/mutton_cooked
+item/cooked_rabbit items/rabbit_cooked
+item/mutton items/mutton_raw
+item/rabbit items/rabbit_raw
+item/rabbit_foot items/rabbit_foot
+item/rabbit_hide items/rabbit_hide
+=1.8	item/rabbit_stew
+
+@14w31a
+=1.8	block/daylight_detector_inverted_top
+
+@14w32a	66b8ed45eb1e8d687d269f2f26e4d20edd07333a 5077710 5078124 ffaaff6ee7eb52ee8cf81a44d728bc441b5df3c5
+item/armor_stand items/wooden_armorstand
+=1.8	block/chiseled_red_sandstone block/cut_red_sandstone block/red_sandstone block/red_sandstone_bottom block/red_sandstone_top
+
+@14w32b
+=1.8	item/armor_stand
+
+@14w32d	03188ae34f0fe7e75dd724882140a0cbe7a6e4c1 5063580 5066894 aea1e687e0a4b37314a22fd037fe52c6360739fb
+item/acacia_door items/door_acacia
+item/birch_door items/door_birch
+item/dark_oak_door items/door_dark_oak
+item/jungle_door items/door_jungle
+item/spruce_door items/door_spruce
+=1.8	block/acacia_door_bottom block/acacia_door_top block/birch_door_bottom block/birch_door_top block/dark_oak_door_bottom block/dark_oak_door_top
+=1.8	block/jungle_door_bottom block/jungle_door_top block/spruce_door_bottom block/spruce_door_top
+
+@14w33a	910421082420053a0e4fee72fa94017be6d68dbb 5059085 5060785 cc4987027bc3a6e6b5bb2d1ca6e0ae8cedc2f865
+item/acacia_door items/door_acacia
+item/birch_door items/door_birch
+item/dark_oak_door items/door_dark_oak
+item/jungle_door items/door_jungle
+item/spruce_door items/door_spruce
+
+@14w33b
+=1.8	item/acacia_door item/birch_door item/cooked_mutton item/cooked_rabbit item/dark_oak_door item/iron_door
+=1.8	item/jungle_door item/mutton item/oak_door item/rabbit item/rabbit_foot item/rabbit_hide
+=1.8	item/spruce_door
+
+@14w34a	f17337ce79af702e78eff85a004569603d1e2435 2742156 2758696 3c1fe1595b55c1fca961042168db22d412ab5e87
+entity/rabbit/rabbit_black entity/rabbit/black
+entity/rabbit/rabbit_brown entity/rabbit/brown
+entity/rabbit/rabbit_caerbannog entity/rabbit/caerbannog
+entity/rabbit/rabbit_gold entity/rabbit/gold
+entity/rabbit/rabbit_white entity/rabbit/white
+entity/rabbit/rabbit_white_splotched entity/rabbit/white_splotched
+
+@14w34d
+=1.8	item/cooked_beef
+
+@1.8-pre1	7f943ab9342e7d63d7857486ba964d8c763799cc 2751133 2752460 eadc2fd5701c8a85c568a60c408117aacc600d0c
+entity/rabbit/rabbit_caerbannog entity/rabbit/caerbannog
+
+@15w14a	1bea9340956b96f2b5452aa576e0cf460990efc6 2691848 5412919 a7b4e9d5943bb417715309e582b892bd738749a1
+entity/creeper/creeper
+entity/minecart/minecart entity/minecart
+entity/wither/wither
+entity/wither/wither_armor
+entity/wither/wither_invulnerable
+item/arrow items/arrow
+item/bow_pulling_0 items/bow_pulling_0
+item/bow_pulling_1 items/bow_pulling_1
+item/bow_pulling_2 items/bow_pulling_2
+item/diamond_sword items/diamond_sword
+item/golden_sword items/gold_sword
+item/iron_sword items/iron_sword
+item/stone_sword items/stone_sword
+item/wooden_sword items/wood_sword
+
+@15w31a	d702effa2e2ff9f79ffc74dc6becc3eeca376fee 2942041 2943364 3a293ea1e4ac386d8e83293dffc6e1dd1909cdb4
+entity/projectiles/arrow
+=1.9	block/acacia_door_bottom block/acacia_door_top block/beetroots_stage0 block/beetroots_stage1 block/beetroots_stage2 block/beetroots_stage3
+=1.9	block/birch_door_bottom block/birch_door_top block/chorus_flower block/chorus_flower_dead block/chorus_plant block/dark_oak_door_bottom
+=1.9	block/dark_oak_door_top block/debug block/end_rod block/end_stone_bricks block/jungle_door_bottom block/jungle_door_top
+=1.9	block/purpur_block block/purpur_pillar_top block/redstone_dust_dot block/redstone_dust_line0 block/redstone_dust_line1 block/redstone_dust_overlay
+=1.9	block/structure_block block/structure_block_corner block/structure_block_data block/structure_block_load block/structure_block_save item/beetroot
+=1.9	item/beetroot_seeds item/beetroot_soup item/chorus_fruit item/clock_00 item/clock_01 item/clock_02
+=1.9	item/clock_03 item/clock_04 item/clock_05 item/clock_06 item/clock_07 item/clock_08
+=1.9	item/clock_09 item/clock_10 item/clock_11 item/clock_12 item/clock_13 item/clock_14
+=1.9	item/clock_15 item/clock_16 item/clock_17 item/clock_18 item/clock_19 item/clock_20
+=1.9	item/clock_21 item/clock_22 item/clock_23 item/clock_24 item/clock_25 item/clock_26
+=1.9	item/clock_27 item/clock_28 item/clock_29 item/clock_30 item/clock_31 item/clock_32
+=1.9	item/clock_33 item/clock_34 item/clock_35 item/clock_36 item/clock_37 item/clock_38
+=1.9	item/clock_39 item/clock_40 item/clock_41 item/clock_42 item/clock_43 item/clock_44
+=1.9	item/clock_45 item/clock_46 item/clock_47 item/clock_48 item/clock_49 item/clock_50
+=1.9	item/clock_51 item/clock_52 item/clock_53 item/clock_54 item/clock_55 item/clock_56
+=1.9	item/clock_57 item/clock_58 item/clock_59 item/clock_60 item/clock_61 item/clock_62
+=1.9	item/clock_63 item/compass_00 item/compass_01 item/compass_02 item/compass_03 item/compass_04
+=1.9	item/compass_05 item/compass_06 item/compass_07 item/compass_08 item/compass_09 item/compass_10
+=1.9	item/compass_11 item/compass_12 item/compass_13 item/compass_14 item/compass_15 item/compass_16
+=1.9	item/compass_17 item/compass_18 item/compass_19 item/compass_20 item/compass_21 item/compass_22
+=1.9	item/compass_23 item/compass_24 item/compass_25 item/compass_26 item/compass_27 item/compass_28
+=1.9	item/compass_29 item/compass_30 item/compass_31 item/popped_chorus_fruit item/spectral_arrow item/tipped_arrow_base
+=1.9	item/tipped_arrow_head
+
+@15w33a
+=1.9	item/dragon_breath item/lingering_potion
+
+@15w34a	e8320ed660bcdc6c80d94a5c4e068e783465a2f5 2208965 2499058 8d305fed80671a7fa6394c7bb6f2cb97ee5f1149
+block/chain_command_block_back blocks/chain_command_block_back
+block/chain_command_block_front blocks/chain_command_block_front
+block/chain_command_block_side blocks/chain_command_block_side
+block/command_block_back blocks/command_block_back
+block/command_block_front blocks/command_block_front
+block/command_block_side blocks/command_block_side
+block/repeating_command_block_back blocks/repeating_command_block_back
+block/repeating_command_block_front blocks/repeating_command_block_front
+block/repeating_command_block_side blocks/repeating_command_block_side
+
+@15w35a
+=1.9	block/chain_command_block_back block/chain_command_block_conditional block/chain_command_block_front block/chain_command_block_side block/command_block_back block/command_block_conditional
+=1.9	block/command_block_front block/command_block_side block/repeating_command_block_back block/repeating_command_block_conditional block/repeating_command_block_front block/repeating_command_block_side
+=1.9	entity/zombie_villager/zombie_villager
+
+@15w41a
+=1.9	item/acacia_boat item/birch_boat item/dark_oak_boat item/elytra item/jungle_boat item/oak_boat
+=1.9	item/spruce_boat
+
+@15w42a
+=1.9	block/frosted_ice_0 block/frosted_ice_1 block/frosted_ice_2 block/frosted_ice_3
+
+@15w43b
+=1.9	block/water_overlay
+
+@15w44a
+=1.9	item/end_crystal
+
+@15w44b
+=1.9	block/debug2
+
+@15w49a	16e868a098239c16ecde3f06865eaf1995c11445 2886859 5062979 a94b884e6bc56bb1d3551a913f71cc1bf841a1e5
+entity/skeleton/skeleton
+entity/skeleton/wither_skeleton
+item/glistering_melon_slice items/melon_speckled
+=1.9	block/cauldron_side block/peony_top item/cooked_porkchop item/cooked_salmon item/enchanted_book item/name_tag
+=1.9	item/pufferfish item/salmon
+
+@15w49b
+=1.0	item/glistering_melon_slice
+
+@16w20a	73de5728b610cf31bcc9c497447856374893249d 3292430 3322892 423fa317326ac06d2597a0c79b374ecad6e66c88
+entity/skeleton/stray
+entity/skeleton/stray_overlay
+entity/zombie/husk
+=1.10	block/bone_block_side block/bone_block_top block/magma block/nether_wart_block block/red_nether_bricks block/structure_block
+=1.10	block/structure_block_corner block/structure_block_data block/structure_block_load block/structure_block_save item/structure_void
+
+@16w39a	ebfc3681ad92d9d200232f913645411728f45dc6 2499701 3080729 6464d30ec7b78f20a1ab21eaa0d9946f5a3b3b47
+block/observer_front blocks/observer_front
+block/observer_top blocks/observer_top
+entity/illager/evoker
+entity/illager/vex
+entity/illager/vindicator
+entity/shulker/shulker_black
+entity/shulker/shulker_blue
+entity/shulker/shulker_brown
+entity/shulker/shulker_cyan
+entity/shulker/shulker_gray
+entity/shulker/shulker_green
+entity/shulker/shulker_light_blue
+entity/shulker/shulker_lime
+entity/shulker/shulker_magenta
+entity/shulker/shulker_orange
+entity/shulker/shulker_pink
+entity/shulker/shulker_red
+entity/shulker/shulker_white
+entity/shulker/shulker_yellow
+=1.11	block/observer_back block/observer_side item/filled_map item/shulker_shell item/totem_of_undying
+
+@16w39b	f04ca007b45c3fed9ba03c5ada8926320a4ddbd5 3067610 3075107 7d72aec571be2126d3fdd73dae1cdd10dfe7c3b4
+entity/shulker/shulker_lime
+entity/shulker/shulker_orange
+=1.11	block/black_shulker_box block/blue_shulker_box block/brown_shulker_box block/cyan_shulker_box block/gray_shulker_box block/green_shulker_box
+=1.11	block/light_blue_shulker_box block/light_gray_shulker_box block/lime_shulker_box block/magenta_shulker_box block/orange_shulker_box block/pink_shulker_box
+=1.11	block/red_shulker_box block/shulker_box block/white_shulker_box block/yellow_shulker_box
+
+@16w39c
+=1.11	item/map
+
+@1.11-pre1	fdc07c099ad33f77c426464754841747a09ee8d7 2514297 2543016 f822f362723918c0a84342b547d6bc4931224df0
+entity/shulker/shulker_blue
+entity/shulker/shulker_brown
+entity/shulker/shulker_cyan
+entity/shulker/shulker_gray
+entity/shulker/shulker_green
+entity/shulker/shulker_light_blue
+entity/shulker/shulker_lime
+entity/shulker/shulker_magenta
+entity/shulker/shulker_orange
+entity/shulker/shulker_pink
+entity/shulker/shulker_red
+entity/shulker/shulker_white
+entity/shulker/shulker_yellow
+=1.11	block/observer_back_on block/observer_front block/observer_top
+
+@16w50a
+=1.12	item/iron_nugget
+
+@17w06a	ace57ac6f4a661fc095241004c46d1305c573bc1 5183978 5281904 5ae3509d48a41b720bbea7ebda9adfd25df32c74
+block/cyan_glazed_terracotta blocks/glazed_terracotta_cyan
+block/magenta_glazed_terracotta blocks/glazed_terracotta_magenta
+block/orange_glazed_terracotta blocks/glazed_terracotta_orange
+block/white_glazed_terracotta blocks/glazed_terracotta_white
+=1.12	block/black_concrete block/black_concrete_powder block/black_glazed_terracotta block/black_wool block/blue_concrete block/blue_concrete_powder
+=1.12	block/blue_glazed_terracotta block/blue_wool block/brown_concrete block/brown_concrete_powder block/brown_glazed_terracotta block/brown_wool
+=1.12	block/cyan_concrete block/cyan_concrete_powder block/cyan_wool block/gray_concrete block/gray_concrete_powder block/gray_glazed_terracotta
+=1.12	block/gray_wool block/green_concrete block/green_concrete_powder block/green_glazed_terracotta block/green_wool block/light_blue_concrete
+=1.12	block/light_blue_concrete_powder block/light_blue_glazed_terracotta block/light_blue_wool block/light_gray_concrete block/light_gray_concrete_powder block/light_gray_glazed_terracotta
+=1.12	block/light_gray_wool block/lime_concrete block/lime_concrete_powder block/lime_glazed_terracotta block/lime_wool block/magenta_concrete
+=1.12	block/magenta_concrete_powder block/magenta_wool block/orange_concrete block/orange_concrete_powder block/orange_wool block/pink_concrete
+=1.12	block/pink_concrete_powder block/pink_glazed_terracotta block/pink_wool block/purple_concrete block/purple_concrete_powder block/purple_glazed_terracotta
+=1.12	block/purple_wool block/red_concrete block/red_concrete_powder block/red_glazed_terracotta block/red_wool block/white_concrete
+=1.12	block/white_concrete_powder block/white_wool block/yellow_concrete block/yellow_concrete_powder block/yellow_glazed_terracotta block/yellow_wool
+
+@17w13a	8a11edbdd3d8be019b3eb85089f2f5d97ec3ac4e 2730616 2733709 2ae0f1b171b484f108a6d5d72e9952fcb8b371f2
+entity/parrot/parrot_blue
+entity/parrot/parrot_green
+entity/parrot/parrot_red_blue
+entity/parrot/parrot_yellow_blue
+=1.12	block/cyan_glazed_terracotta block/magenta_glazed_terracotta block/orange_glazed_terracotta block/white_glazed_terracotta item/knowledge_book
+
+@17w13b	7104e16e9e02af09cee90cc95487502641e5bbbf 2744614 2745263 b9d923f3d7bc70ab3534b599656b6903283fb4f0
+entity/parrot/parrot_grey
+
+@17w15a	243f42af3ecff89646d001d781ed42c7c736c74d 2780151 2780919 d86c30ff6079c9113809c4f3c521b4eee366449d
+entity/parrot/parrot_yellow_blue
+
+@17w16a	2b7de5e297fda9fc35500c6db18627be00ad003c 2732088 2758725 943fd805d4ed24bfbc3dde50e4daf8889bac1b4e
+entity/shulker/shulker_black
+entity/shulker/shulker_blue
+entity/shulker/shulker_brown
+entity/shulker/shulker_cyan
+entity/shulker/shulker_gray
+entity/shulker/shulker_green
+entity/shulker/shulker_light_blue
+entity/shulker/shulker_lime
+entity/shulker/shulker_magenta
+entity/shulker/shulker_orange
+entity/shulker/shulker_pink
+entity/shulker/shulker_red
+entity/shulker/shulker_white
+entity/shulker/shulker_yellow
+
+@1.12-pre4
+=1.12	block/black_shulker_box block/blue_shulker_box block/brown_shulker_box block/cyan_shulker_box block/gray_shulker_box block/green_shulker_box
+=1.12	block/light_blue_shulker_box block/light_gray_shulker_box block/lime_shulker_box block/magenta_shulker_box block/orange_shulker_box block/pink_shulker_box
+=1.12	block/red_shulker_box block/white_shulker_box block/yellow_shulker_box
+
+@17w45a	42c93d04a82371094d9a4a844c932b8db45d3a40 4798887 4921328 c463a34a72d9bebb81403ffac6bde9346684c5d0
+entity/horse/horse_black
+entity/horse/horse_brown
+entity/horse/horse_chestnut
+entity/horse/horse_creamy
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+entity/horse/horse_skeleton
+entity/horse/horse_white
+entity/horse/horse_zombie
+
+@17w47a	4485b04ad6358eef525aeeb246fe2b6b23d232ee 4953689 4955267 b3040abdaa5c6d53071f356d9c94c30039fe76cf
+entity/shulker/shulker_light_gray
+=1.13	block/acacia_trapdoor block/birch_trapdoor block/dark_oak_trapdoor block/jungle_trapdoor block/spruce_trapdoor
+
+@18w03a	b9e9cfa4e6019fa1d4aa7b368366b9d8979db2a1 4816594 4903442 cd56c8137b23912872eb808c9e3b445122bced0f
+entity/horse/horse_black
+entity/horse/horse_brown
+entity/horse/horse_chestnut
+entity/horse/horse_creamy
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+entity/horse/horse_skeleton
+entity/horse/horse_white
+entity/horse/horse_zombie
+
+@18w07a	fa2960642589fc7bd3e14049ffe7d84a4d2bac1d 5505629 5640999 9e7f67926fdfdb5f8305a2dbd9e54d5277a205e1
+block/kelp_plant blocks/kelp_plant
+block/stripped_jungle_log blocks/stripped_jungle_log
+=1.13	block/dried_kelp_bottom block/dried_kelp_side block/dried_kelp_top block/stripped_acacia_log block/stripped_acacia_log_top block/stripped_birch_log
+=1.13	block/stripped_birch_log_top block/stripped_dark_oak_log block/stripped_dark_oak_log_top block/stripped_jungle_log_top block/stripped_oak_log block/stripped_oak_log_top
+=1.13	block/stripped_spruce_log block/stripped_spruce_log_top block/turtle_egg_slightly_cracked block/turtle_egg_very_cracked item/dried_kelp item/kelp
+=1.13	item/turtle_helmet
+
+@18w08b	665fd71175823d517cee81154b374bb27ac5c070 2785214 5324589 51168336d37af90ca8129b62d957febfe15197e2
+entity/fish/pufferfish
+item/cooked_cod items/cooked_cod
+=1.13	item/cod item/cod_bucket item/cooked_salmon item/pufferfish item/pufferfish_bucket item/salmon
+=1.13	item/salmon_bucket
+
+@18w10a	fb24610e6fca6f83e8b45e3a46224601d4ca6c27 5758242 5759597 7e2fb22abfcfb91a44de36169d716d59e64bc0e7
+block/kelp_plant blocks/kelp_plant
+=1.13	item/trident
+
+@18w10b	383e0396f585fcc5a487f04fcb77a9743a0e44c3 5024138 5909721 37d7f0c3c6a00b0caf9ee019ef1fee584bc58e16
+block/shulker_box blocks/shulker_top_purple
+entity/shulker/shulker
+
+@18w11a	e4abfe0c5e7f490a1071e7c99cb1cef81ffd89dc 5308905 5311829 eac4b3a4cd87532e5dff9813afb35c4b6c28d3bb
+entity/zombie/drowned
+entity/zombie/drowned_outer_layer
+
+@18w14a
+=1.13	block/kelp_plant item/phantom_membrane
+
+@18w14b
+=1.13	block/brain_coral block/brain_coral_block block/brain_coral_fan block/bubble_coral block/bubble_coral_block block/bubble_coral_fan
+=1.13	block/dead_brain_coral_block block/dead_bubble_coral_block block/dead_fire_coral_block block/dead_horn_coral_block block/dead_tube_coral_block block/fire_coral
+=1.13	block/fire_coral_block block/fire_coral_fan block/horn_coral block/horn_coral_block block/horn_coral_fan block/sea_pickle
+=1.13	block/tube_coral block/tube_coral_block block/tube_coral_fan item/sea_pickle
+
+@18w15a
+=1.13	block/blue_ice block/water_flow block/water_still item/heart_of_the_sea item/nautilus_shell
+
+@18w19a
+=1.13	block/seagrass block/tall_seagrass_bottom block/tall_seagrass_top item/cooked_cod item/seagrass item/turtle_egg
+
+@18w20a	89843d397a9b0fd42bea26ada6890ebc693ad288 5418886 5422529 e283500d78e505b9b2a4bd9d0ff90425201485e1
+entity/fish/cod
+entity/fish/salmon
+=1.13	block/kelp block/turtle_egg
+
+@18w22a	0a864719da82dd91bf5d7031cf9c40e5ec3dbfd7 5051555 5055432 2434ff7d4b03230d2c6c9f056815ecef0bfe2f46
+entity/horse/horse_creamy
+
+@18w22b
+=1.13	block/water_overlay
+
+@1.13-pre1
+=1.13	block/stripped_jungle_log
+
+@1.13-pre2	b833d32e1846989a61c6c3faa40232bb72bd59de 8814594 8817936 1bf9959c6b0f96a13061644676da99f202591980
+entity/horse/horse_skeleton
+
+@1.13-pre3
+=1.11	block/shulker_box
+=1.13	block/conduit block/purple_shulker_box
+
+@1.13-pre5	f3262055c586a075fc84f9d4bc76b3cf1a72d69c 8986669 9109511 b515c038000a5fdb1cdf4fe0f5144bc03691f3ab
+entity/end_crystal/end_crystal
+entity/end_crystal/end_crystal_beam
+entity/illager/illusioner
+=1.13	item/tropical_fish item/tropical_fish_bucket
+
+@1.13-pre8
+=1.13	block/dead_brain_coral_fan block/dead_bubble_coral_fan block/dead_fire_coral_fan block/dead_horn_coral_fan block/dead_tube_coral_fan
+
+@18w32a
+=1.13.2	block/dead_brain_coral block/dead_bubble_coral block/dead_fire_coral block/dead_horn_coral block/dead_tube_coral
+
+@18w43a	6f0fa604e9c8b1996c985aceb9b589fa4e583671 8897419 9711013 06fb9c0bcd8a13433b409dcd92daebb2e7681af7
+block/acacia_log
+block/acacia_log_top
+block/acacia_planks
+block/andesite
+block/birch_log
+block/birch_log_top
+block/birch_planks
+block/cactus_side
+block/cactus_top
+block/carved_pumpkin
+block/chiseled_red_sandstone
+block/chiseled_sandstone
+block/chiseled_stone_bricks
+block/cobblestone
+block/command_block_back
+block/command_block_conditional
+block/command_block_front
+block/command_block_side
+block/cracked_stone_bricks
+block/crafting_table_front
+block/crafting_table_side
+block/cut_red_sandstone
+block/cut_sandstone
+block/dark_oak_log
+block/dark_oak_log_top
+block/dark_oak_planks
+block/diamond_block
+block/diamond_ore
+block/diorite
+block/emerald_block
+block/enchanting_table_bottom
+block/enchanting_table_side
+block/end_stone
+block/glowstone
+block/gold_block
+block/jack_o_lantern
+block/jungle_log_top
+block/jungle_planks
+block/loom_top
+block/mossy_cobblestone
+block/mossy_stone_bricks
+block/nether_bricks
+block/nether_quartz_ore
+block/netherrack
+block/oak_door_bottom
+block/oak_door_top
+block/oak_log
+block/oak_log_top
+block/oak_planks
+block/obsidian
+block/poppy
+block/quartz_block_side
+block/quartz_block_top
+block/quartz_pillar_side block/quartz_pillar
+block/red_nether_bricks
+block/red_sand
+block/red_sandstone
+block/red_sandstone_bottom
+block/red_sandstone_top
+block/repeating_command_block_back
+block/repeating_command_block_conditional
+block/repeating_command_block_front
+block/repeating_command_block_side
+block/sand
+block/sandstone
+block/sandstone_bottom
+block/sandstone_top
+block/short_grass block/grass
+block/spruce_door_bottom
+block/spruce_door_top
+block/spruce_log
+block/spruce_log_top
+block/spruce_planks
+block/stone
+block/stone_bricks
+block/wheat_stage0
+block/wheat_stage1
+block/wheat_stage2
+block/wheat_stage3
+block/wheat_stage4
+block/wheat_stage5
+block/wheat_stage6
+block/wheat_stage7
+entity/cat/ocelot
+entity/end_crystal/end_crystal
+entity/ghast/ghast
+entity/ghast/ghast_shooting
+entity/horse/horse_black
+entity/horse/horse_brown
+entity/horse/horse_chestnut
+entity/horse/horse_creamy
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+entity/horse/horse_white
+entity/illager/evoker
+entity/illager/illusioner
+entity/illager/pillager
+entity/illager/vex
+entity/illager/vindicator
+entity/minecart/minecart entity/minecart
+entity/panda/panda
+entity/skeleton/skeleton
+entity/skeleton/stray
+entity/skeleton/stray_overlay
+entity/skeleton/wither_skeleton
+entity/slime/magmacube
+entity/slime/slime
+entity/spider/cave_spider
+entity/spider/spider
+entity/wither/wither
+entity/wither/wither_invulnerable
+entity/wolf/wolf
+entity/wolf/wolf_angry
+entity/wolf/wolf_tame
+entity/zombie/husk
+entity/zombie/zombie
+entity/zombie_villager/zombie_villager
+item/bone
+item/brewing_stand
+item/cake
+item/cod
+item/cooked_cod
+item/emerald
+item/gold_ingot
+item/golden_boots
+item/golden_chestplate
+item/golden_helmet
+item/golden_leggings
+item/poisonous_potato
+item/potato
+item/rabbit_stew
+item/snowball
+=1.13-pre2	entity/horse/horse_skeleton
+=1.14	block/acacia_door_bottom block/acacia_door_top block/acacia_leaves block/acacia_sapling block/activator_rail block/activator_rail_on
+=1.14	block/allium block/anvil block/anvil_top block/attached_melon_stem block/azure_bluet block/bamboo_large_leaves
+=1.14	block/bamboo_singleleaf block/bamboo_small_leaves block/bamboo_stage0 block/bamboo_stalk block/beacon block/beetroots_stage0
+=1.14	block/beetroots_stage1 block/beetroots_stage2 block/beetroots_stage3 block/birch_door_bottom block/birch_door_top block/birch_leaves
+=1.14	block/birch_sapling block/blue_orchid block/bone_block_side block/bone_block_top block/bookshelf block/brewing_stand
+=1.14	block/brewing_stand_base block/bricks block/brown_mushroom block/brown_mushroom_block block/cactus_bottom block/cake_bottom
+=1.14	block/cake_inner block/cake_side block/cake_top block/carrots_stage0 block/carrots_stage1 block/carrots_stage2
+=1.14	block/carrots_stage3 block/cauldron_bottom block/cauldron_inner block/cauldron_side block/cauldron_top block/chain_command_block_back
+=1.14	block/chain_command_block_conditional block/chain_command_block_front block/chain_command_block_side block/chipped_anvil_top block/chiseled_quartz_block block/chiseled_quartz_block_top
+=1.14	block/chorus_flower block/chorus_flower_dead block/chorus_plant block/clay block/coal_block block/coal_ore
+=1.14	block/cobweb block/cocoa_stage0 block/cocoa_stage1 block/cocoa_stage2 block/comparator block/comparator_on
+=1.14	block/cornflower block/crafting_table_top block/damaged_anvil_top block/dandelion block/dark_oak_door_bottom block/dark_oak_door_top
+=1.14	block/dark_oak_leaves block/dark_oak_sapling block/dark_prismarine block/dead_bush block/detector_rail block/detector_rail_on
+=1.14	block/dispenser_front block/dispenser_front_vertical block/dropper_front block/dropper_front_vertical block/emerald_ore block/enchanting_table_top
+=1.14	block/end_portal_frame_eye block/end_portal_frame_side block/end_portal_frame_top block/end_rod block/end_stone_bricks block/farmland
+=1.14	block/farmland_moist block/fern block/flower_pot block/frosted_ice_0 block/frosted_ice_1 block/frosted_ice_2
+=1.14	block/frosted_ice_3 block/furnace_front block/furnace_front_on block/furnace_side block/furnace_top block/glass
+=1.14	block/gold_ore block/granite block/gravel block/hay_block_side block/hay_block_top block/hopper_inside
+=1.14	block/hopper_outside block/hopper_top block/ice block/iron_bars block/iron_block block/iron_door_bottom
+=1.14	block/iron_door_top block/iron_ore block/iron_trapdoor block/item_frame block/jukebox_side block/jukebox_top
+=1.14	block/jungle_door_bottom block/jungle_door_top block/jungle_leaves block/jungle_log block/jungle_sapling block/ladder
+=1.14	block/lapis_block block/lapis_ore block/large_fern_bottom block/large_fern_top block/lever block/lilac_bottom
+=1.14	block/lilac_top block/lily_of_the_valley block/lily_pad block/loom_bottom block/loom_front block/loom_side
+=1.14	block/magma block/melon_side block/melon_top block/mushroom_block_inside block/mushroom_stem block/mycelium_side
+=1.14	block/mycelium_top block/nether_wart_block block/nether_wart_stage0 block/nether_wart_stage1 block/nether_wart_stage2 block/note_block
+=1.14	block/oak_leaves block/oak_sapling block/oak_trapdoor block/observer_back block/observer_back_on block/observer_front
+=1.14	block/observer_side block/observer_top block/orange_tulip block/oxeye_daisy block/packed_ice block/peony_bottom
+=1.14	block/peony_top block/pink_tulip block/piston_bottom block/piston_inner block/piston_side block/piston_top
+=1.14	block/piston_top_sticky block/podzol_top block/polished_granite block/potatoes_stage0 block/potatoes_stage1 block/potatoes_stage2
+=1.14	block/potatoes_stage3 block/powered_rail block/powered_rail_on block/prismarine block/prismarine_bricks block/pumpkin_side
+=1.14	block/pumpkin_stem block/pumpkin_top block/purpur_block block/quartz_block_bottom block/quartz_pillar_top block/rail
+=1.14	block/rail_corner block/red_mushroom block/red_mushroom_block block/red_tulip block/redstone_block block/redstone_lamp
+=1.14	block/redstone_lamp_on block/redstone_ore block/redstone_torch block/redstone_torch_off block/repeater block/repeater_on
+=1.14	block/rose_bush_bottom block/rose_bush_top block/slime_block block/smooth_stone block/smooth_stone_slab_side block/snow
+=1.14	block/soul_sand block/spawner block/sponge block/spruce_leaves block/spruce_sapling block/sunflower_back
+=1.14	block/sunflower_bottom block/sunflower_front block/sunflower_top block/tall_grass_bottom block/tall_grass_top block/terracotta
+=1.14	block/tnt_bottom block/tnt_side block/tnt_top block/torch block/tripwire_hook block/vine
+=1.14	block/wet_sponge block/white_tulip block/wither_rose entity/sheep/sheep entity/sheep/sheep_wool item/acacia_boat
+=1.14	item/acacia_sign item/apple item/armor_stand item/baked_potato item/bamboo item/barrier
+=1.14	item/beef item/beetroot item/beetroot_seeds item/beetroot_soup item/birch_boat item/birch_sign
+=1.14	item/black_dye item/blue_dye item/bone_meal item/book item/bowl item/bread
+=1.14	item/brick item/brown_dye item/bucket item/carrot item/carrot_on_a_stick item/cauldron
+=1.14	item/chainmail_boots item/chainmail_chestplate item/chainmail_helmet item/chainmail_leggings item/charcoal item/chest_minecart
+=1.14	item/chicken item/chorus_fruit item/clay_ball item/coal item/cocoa_beans item/command_block_minecart
+=1.14	item/comparator item/cooked_beef item/cooked_chicken item/cooked_mutton item/cooked_porkchop item/cooked_rabbit
+=1.14	item/cookie item/creeper_banner_pattern item/crossbow_arrow item/crossbow_firework item/crossbow_pulling_0 item/crossbow_pulling_1
+=1.14	item/crossbow_pulling_2 item/crossbow_standby item/cyan_dye item/dark_oak_boat item/dark_oak_sign item/diamond
+=1.14	item/diamond_axe item/diamond_boots item/diamond_chestplate item/diamond_helmet item/diamond_hoe item/diamond_leggings
+=1.14	item/diamond_pickaxe item/diamond_shovel item/diamond_sword item/dragon_breath item/egg item/elytra
+=1.14	item/enchanted_book item/end_crystal item/ender_eye item/ender_pearl item/experience_bottle item/feather
+=1.14	item/fermented_spider_eye item/filled_map item/fire_charge item/firework_rocket item/fishing_rod item/fishing_rod_cast item/flint
+=1.14	item/flint_and_steel item/flower_banner_pattern item/flower_pot item/furnace_minecart item/ghast_tear item/glass_bottle
+=1.14	item/glistering_melon_slice item/glowstone_dust item/gold_nugget item/golden_apple item/golden_axe item/golden_carrot
+=1.14	item/golden_hoe item/golden_pickaxe item/golden_shovel item/golden_sword item/gray_dye item/green_dye
+=1.14	item/gunpowder item/hopper item/hopper_minecart item/ink_sac item/iron_axe item/iron_boots
+=1.14	item/iron_chestplate item/iron_helmet item/iron_hoe item/iron_ingot item/iron_leggings item/iron_pickaxe
+=1.14	item/iron_shovel item/iron_sword item/item_frame item/jungle_boat item/jungle_sign item/knowledge_book
+=1.14	item/lapis_lazuli item/lava_bucket item/lead item/leather item/leather_boots item/leather_boots_overlay
+=1.14	item/leather_chestplate item/leather_helmet item/leather_helmet_overlay item/leather_leggings item/light_blue_dye item/light_gray_dye
+=1.14	item/lime_dye item/lingering_potion item/magenta_dye item/magma_cream item/map item/melon_slice
+=1.14	item/milk_bucket item/minecart item/mojang_banner_pattern item/mushroom_stew item/music_disc_11 item/mutton
+=1.14	item/name_tag item/nether_brick item/nether_star item/oak_boat item/oak_sign item/orange_dye
+=1.14	item/painting item/paper item/pink_dye item/popped_chorus_fruit item/porkchop item/potion
+=1.14	item/potion_overlay item/prismarine_crystals item/prismarine_shard item/pumpkin_pie item/purple_dye item/quartz
+=1.14	item/rabbit item/rabbit_foot item/rabbit_hide item/red_dye item/redstone item/repeater
+=1.14	item/rotten_flesh item/saddle item/shears item/shulker_shell item/skull_banner_pattern item/slime_ball
+=1.14	item/spectral_arrow item/spider_eye item/splash_potion item/spruce_boat item/spruce_sign item/stone_axe
+=1.14	item/stone_hoe item/stone_pickaxe item/stone_shovel item/stone_sword item/string item/structure_void
+=1.14	item/sugar item/sugar_cane item/suspicious_stew item/tipped_arrow_head item/tnt_minecart item/totem_of_undying
+=1.14	item/water_bucket item/wheat item/white_dye item/wooden_axe item/wooden_hoe item/wooden_pickaxe
+=1.14	item/wooden_shovel item/wooden_sword item/writable_book item/written_book item/yellow_dye
+=1.9	item/pufferfish
+=18w03a	entity/horse/horse_zombie
+
+@18w43b	0b93502884da84e9d60532729eca59b70c96f281 8903075 8934807 84299df00dd12541f432abf286d67413c24e9048
+entity/horse/horse_black
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+=1.13	item/pufferfish
+=1.14	item/cod_bucket item/pufferfish_bucket item/salmon_bucket item/tropical_fish_bucket
+
+@18w44a	20ea61f07e34b3e81ca356b6a71cc98cc4e571a9 9390103 9664112 2529848725ca7c4d43e16458286dd46cb6e9685c
+block/cartography_table_top
+block/chiseled_sandstone
+block/diorite
+block/enchanting_table_bottom
+block/enchanting_table_side
+block/fletching_table_front
+block/fletching_table_side
+block/fletching_table_top
+block/grindstone_pivot
+block/grindstone_round
+block/grindstone_side
+block/lectern_front
+block/lectern_sides
+block/sandstone_bottom
+block/sandstone_top
+block/smithing_table_front
+block/smithing_table_side
+block/smithing_table_top
+block/stonecutter_saw
+block/stonecutter_side
+block/stonecutter_top
+block/wheat_stage6
+block/wheat_stage7
+=1.14	block/andesite block/barrel_bottom block/barrel_side block/barrel_top block/bell_bottom block/bell_side
+=1.14	block/bell_top block/blast_furnace_front block/blast_furnace_front_on block/blast_furnace_side block/blast_furnace_top block/cactus_side
+=1.14	block/cactus_top block/carved_pumpkin block/crafting_table_front block/crafting_table_side block/cut_sandstone block/jack_o_lantern
+=1.14	block/lectern_top block/obsidian block/polished_andesite block/polished_diorite block/sand block/sandstone
+=1.14	block/smoker_bottom block/smoker_front block/smoker_front_on block/smoker_side block/smoker_top block/stone
+=1.14	block/stonecutter_bottom item/bell item/bone item/brewing_stand item/gold_ingot
+
+@18w45a	e03e8d27b07cccc85ae669e666bc3e4e2036c374 9596223 9596552 35f2b249f278753ce3c2dd233f1d8965f34850da
+block/scaffolding_side
+=1.14	block/grindstone_pivot block/lectern_base block/lectern_front block/lectern_sides block/scaffolding_bottom block/scaffolding_top
+
+@18w46a	342ece78f131c72c4669c9aa27a7be542b911171 9400470 9627867 86c1e4db6e82efce7b2143b9d455892c2a12a2d1
+block/jigsaw_bottom
+block/jigsaw_side
+block/jigsaw_top
+=1.14	block/cartography_table_side1 block/cartography_table_side2 block/cartography_table_side3 block/cartography_table_top block/fletching_table_front block/fletching_table_side
+=1.14	block/fletching_table_top block/lantern block/smithing_table_bottom block/smithing_table_front block/smithing_table_side block/smithing_table_top
+=1.14	block/stonecutter_saw block/stonecutter_side block/stonecutter_top item/lantern
+
+@18w47a	1cac5e82265eef3a7670c8752f31f02c65116aef 9403636 9676813 70fd10668bf968953d21e83931de67dc04e91a07
+block/acacia_log_top
+block/birch_log_top
+block/dark_oak_log_top
+block/jungle_log_top
+block/oak_log_top
+block/red_sandstone_top
+block/sandstone_top
+block/spruce_log_top
+block/spruce_planks
+=1.14	block/acacia_log block/acacia_planks block/birch_log block/birch_planks block/chiseled_red_sandstone block/chiseled_sandstone
+=1.14	block/chiseled_stone_bricks block/cracked_stone_bricks block/cut_red_sandstone block/dark_oak_log block/dark_oak_planks block/diamond_block
+=1.14	block/glowstone block/gold_block block/jungle_planks block/mossy_stone_bricks block/nether_bricks block/netherrack
+=1.14	block/oak_log block/oak_planks block/poppy block/red_sand block/red_sandstone block/red_sandstone_bottom
+=1.14	block/sandstone_bottom block/spruce_log block/stone_bricks block/wheat_stage0 block/wheat_stage1 block/wheat_stage2
+=1.14	block/wheat_stage3 block/wheat_stage4 block/wheat_stage5 block/wheat_stage6 block/wheat_stage7
+
+@18w47b	1174ad74afce51a9309f1293af5bf24f60609cee 9354627 9672311 2f83d70afffd346e2c9248b94e708de0215c94bb
+block/jungle_log_top
+block/stripped_jungle_log_top
+entity/illager/vindicator
+=1.13	item/cod item/cooked_cod
+=1.14	block/acacia_log_top block/birch_log_top block/command_block_back block/command_block_conditional block/command_block_front block/command_block_side
+=1.14	block/dark_oak_log_top block/oak_log_top block/repeating_command_block_back block/repeating_command_block_conditional block/repeating_command_block_front block/repeating_command_block_side
+=1.14	block/spruce_door_bottom block/spruce_door_top block/spruce_log_top block/spruce_trapdoor block/stripped_acacia_log_top block/stripped_birch_log_top
+=1.14	block/stripped_dark_oak_log_top block/stripped_oak_log_top block/stripped_spruce_log_top
+
+@18w48a
+=1.14	block/grindstone_round block/grindstone_side
+
+@18w49a
+=1.14	block/sweet_berry_bush_stage0 block/sweet_berry_bush_stage1 block/sweet_berry_bush_stage2 block/sweet_berry_bush_stage3 item/sweet_berries
+
+@18w50a	865a610fe77eb9d2fea48de1a02229526a391249 9320672 9916924 9fbef73d591810d31997e3c4c757e70f7c9fa470
+block/emerald_block
+entity/bell/bell_body
+entity/villager/profession/armorer
+entity/villager/profession/butcher
+entity/villager/profession/cartographer
+entity/villager/profession/cleric
+entity/villager/profession/farmer
+entity/villager/profession/fisherman
+entity/villager/profession/fletcher
+entity/villager/profession/leatherworker
+entity/villager/profession/librarian
+entity/villager/profession/nitwit
+entity/villager/profession/shepherd
+entity/villager/profession/toolsmith
+entity/villager/profession/weaponsmith
+entity/villager/villager
+item/diamond_horse_armor
+item/golden_horse_armor
+item/iron_horse_armor
+=1.14	block/bedrock block/cobblestone block/enchanting_table_bottom block/enchanting_table_side block/end_stone block/jigsaw_bottom
+=1.14	block/jigsaw_side block/jigsaw_top block/jungle_log_top block/mossy_cobblestone block/nether_quartz_ore block/red_nether_bricks
+=1.14	block/red_sandstone_top block/sandstone_top block/spruce_planks block/stripped_jungle_log_top entity/zombie_villager/zombie_villager item/poisonous_potato
+=1.14	item/potato item/rabbit_stew
+=1.20.3	block/short_grass
+=26.2	block/quartz_pillar_side
+
+@19w02a
+=1.14	block/campfire_fire
+
+@19w03a
+=1.14	block/campfire_log block/campfire_log_lit block/composter_bottom block/composter_compost block/composter_ready block/composter_side
+=1.14	block/composter_top item/campfire
+
+@19w05a	26f8cdc6354884a4564a6d4e9dceb4e4440dfb54 9556591 9560098 1313635f535ddbb745c395fde400441b7b53a0cb
+entity/illager/ravager
+
+@19w06a	10c8f97e8d9d32a6d0a951a7db6f51818d5d258a 10141888 10168121 e320271ce4b82c17474dc25fdbef21658b3ef3a7
+particle/bubble
+particle/drip_fall
+particle/drip_hang
+particle/drip_land
+particle/enchanted_hit
+particle/flame
+particle/flash
+particle/glint
+particle/heart
+particle/nautilus
+particle/note
+particle/spark_0
+particle/spark_1
+particle/spark_2
+particle/spark_3
+particle/spark_4
+particle/spark_5
+particle/spark_6
+particle/spark_7
+
+@19w07a	656fcedd90336e82678d260e4fa20df958926474 9400888 10174755 e4c17d0638d8857f4df25fd4f0fa7db156bcd422
+entity/fox/fox
+painting/alban
+painting/aztec
+painting/aztec2
+painting/bomb
+painting/burning_skull
+painting/bust
+painting/courbet
+painting/creebet
+painting/donkey_kong
+painting/fighters
+painting/graham
+painting/kebab
+painting/match
+painting/pigscene
+painting/plant
+painting/pointer
+painting/pool
+painting/sea
+painting/skull_and_roses
+painting/stage
+painting/sunset
+painting/void
+painting/wanderer
+painting/wasteland
+=1.14	block/barrel_top_open
+
+@19w08a	8107282674163f5bb025548fef3ec26d6c5cd6ba 9237149 9702133 1e24117b820aa1f78e2695498b321114e62c7499
+entity/horse/horse_skeleton
+entity/horse/horse_zombie
+mob_effect/absorption
+mob_effect/bad_omen
+mob_effect/blindness
+mob_effect/conduit_power
+mob_effect/dolphins_grace
+mob_effect/fire_resistance
+mob_effect/glowing
+mob_effect/haste
+mob_effect/health_boost
+mob_effect/hunger
+mob_effect/invisibility
+mob_effect/jump_boost
+mob_effect/levitation
+mob_effect/luck
+mob_effect/mining_fatigue
+mob_effect/nausea
+mob_effect/night_vision
+mob_effect/poison
+mob_effect/regeneration
+mob_effect/resistance
+mob_effect/slow_falling
+mob_effect/slowness
+mob_effect/speed
+mob_effect/strength
+mob_effect/water_breathing
+mob_effect/weakness
+mob_effect/wither
+=1.14	block/black_stained_glass block/blue_stained_glass block/brown_stained_glass block/cyan_stained_glass block/diamond_ore block/diorite
+=1.14	block/emerald_block block/grass_block_side_overlay block/grass_block_snow block/gray_stained_glass block/green_stained_glass block/light_blue_stained_glass
+=1.14	block/light_gray_stained_glass block/lime_stained_glass block/magenta_stained_glass block/oak_door_bottom block/oak_door_top block/orange_stained_glass
+=1.14	block/pink_stained_glass block/purple_stained_glass block/red_stained_glass block/white_stained_glass block/yellow_stained_glass item/cake
+=1.14	item/diamond_horse_armor item/emerald item/golden_boots item/golden_chestplate item/golden_helmet item/golden_horse_armor
+=1.14	item/golden_leggings item/iron_horse_armor item/leather_horse_armor item/phantom_membrane item/snowball
+
+@19w08b	cc17b46768c36095f2bf2f621bea12dc307b57d0 9701661 9702071 72dcf9b9767a5d2f5b51d38d879c80932c2651d2
+mob_effect/bad_omen
+
+@19w09a	8ea094f62c14d184bed801b9d7eb06120ffbd2b6 10232801 10232986 2a7cc3c4f53adb39343f296c26fe36de817bc26b
+particle/drip_land
+
+@19w11a
+=1.14	item/globe_banner_pattern
+
+@19w12a
+=1.14	block/scaffolding_side
+
+@19w13a	dac80b7f57dee4b0deaa6c78821908c5a5cc7071 9669680 9670034 9bedf4629ed6a7fdd4c1eb243c1462f74b971a6e
+mob_effect/hero_of_the_village
+
+@19w13b
+=1.14	block/quartz_block_side block/quartz_block_top
+
+@1.14-pre1
+=1.14	block/loom_top
+
+@1.14-pre3	12f85e0b940f3649c9ecb5a3201811f56992e5c0 9496237 9496709 3d8761a8076e5ee27f11a76ce31117170d0107e0
+entity/bell/bell_body
+
+@1.14.1-pre1
+=1.15	block/crafting_table_front block/crafting_table_side block/iron_ore item/iron_horse_armor item/leather_horse_armor
+
+@1.14.4-pre4	ee6386897fd6d7f777d4159fd45b26deaff14cff 16019781 16020854 8da236bb3eb62e0b2090955100d9f4bfcda2ccc9
+entity/illager/pillager
+
+@19w34a	9d74a00192ffc6b83c8b3c754619d057a9353754 15838200 16449526 1f0a50e6898c3c85d957dfb9d4239f56c8c79a95
+entity/bee/bee
+item/honeycomb
+=1.15	block/bee_nest_bottom block/bee_nest_front block/bee_nest_front_honey block/bee_nest_side block/bee_nest_top item/honey_bottle
+
+@19w36a	54a359d0b47818d85c61db79ec742f7fdab5b914 15841199 15841866 d30706e6dd212ecb9bdf9ed9962738f17ec799ef
+entity/bee/bee
+
+@19w41a	e009395464a1e2f4c8c760fc08de73c91e5a03ee 15913493 15916384 38c5c867d5dde666554e5b55adcd3d12c49de8fd
+entity/iron_golem/iron_golem
+=1.15	block/beehive_end block/beehive_front block/beehive_front_honey block/beehive_side block/honey_block_bottom block/honey_block_side
+=1.15	block/honey_block_top block/honeycomb_block
+
+@1.15-pre3
+=1.15	item/honeycomb
+
+@20w06a	cb31534291e7e126f323cdc6596d481cc09753f5 6128006 6701888 39d4414c441aa2b0f8ddb8dc291ede7ddf324228
+block/crimson_door_bottom
+block/crimson_door_top
+block/crimson_roots
+block/nether_sprouts
+block/stripped_crimson_stem_top
+block/stripped_warped_stem_top
+block/warped_door_bottom
+block/warped_door_top
+entity/hoglin/hoglin
+item/crimson_door
+item/netherite_axe
+item/netherite_boots
+item/netherite_chestplate
+item/netherite_helmet
+item/netherite_hoe
+item/netherite_leggings
+item/netherite_pickaxe
+item/netherite_scrap
+item/netherite_shovel
+item/netherite_sword
+item/warped_door
+=1.16	block/ancient_debris_side block/ancient_debris_top block/basalt_side block/basalt_top block/crimson_nylium block/crimson_nylium_side
+=1.16	block/crimson_planks block/crimson_stem block/crimson_stem_top block/crimson_trapdoor block/nether_wart_block block/netherite_block
+=1.16	block/shroomlight block/soul_fire_0 block/soul_fire_1 block/soul_soil block/stripped_crimson_stem block/stripped_warped_stem
+=1.16	block/warped_nylium block/warped_nylium_side block/warped_planks block/warped_roots block/warped_stem block/warped_stem_top
+=1.16	block/warped_trapdoor block/warped_wart_block block/weeping_vines block/weeping_vines_plant item/crimson_sign item/netherite_ingot
+=1.16	item/warped_sign
+
+@20w07a	421d3171259d100d25c9579ac4d6fdbd1d364294 5854460 5855793 da965b4b59d56dd066578a507aec0edc135312c3
+entity/piglin/piglin
+=20w06a	entity/hoglin/hoglin
+
+@20w09a	d62a517011a3ec66b053a8eae703779555227204 6159937 6636366 1cd42e9d474012bef9e3bbda506b8578746b02ab
+block/warped_fungus
+entity/hoglin/hoglin
+item/netherite_pickaxe
+=1.16	block/crimson_fungus block/crimson_roots_pot block/crying_obsidian block/purpur_pillar_top block/stripped_crimson_stem_top block/stripped_warped_stem_top
+=1.16	block/target_side block/target_top block/warped_roots_pot item/diamond_axe item/diamond_boots item/diamond_helmet
+=1.16	item/diamond_hoe item/diamond_leggings item/diamond_pickaxe item/diamond_shovel item/diamond_sword item/golden_hoe
+=1.16	item/golden_pickaxe item/wooden_hoe item/wooden_pickaxe
+
+@20w10a
+=1.16	block/crimson_roots block/nether_sprouts block/warped_fungus item/netherite_axe item/netherite_boots item/netherite_chestplate
+=1.16	item/netherite_helmet item/netherite_hoe item/netherite_leggings item/netherite_pickaxe item/netherite_scrap item/netherite_shovel
+=1.16	item/netherite_sword
+
+@20w11a	760bf0158d0c7b59b1a6a550bbab9ea4a4921371 5901712 5902141 962d75773c25e97f61889cce5401014939786cfd
+block/nether_gold_ore
+=1.16	block/twisting_vines block/twisting_vines_plant
+
+@20w12a
+=1.16	block/polished_basalt_side block/polished_basalt_top block/respawn_anchor_bottom block/respawn_anchor_side0 block/respawn_anchor_side1 block/respawn_anchor_side2
+=1.16	block/respawn_anchor_side3 block/respawn_anchor_side4 block/respawn_anchor_top block/respawn_anchor_top_off
+
+@20w13a	dbabcec822dc4cd7fff60793facab0f346d1b734 5690936 5692439 d5536b64b0d36d37c1635ccdc8eaeff65855af14
+entity/strider/strider
+=1.16	block/jigsaw_lock block/lodestone_side block/lodestone_top block/nether_gold_ore item/warped_fungus_on_a_stick
+
+@20w14a	cb36abdee528372522f52ae41ccc0609fd9c4038 5439131 5734297 4fec03afcecdf887976e9b0832774627c350bc3d
+entity/hoglin/hoglin
+entity/hoglin/zoglin
+entity/piglin/piglin
+
+@20w15a	53585ce8bf64f921feb5090a7facd04995ffc739 5722318 6123253 c45dfe6ac5c612aef1978fa2c856346b28301700
+block/chiseled_nether_bricks
+block/quartz_bricks
+entity/strider/strider
+=1.16	block/blackstone block/blackstone_top block/chiseled_polished_blackstone block/cracked_nether_bricks block/cracked_polished_blackstone_bricks block/gilded_blackstone
+=1.16	block/polished_blackstone block/polished_blackstone_bricks block/soul_campfire_fire block/soul_campfire_log_lit item/piglin_banner_pattern item/soul_campfire
+
+@20w16a
+=1.16	block/chiseled_nether_bricks block/quartz_bricks item/music_disc_pigstep
+
+@20w17a
+=1.16	block/soul_lantern block/soul_torch item/soul_lantern
+
+@20w19a
+=1.16	block/crimson_door_bottom block/crimson_door_top block/warped_door_bottom block/warped_door_top item/crimson_door item/warped_door
+
+@20w21a
+=1.16	item/nether_sprouts
+
+@20w22a	905dbb8972c73e2e62fbfa31b828ba299e136743 5581967 5583626 dc01279f30473333786527e922bc0fe1e0514cc4
+entity/piglin/zombified_piglin
+
+@1.16-pre3
+=1.16	block/observer_back_on
+
+@1.16-pre5
+=1.16	block/water_overlay
+
+@1.16-pre6	44aa1f291392b002cb7096c71913306f57e318e0 5915755 5920819 446b6ea91992dd855bab56b8bd0f1c3c08ab54d4
+entity/hoglin/hoglin
+entity/hoglin/zoglin
+
+@1.16-pre7	62473fe623906a01b2f7cf4f7c1396ab23697e5f 5891835 5893402 73a286a86c7f056efb3cd4222675c11d19f8ce15
+entity/strider/strider
+
+@20w27a	83f30681e76d3438105159c645d9f2f6df88a4d8 5634819 5636385 17f74c13d3f605d7cc89dee032f0b344afe78a33
+entity/piglin/piglin_brute
+
+@20w45a	cf2cd62dfc63fc1a79061a3964d82bf26e0fd208 6247605 6732185 48f0d9450cc1cfc3ee5e17661e272530538528f3
+block/amethyst_block
+block/budding_amethyst
+block/calcite
+block/copper_ore
+block/cut_copper
+block/lightning_rod
+block/tinted_glass
+block/weathered_cut_copper
+item/amethyst_shard
+item/black_candle
+item/blue_candle
+item/brown_candle
+item/bundle
+item/candle
+item/copper_ingot
+item/cyan_candle
+item/gray_candle
+item/green_candle
+item/light_blue_candle
+item/light_gray_candle
+item/lime_candle
+item/magenta_candle
+item/orange_candle
+item/pink_candle
+item/purple_candle
+item/red_candle
+item/spyglass
+item/white_candle
+item/yellow_candle
+=1.17	block/amethyst_cluster block/black_candle block/blue_candle block/brown_candle block/candle block/copper_block
+=1.17	block/cyan_candle block/dirt_path_top block/gray_candle block/green_candle block/large_amethyst_bud block/light_blue_candle
+=1.17	block/light_gray_candle block/lime_candle block/magenta_candle block/medium_amethyst_bud block/orange_candle block/pink_candle
+=1.17	block/purple_candle block/red_candle block/small_amethyst_bud block/tuff block/white_candle block/yellow_candle
+=1.9	block/dirt_path_side
+
+@20w46a	f4c56c2b7218599b78074a500ab2a89a04db5b36 6601042 6758641 1eb878b8cbf0cb9686bcb6ee61c6cf501fa3a3d9
+block/amethyst_block
+block/budding_amethyst
+item/black_candle
+item/blue_candle
+item/brown_candle
+item/candle
+item/cyan_candle
+item/gray_candle
+item/green_candle
+item/light_blue_candle
+item/light_gray_candle
+item/lime_candle
+item/magenta_candle
+item/orange_candle
+item/pink_candle
+item/purple_candle
+item/red_candle
+item/white_candle
+item/yellow_candle
+=1.17	block/calcite block/cut_copper block/lightning_rod block/powder_snow block/tinted_glass item/amethyst_shard
+=1.17	item/bundle item/copper_ingot item/powder_snow_bucket
+
+@20w48a	a894354496a03e4bce6fe6c03a68313f4660e482 6706916 6707199 3653e2c904623297ecdd3969c28d5756fb014543
+item/spyglass
+=1.17	block/amethyst_block block/budding_amethyst block/dripstone_block block/pointed_dripstone_down_base block/pointed_dripstone_down_frustum block/pointed_dripstone_down_middle
+=1.17	block/pointed_dripstone_down_tip block/pointed_dripstone_down_tip_merge block/pointed_dripstone_up_base block/pointed_dripstone_up_frustum block/pointed_dripstone_up_middle block/pointed_dripstone_up_tip
+=1.17	block/pointed_dripstone_up_tip_merge item/black_candle item/blue_candle item/brown_candle item/candle item/clock_00
+=1.17	item/clock_01 item/clock_02 item/clock_03 item/clock_04 item/clock_05 item/clock_06
+=1.17	item/clock_07 item/clock_08 item/clock_09 item/clock_10 item/clock_11 item/clock_12
+=1.17	item/clock_13 item/clock_14 item/clock_15 item/clock_16 item/clock_17 item/clock_18
+=1.17	item/clock_19 item/clock_20 item/clock_21 item/clock_22 item/clock_23 item/clock_24
+=1.17	item/clock_25 item/clock_26 item/clock_27 item/clock_28 item/clock_29 item/clock_30
+=1.17	item/clock_31 item/clock_32 item/clock_33 item/clock_34 item/clock_35 item/clock_36
+=1.17	item/clock_37 item/clock_38 item/clock_39 item/clock_40 item/clock_41 item/clock_42
+=1.17	item/clock_43 item/clock_44 item/clock_45 item/clock_46 item/clock_47 item/clock_48
+=1.17	item/clock_49 item/clock_50 item/clock_51 item/clock_52 item/clock_53 item/clock_54
+=1.17	item/clock_55 item/clock_56 item/clock_57 item/clock_58 item/clock_59 item/clock_60
+=1.17	item/clock_61 item/clock_62 item/clock_63 item/compass_00 item/compass_01 item/compass_02
+=1.17	item/compass_03 item/compass_04 item/compass_05 item/compass_06 item/compass_07 item/compass_08
+=1.17	item/compass_09 item/compass_10 item/compass_11 item/compass_12 item/compass_13 item/compass_14
+=1.17	item/compass_15 item/compass_16 item/compass_17 item/compass_18 item/compass_19 item/compass_20
+=1.17	item/compass_21 item/compass_22 item/compass_23 item/compass_24 item/compass_25 item/compass_26
+=1.17	item/compass_27 item/compass_28 item/compass_29 item/compass_30 item/compass_31 item/cyan_candle
+=1.17	item/gray_candle item/green_candle item/light_blue_candle item/light_gray_candle item/lime_candle item/magenta_candle
+=1.17	item/orange_candle item/pink_candle item/pointed_dripstone item/purple_candle item/red_candle item/white_candle
+=1.17	item/yellow_candle
+
+@20w49a	818705401f58ee4df2267bf97fa2e0fb6e78ce28 6419844 6880079 37ceb0574a2fcbb559a3aa0a19f6602bb670860f
+block/calibrated_sculk_sensor_top
+particle/vibration
+=1.17	block/sculk_sensor_bottom block/sculk_sensor_side block/sculk_sensor_tendril_active block/sculk_sensor_tendril_inactive block/sculk_sensor_top
+
+@20w51a
+=1.17	item/axolotl_bucket
+
+@21w03a	30d492744e5c282331958d2096cc8b39d8ec3145 5891705 6925885 774c0aac50f9cb593aad656de9799d6625eaccf1
+entity/squid/glow_squid
+entity/squid/squid
+particle/glow
+=1.17	block/glow_item_frame block/glow_lichen item/glow_ink_sac item/glow_item_frame
+
+@21w05a	225bda6c3721a464e9f772a1ca96db2d5df246b9 6492607 6492890 b1911f48a93c66efe9cc1f4c0b862313b4b6797f
+block/hanging_roots
+=1.17	block/azalea_leaves block/azalea_plant block/azalea_side block/azalea_top block/big_dripleaf_side block/big_dripleaf_stem
+=1.17	block/big_dripleaf_tip block/big_dripleaf_top block/exposed_cut_copper block/flowering_azalea_side block/flowering_azalea_top block/moss_block
+=1.17	block/oxidized_cut_copper block/rooted_dirt block/small_dripleaf_side block/small_dripleaf_top block/spore_blossom block/spore_blossom_base
+=1.17	block/weathered_cut_copper item/glow_berries
+
+@21w05b
+=1.17	block/exposed_copper block/oxidized_copper block/weathered_copper
+
+@21w06a
+=1.17	block/hanging_roots block/small_dripleaf_stem_bottom block/small_dripleaf_stem_top
+
+@21w07a	e6886725265257d34b5e0d0661632c61800bded3 6434099 6646635 ea13b11ad17e699b5f69dcaf331eed6feaefaba8
+block/blackstone
+block/coal_ore
+block/diamond_ore
+block/gold_ore
+block/iron_ore
+block/redstone_ore
+=1.17	block/cracked_polished_blackstone_bricks block/polished_blackstone_bricks
+
+@21w08a	3a008c012bd6bba29054701c7797493523660c57 6388887 6749539 57963b68acfc344f0c569cdda4faad2c876d3296
+block/coal_ore
+block/cobbled_deepslate
+block/deepslate
+block/deepslate_diamond_ore
+block/deepslate_gold_ore
+block/deepslate_iron_ore
+block/deepslate_lapis_ore
+block/deepslate_redstone_ore
+block/deepslate_top
+block/gold_ore
+block/iron_ore
+block/lapis_ore
+=1.17	block/blackstone block/chiseled_deepslate block/copper_ore block/deepslate_bricks block/deepslate_tiles block/emerald_ore
+=1.17	block/polished_deepslate block/redstone_ore block/smooth_basalt
+
+@21w10a	7840a9b8d9aeb480b16962c40a2ca3758893f00e 6416950 6753328 b1caea08c103b721b2ca2ac62f2db98e9621158c
+block/deepslate_copper_ore
+block/deepslate_lapis_ore
+block/gold_ore
+=1.17	block/coal_ore block/cobbled_deepslate block/cracked_deepslate_bricks block/cracked_deepslate_tiles block/deepslate block/deepslate_coal_ore
+=1.17	block/deepslate_diamond_ore block/deepslate_emerald_ore block/deepslate_gold_ore block/deepslate_iron_ore block/deepslate_redstone_ore block/deepslate_top
+=1.17	block/diamond_ore block/iron_ore item/spyglass item/spyglass_model
+
+@21w11a	07ad8b23e33d195fd897133c9c0e35d7fa1593eb 6346836 6347549 38dcd9c3b86540200f4ecfbab8f2cb8842bb97bd
+entity/villager/profession/librarian
+=1.17	block/cave_vines block/cave_vines_lit block/cave_vines_plant block/cave_vines_plant_lit block/gilded_blackstone block/grass_block_snow
+=1.17	block/lightning_rod_on block/pumpkin_top block/smoker_top item/jungle_door item/sugar_cane
+
+@21w13a	507be109a1902b7c3b30c1e900299344c7c0bee6 6321446 7036968 ae385d26d025c68864665526733cf2edc8e292bb
+entity/goat/goat
+item/light_00
+item/light_01
+item/light_02
+item/light_03
+item/light_04
+item/light_05
+item/light_06
+item/light_07
+item/light_08
+item/light_09
+item/light_10
+item/light_11
+item/light_12
+item/light_13
+item/light_14
+item/light_15
+
+@21w14a	4af7eb4770d3e708d287db3bf023d4bbc60465b0 6936216 6988329 3d3ac20fd4797608585604952205e9cd623b7119
+item/raw_copper
+item/raw_gold
+item/raw_iron
+
+@21w15a	749805abb797f201a76e2c6ad2e7ff6f790bb53c 6559631 6994502 65dfbfeb6de48a0e3529c99a4c0ce77b0d9b2ae3
+block/raw_copper_block
+block/raw_gold_block
+block/raw_iron_block
+item/raw_copper
+item/raw_gold
+item/raw_iron
+=1.17	block/deepslate_copper_ore block/deepslate_lapis_ore block/gold_ore block/lapis_ore
+
+@21w16a	f124f2aad604e88f27f010834d82c7af85506b6c 6692778 6919717 7f567c0bbcf733cb62edebea504a6c10ffddf4c6
+block/raw_gold_block
+block/raw_iron_block
+=1.17	item/raw_copper item/raw_gold item/raw_iron
+
+@21w17a
+=1.17	block/raw_copper_block block/raw_gold_block block/raw_iron_block
+
+@21w18a	f52cf94abf99911ca88c12f776bcf30c9b6f1617 6950707 7063922 e0c557f0f4eddf3144962c4910e9141f589c5b9a
+item/light_00
+item/light_01
+item/light_02
+item/light_03
+item/light_04
+item/light_05
+item/light_06
+item/light_07
+item/light_08
+item/light_09
+item/light_10
+item/light_11
+item/light_12
+item/light_13
+item/light_14
+item/light_15
+
+@21w20a
+=1.17	item/light_00 item/light_01 item/light_02 item/light_03 item/light_04 item/light_05
+=1.17	item/light_06 item/light_07 item/light_08 item/light_09 item/light_10 item/light_11
+=1.17	item/light_12 item/light_13 item/light_14 item/light_15
+
+@1.17-pre1	940af6eda421da56e3bf9c390df65ba713cc8f7f 6562394 6955273 82ae802ee239ec3f63a5c839aa874f33064301a9
+block/black_candle_lit
+block/blue_candle_lit
+block/brown_candle_lit
+block/cyan_candle_lit
+block/gray_candle_lit
+block/green_candle_lit
+block/light_blue_candle_lit
+block/light_gray_candle_lit
+block/lime_candle_lit
+block/magenta_candle_lit
+block/orange_candle_lit
+block/pink_candle_lit
+block/purple_candle_lit
+block/red_candle_lit
+block/white_candle_lit
+block/yellow_candle_lit
+=1.17	block/candle_lit block/potted_azalea_bush_plant block/potted_azalea_bush_side block/potted_azalea_bush_top block/potted_flowering_azalea_bush_plant block/potted_flowering_azalea_bush_side
+=1.17	block/potted_flowering_azalea_bush_top
+
+@1.17-pre2
+=1.17	block/flowering_azalea_leaves
+
+@1.17-pre3
+=1.17	block/black_candle_lit block/blue_candle_lit block/brown_candle_lit block/cyan_candle_lit block/gray_candle_lit block/green_candle_lit
+=1.17	block/light_blue_candle_lit block/light_gray_candle_lit block/lime_candle_lit block/magenta_candle_lit block/orange_candle_lit block/pink_candle_lit
+=1.17	block/purple_candle_lit block/red_candle_lit block/white_candle_lit block/yellow_candle_lit
+
+@1.17.1-pre1
+=1.18	item/spyglass_model
+
+@21w41a	dd353c98457702583b610552da47ff8eb57c602d 6383740 6384851 1ab875383dfff9c801a39efe6815808709a4f19b
+entity/wither/wither
+=1.18	block/cave_vines_plant block/cave_vines_plant_lit block/comparator_on item/acacia_door item/acacia_sign item/birch_door
+=1.18	item/birch_sign item/campfire item/crimson_sign item/dark_oak_door item/dark_oak_sign item/glow_item_frame
+=1.18	item/iron_door item/item_frame item/jungle_door item/jungle_sign item/oak_door item/oak_sign
+=1.18	item/soul_campfire item/spruce_door item/spruce_sign item/warped_sign
+
+@21w42a
+=1.18	item/music_disc_otherside
+
+@1.18-pre2	6b88f1734c80775f59416db3599c2a4333558ca4 6398506 6399167 0e1a170a9db8bee35e53f0d1ac56a8e102e50e71
+entity/minecart/minecart entity/minecart
+
+@1.18-pre5	561446f5e8345f0d77b56f7874ce8aa71cdb1c62 6554823 6855992 e6cfc30790ddafae56b9062132b85893697bf9eb
+block/dirt_path_side
+block/stripped_dark_oak_log
+entity/illager/evoker
+entity/illager/illusioner
+entity/illager/vindicator
+entity/parrot/parrot_blue
+entity/parrot/parrot_green
+entity/parrot/parrot_grey
+entity/parrot/parrot_red_blue
+entity/parrot/parrot_yellow_blue
+=1.18	block/barrel_bottom block/blue_stained_glass block/carrots_stage3 block/cartography_table_side1 block/cartography_table_side2 block/cartography_table_side3
+=1.18	block/cartography_table_top block/cocoa_stage0 block/cocoa_stage1 block/crimson_stem_top block/dark_oak_log_top block/glass_pane_top
+=1.18	block/iron_door_top block/lectern_base block/oak_door_top block/red_stained_glass block/spruce_planks block/warped_stem_top
+=1.18	item/beetroot_seeds item/melon_seeds
+
+@1.18-pre7
+=1.18	block/dirt_path_side block/stripped_dark_oak_log
+
+@22w11a	ae97182a5d2b1f1244c529d0a3b29b33c23ed49c 6542182 7249500 d19ab68031725a97801213b88381296b6134eb60
+block/mangrove_leaves
+block/sculk_shrieker_inner_top
+block/sculk_shrieker_side
+entity/tadpole/tadpole
+item/mangrove_boat
+=1.19	block/brewing_stand block/cocoa_stage2 block/end_portal_frame_side block/end_rod block/frogspawn block/mangrove_door_bottom
+=1.19	block/mangrove_door_top block/mangrove_log block/mangrove_log_top block/mangrove_planks block/mangrove_propagule block/mangrove_propagule_hanging
+=1.19	block/mangrove_roots_side block/mangrove_roots_top block/mangrove_trapdoor block/mud block/mud_bricks block/muddy_mangrove_roots_side
+=1.19	block/muddy_mangrove_roots_top block/mycelium_side block/ochre_froglight_side block/ochre_froglight_top block/packed_mud block/pearlescent_froglight_side
+=1.19	block/pearlescent_froglight_top block/sculk block/sculk_catalyst_bottom block/sculk_catalyst_side block/sculk_catalyst_side_bloom block/sculk_catalyst_top
+=1.19	block/sculk_catalyst_top_bloom block/sculk_shrieker_bottom block/sculk_shrieker_top block/sculk_vein block/smoker_bottom block/stripped_mangrove_log
+=1.19	block/stripped_mangrove_log_top block/verdant_froglight_side block/verdant_froglight_top item/mangrove_door item/mangrove_propagule item/mangrove_sign
+=1.19	item/tadpole_bucket
+
+@22w12a	9638f6997fd59545585242eadab1e5039356e77a 6566185 7399162 438e318bb24e940c5621e9cd626a6b7c90cab1d8
+entity/warden/warden
+item/acacia_boat
+item/acacia_chest_boat
+item/birch_boat
+item/birch_chest_boat
+item/dark_oak_boat
+item/dark_oak_chest_boat
+item/jungle_boat
+item/jungle_chest_boat
+item/mangrove_chest_boat
+item/oak_boat
+item/oak_chest_boat
+item/spruce_boat
+item/spruce_chest_boat
+mob_effect/darkness
+
+@22w13a	1156e606bb7272bb1972e3f2ee7c3a498e1bfb6c 6427202 6586599 7a3fbcf763356b467940d44e4fe240a2441109eb
+entity/allay/allay
+entity/warden/warden
+=1.19	block/reinforced_deepslate_bottom block/reinforced_deepslate_side block/reinforced_deepslate_top block/sculk_shrieker_can_summon_inner_top block/sculk_shrieker_inner_top
+
+@22w13oneblockatatime
+=1.14	block/brewing_stand block/cocoa_stage2 block/end_portal_frame_side block/end_rod block/mycelium_side block/smoker_bottom
+=1.14	item/acacia_boat item/birch_boat item/dark_oak_boat item/jungle_boat item/oak_boat item/spruce_boat
+
+@22w14a	1d186d967576d4e6043e5b1664da242c1b686a85 6431867 6591237 06da7a25ecced3d5c29418931511df67de00a459
+entity/allay/allay
+entity/warden/warden
+=1.19	item/echo_shard item/recovery_compass_00 item/recovery_compass_01 item/recovery_compass_02 item/recovery_compass_03 item/recovery_compass_04
+=1.19	item/recovery_compass_05 item/recovery_compass_06 item/recovery_compass_07 item/recovery_compass_08 item/recovery_compass_09 item/recovery_compass_10
+=1.19	item/recovery_compass_11 item/recovery_compass_12 item/recovery_compass_13 item/recovery_compass_14 item/recovery_compass_15 item/recovery_compass_16
+=1.19	item/recovery_compass_17 item/recovery_compass_18 item/recovery_compass_19 item/recovery_compass_20 item/recovery_compass_21 item/recovery_compass_22
+=1.19	item/recovery_compass_23 item/recovery_compass_24 item/recovery_compass_25 item/recovery_compass_26 item/recovery_compass_27 item/recovery_compass_28
+=1.19	item/recovery_compass_29 item/recovery_compass_30 item/recovery_compass_31
+
+@22w15a
+=1.19	block/mangrove_leaves block/sculk_shrieker_side item/acacia_boat item/acacia_chest_boat item/birch_boat item/birch_chest_boat
+=1.19	item/dark_oak_boat item/dark_oak_chest_boat item/jungle_boat item/jungle_chest_boat item/mangrove_boat item/mangrove_chest_boat
+=1.19	item/oak_boat item/oak_chest_boat item/spruce_boat item/spruce_chest_boat
+
+@22w16a	4e8f686a40481690d16b006bbe571f5fdbc54d05 7621394 7634949 940d4da55cb86d1c42b363a4bbaaad67e567f611
+painting/earth
+painting/fire
+painting/water
+painting/wind
+=1.19	item/disc_fragment_5 item/music_disc_5
+
+@22w17a	ec14ab7dbf0869bde3147b0700cb82b1a0b9b6d0 6634640 6836527 c438c55ce721bb5c7b25e4865ec06110868bafd0
+entity/illager/vindicator
+entity/iron_golem/iron_golem
+entity/tadpole/tadpole
+=1.19	block/brewing_stand_base block/piston_side block/piston_top block/piston_top_sticky item/goat_horn
+
+@22w42a	7294caf715c4994b7b26f349c823391afb25c495 6805097 7795961 112d0d50715e54685d5906c59c2280a0dd004c35
+block/bamboo_planks
+entity/camel/camel
+item/bamboo_chest_raft
+item/bamboo_raft
+=1.19.3	block/bamboo_door_bottom block/bamboo_door_top block/bamboo_fence block/bamboo_fence_gate block/bamboo_fence_gate_particle block/bamboo_fence_particle
+=1.19.3	block/bamboo_mosaic block/bamboo_trapdoor block/chiseled_bookshelf_side block/chiseled_bookshelf_top item/acacia_hanging_sign item/bamboo_door
+=1.19.3	item/bamboo_hanging_sign item/bamboo_sign item/birch_hanging_sign item/crimson_hanging_sign item/dark_oak_hanging_sign item/jungle_hanging_sign
+=1.19.3	item/mangrove_hanging_sign item/oak_hanging_sign item/spruce_hanging_sign item/warped_hanging_sign
+
+@22w45a	4868ad0188d9349ef58fdbea5bf9afc0f942c0b4 6845602 7659198 66ac06a8113704d525edba76b01ee9b9fd153e01
+block/bamboo_block_top
+block/stripped_bamboo_block_top
+entity/camel/camel
+entity/illager/vex
+entity/player/slim/alex
+=1.19.3	block/bamboo_block block/scaffolding_bottom block/scaffolding_side block/scaffolding_top block/stripped_bamboo_block item/bamboo_chest_raft
+=1.19.3	item/bamboo_raft
+
+@22w46a	fcb3e5462fb4cf29da933005ddac269dd31087ff 7448070 7720646 8fafcd7828306ed26b699c614c8430da35376516
+block/bamboo_block_top
+block/stripped_bamboo_block_top
+=1.19.3	block/bamboo_planks block/chiseled_bookshelf_empty block/chiseled_bookshelf_occupied
+
+@1.19.3-pre1	57a23e575a34f24aa84f3d54fbf4ddf9940a2c24 7254117 7254669 6b0a12cbe88089b717123da330131d0822009fdf
+entity/illager/vex
+
+@1.19.3-pre3
+=1.19.3	block/bamboo_block_top block/stripped_bamboo_block_top
+
+@23w03a	dd6cb06d65063769f7581ac2f5f800fe9531e28a 5556733 5563799 0aa11b6a5a06b3dc7aef0e948cf2e426ddb13242
+entity/horse/horse_skeleton
+entity/horse/horse_zombie
+
+@23w04a
+=1.19.4	item/coast_armor_trim_smithing_template item/dune_armor_trim_smithing_template item/eye_armor_trim_smithing_template item/netherite_upgrade_smithing_template item/rib_armor_trim_smithing_template item/sentry_armor_trim_smithing_template
+=1.19.4	item/snout_armor_trim_smithing_template item/spire_armor_trim_smithing_template item/tide_armor_trim_smithing_template item/vex_armor_trim_smithing_template item/ward_armor_trim_smithing_template item/wild_armor_trim_smithing_template
+
+@23w07a	7b424208f0aa7d386d9a527eeb4dd3d427477fec 5187198 6017253 fce17c5ad8a3b39e4710525be18baa5ab0b7cc00
+block/cherry_door_bottom
+block/cherry_door_top
+block/cherry_leaves
+block/cherry_sapling
+block/pink_petals
+entity/decorated_pot/decorated_pot_side
+entity/sniffer/sniffer
+item/cherry_chest_boat
+item/cherry_door
+=1.19.4	block/cherry_log block/cherry_log_top block/cherry_planks block/cherry_trapdoor block/pink_petals_stem block/stripped_cherry_log
+=1.19.4	block/stripped_cherry_log_top block/suspicious_sand_0 block/suspicious_sand_1 block/suspicious_sand_2 block/suspicious_sand_3 block/torchflower
+=1.19.4	block/torchflower_crop_stage0 block/torchflower_crop_stage1 item/brush item/cherry_boat item/cherry_hanging_sign item/cherry_sign
+=1.19.4	item/pink_petals item/torchflower_seeds
+
+@1.19.4-pre2
+=1.19.4	block/cherry_door_bottom block/cherry_door_top block/cherry_sapling block/pink_petals item/cherry_chest_boat item/cherry_door
+
+@1.19.4-pre4
+=1.19.4	block/cherry_leaves
+
+@23w12a	ae5c2b421148e263f81720a1d5d14fbc3db45f53 5081715 7043374 b797493c9b00fdbc26aa4f829266669b5c33de5d
+entity/decorated_pot/angler_pottery_pattern
+entity/decorated_pot/archer_pottery_pattern
+entity/decorated_pot/arms_up_pottery_pattern
+entity/decorated_pot/blade_pottery_pattern
+entity/decorated_pot/brewer_pottery_pattern
+entity/decorated_pot/burn_pottery_pattern
+entity/decorated_pot/danger_pottery_pattern
+entity/decorated_pot/explorer_pottery_pattern
+entity/decorated_pot/friend_pottery_pattern
+entity/decorated_pot/heart_pottery_pattern
+entity/decorated_pot/heartbreak_pottery_pattern
+entity/decorated_pot/howl_pottery_pattern
+entity/decorated_pot/miner_pottery_pattern
+entity/decorated_pot/mourner_pottery_pattern
+entity/decorated_pot/plenty_pottery_pattern
+entity/decorated_pot/prize_pottery_pattern
+entity/decorated_pot/sheaf_pottery_pattern
+entity/decorated_pot/shelter_pottery_pattern
+entity/decorated_pot/skull_pottery_pattern
+entity/decorated_pot/snort_pottery_pattern
+item/raiser_armor_trim_smithing_template
+item/wayfinder_armor_trim_smithing_template
+=1.20	block/calibrated_sculk_sensor_amethyst block/calibrated_sculk_sensor_input_side block/calibrated_sculk_sensor_top block/pitcher_crop_bottom block/pitcher_crop_bottom_stage_1 block/pitcher_crop_bottom_stage_2
+=1.20	block/pitcher_crop_bottom_stage_3 block/pitcher_crop_bottom_stage_4 block/pitcher_crop_side block/pitcher_crop_top block/pitcher_crop_top_stage_3 block/pitcher_crop_top_stage_4
+=1.20	block/suspicious_gravel_0 block/suspicious_gravel_1 block/suspicious_gravel_2 block/suspicious_gravel_3 item/dune_armor_trim_smithing_template item/host_armor_trim_smithing_template
+=1.20	item/pitcher_plant item/pitcher_pod item/sentry_armor_trim_smithing_template item/shaper_armor_trim_smithing_template item/silence_armor_trim_smithing_template item/sniffer_egg
+
+@23w13a
+=1.20	block/sniffer_egg_not_cracked_bottom block/sniffer_egg_not_cracked_east block/sniffer_egg_not_cracked_north block/sniffer_egg_not_cracked_south block/sniffer_egg_not_cracked_top block/sniffer_egg_not_cracked_west
+=1.20	block/sniffer_egg_slightly_cracked_bottom block/sniffer_egg_slightly_cracked_east block/sniffer_egg_slightly_cracked_north block/sniffer_egg_slightly_cracked_south block/sniffer_egg_slightly_cracked_top block/sniffer_egg_slightly_cracked_west
+=1.20	block/sniffer_egg_very_cracked_bottom block/sniffer_egg_very_cracked_east block/sniffer_egg_very_cracked_north block/sniffer_egg_very_cracked_south block/sniffer_egg_very_cracked_top block/sniffer_egg_very_cracked_west
+=1.20	item/raiser_armor_trim_smithing_template item/wayfinder_armor_trim_smithing_template
+
+@23w13a_or_b	8ebf103ef3c48ff40d4d002f44c5f7bc5d90e7e2 7927161 7927924 b057052939af6e7f1e6706df462796f8da234dee
+entity/minecart/minecart entity/minecart
+
+@23w14a	ed6e937ba9966c09b65a7d22016f25149542774e 5045154 7180578 0255e354af70d9d50c3f55d91d652d3f64bca939
+entity/camel/camel
+entity/horse/donkey
+entity/horse/horse_black
+entity/horse/horse_brown
+entity/horse/horse_chestnut
+entity/horse/horse_creamy
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+entity/horse/horse_skeleton
+entity/horse/horse_white
+entity/horse/horse_zombie
+entity/horse/mule
+entity/illager/illusioner
+entity/zombie/drowned
+mob_effect/slowness
+=1.20	block/purple_glazed_terracotta
+
+@23w16a
+=1.20	item/angler_pottery_sherd item/archer_pottery_sherd item/arms_up_pottery_sherd item/blade_pottery_sherd item/brewer_pottery_sherd item/burn_pottery_sherd
+=1.20	item/danger_pottery_sherd item/explorer_pottery_sherd item/friend_pottery_sherd item/heart_pottery_sherd item/heartbreak_pottery_sherd item/howl_pottery_sherd
+=1.20	item/miner_pottery_sherd item/mourner_pottery_sherd item/plenty_pottery_sherd item/prize_pottery_sherd item/sheaf_pottery_sherd item/shelter_pottery_sherd
+=1.20	item/skull_pottery_sherd item/snort_pottery_sherd
+
+@23w17a
+=1.20	item/music_disc_relic
+
+@23w31a	ca51bf36913a7333c055096a52a3a96fbdb11813 5394907 5564843 932b9871bb2e578ebe89f4cae312de78fea1c424
+entity/slime/magmacube
+item/pink_petals
+=1.20.3	block/bamboo_fence_gate entity/sheep/sheep entity/sheep/sheep_wool
+
+@23w42a	f187037d38f503ede8c593521b4ea33ce27d2373 5467246 5814762 1fde4b935e99331343416aafe73a9d64e3ae88d0
+block/crafter_bottom
+block/crafter_east
+block/crafter_east_crafting
+block/crafter_east_triggered
+block/crafter_north
+block/crafter_north_crafting
+block/crafter_south
+block/crafter_south_triggered
+block/crafter_west
+block/crafter_west_crafting
+block/crafter_west_triggered
+=1.20.3	block/crafter_top block/crafter_top_crafting block/crafter_top_triggered
+
+@23w43a	dcb8011ca231f2810d5e713b7683f3551a5420a2 6821070 7379349 ddcb87dd3eea8c231aa7ec451dd0a433e2fd024a
+block/copper_door_bottom
+block/copper_door_top
+block/copper_trapdoor
+block/crafter_bottom
+block/crafter_east
+block/crafter_east_crafting
+block/crafter_east_triggered
+block/crafter_north
+block/crafter_north_crafting
+block/crafter_south
+block/crafter_south_triggered
+block/crafter_west
+block/crafter_west_crafting
+block/crafter_west_triggered
+block/exposed_copper_door_bottom
+block/exposed_copper_door_top
+block/exposed_copper_trapdoor
+block/oxidized_copper_door_bottom
+block/oxidized_copper_door_top
+block/oxidized_copper_trapdoor
+block/tuff_bricks
+block/weathered_copper_door_bottom
+block/weathered_copper_door_top
+block/weathered_copper_trapdoor
+item/copper_door
+item/exposed_copper_door
+item/oxidized_copper_door
+item/weathered_copper_door
+=1.20.3	block/chiseled_copper block/chiseled_tuff block/chiseled_tuff_bricks block/chiseled_tuff_bricks_top block/chiseled_tuff_top block/copper_bulb
+=1.20.3	block/copper_bulb_lit block/copper_bulb_lit_powered block/copper_bulb_powered block/copper_grate block/exposed_chiseled_copper block/exposed_copper_bulb
+=1.20.3	block/exposed_copper_bulb_lit block/exposed_copper_bulb_lit_powered block/exposed_copper_bulb_powered block/exposed_copper_grate block/oxidized_chiseled_copper block/oxidized_copper_bulb
+=1.20.3	block/oxidized_copper_bulb_lit block/oxidized_copper_bulb_lit_powered block/oxidized_copper_bulb_powered block/oxidized_copper_grate block/polished_tuff block/weathered_chiseled_copper
+=1.20.3	block/weathered_copper_bulb block/weathered_copper_bulb_lit block/weathered_copper_bulb_lit_powered block/weathered_copper_bulb_powered block/weathered_copper_grate
+
+@23w44a	678129d53a4eda1fef19d0ce362eb12b53bf2ea3 5418842 5701425 65c65aeea02c050709229f63eb63cbf2966934e3
+block/copper_door_bottom
+block/exposed_copper_door_bottom
+block/oxidized_copper_door_bottom
+block/tuff_bricks
+block/weathered_copper_door_bottom
+=1.20.3	block/copper_door_top block/copper_trapdoor block/exposed_copper_door_top block/exposed_copper_trapdoor block/oxidized_copper_door_top block/oxidized_copper_trapdoor
+=1.20.3	block/weathered_copper_door_top block/weathered_copper_trapdoor item/copper_door item/exposed_copper_door item/oxidized_copper_door item/weathered_copper_door
+
+@23w45a	265ca2072f7c3a9e0dae8c4abe223431089d9980 5773317 5774361 398c7aaaaf5d649fc24b63534c35d07d15cad787
+entity/breeze/breeze
+entity/breeze/breeze_wind
+=1.20.3	block/trial_spawner_bottom block/trial_spawner_side_active block/trial_spawner_side_inactive block/trial_spawner_top_active block/trial_spawner_top_ejecting_reward block/trial_spawner_top_inactive
+=1.20.3	item/trial_key
+
+@23w46a
+=1.20.3	block/crafter_bottom block/crafter_east block/crafter_east_crafting block/crafter_east_triggered block/crafter_north block/crafter_north_crafting
+=1.20.3	block/crafter_south block/crafter_south_triggered block/crafter_west block/crafter_west_crafting block/crafter_west_triggered block/tuff_bricks
+
+@1.20.3-pre3
+=1.20.3	block/copper_door_bottom block/exposed_copper_door_bottom block/oxidized_copper_door_bottom block/weathered_copper_door_bottom
+
+@23w51a	c54391b4de6db1b63f880d2fc4439df89798adf3 5447879 5969355 49894e3077dc7223bc67188ba0bbbbd908078897
+entity/armadillo/armadillo entity/armadillo
+entity/breeze/breeze
+entity/breeze/breeze_eyes
+item/armadillo_scute
+item/wolf_armor
+=1.13	item/turtle_scute
+
+@24w03a	723cca5ce4684d04a259a7860a41e75856a5c08a 5368382 5833847 8382821e4e36461f80fbacbfb7f6d9afc99abb5f
+entity/armadillo/armadillo entity/armadillo
+entity/breeze/breeze
+entity/wolf/wolf_collar
+item/wolf_armor
+=1.20.5	item/armadillo_scute
+
+@24w05a	314fbbdb6a7872889d7b8cc673bd43c2d64604b1 5624410 5979204 6d1e81cf19f0acd7d34223b8ebdd468aed8be68e
+block/vault_bottom
+block/vault_front_ejecting
+block/vault_front_off
+block/vault_front_on
+block/vault_side_off
+block/vault_side_on
+block/vault_top_ejecting
+=1.20.5	item/trial_key
+
+@24w06a	ad812400b80dc4785154cc82fe60ef810ccc1c51 6858811 7187507 4849eddc84f77b61a30a9a3ea7aaf21bbd4f5b4d
+block/vault_bottom
+block/vault_front_ejecting
+block/vault_front_off
+block/vault_front_on
+block/vault_side_off
+block/vault_side_on
+block/vault_top_ejecting
+=1.20.5	item/wind_charge
+
+@24w07a	246ccdb05eb41e0aadd6d77c04a88552a6bf3d8a 6578753 6581316 96bedf744d9108baf4bc823c02023e610f001ce6
+entity/skeleton/bogged
+entity/skeleton/bogged_overlay
+
+@24w09a	4544bfaa1bc97e8aa7aeefc7fba7ecd1d0bb030d 6706922 7559065 1dfd35cb03bbf2abdb3bccd6f610b37d6e62392c
+block/vault_bottom
+block/vault_front_ejecting
+block/vault_front_off
+block/vault_front_on
+block/vault_side_off
+block/vault_side_on
+block/vault_top
+block/vault_top_ejecting
+entity/skeleton/bogged
+entity/skeleton/bogged_overlay
+=1.20.5	item/wolf_armor item/wolf_armor_overlay
+
+@24w10a	099bf3a8ad10d4a4ca8acc3f7347458ed7db16ec 7346077 7346434 3ce6d793d8f1833b1b7fa43af65aa73883ceae75
+block/vault_front_off
+
+@24w11a	4e969a3079409732a39aa722ea61d03876c41367 5951341 5960025 344eb15688f3844c1b981ff09e73e284cc407de5
+entity/decorated_pot/flow_pottery_pattern
+entity/decorated_pot/guster_pottery_pattern
+entity/decorated_pot/scrape_pottery_pattern
+=1.20.5	block/heavy_core item/bolt_armor_trim_smithing_template item/breeze_rod item/flow_armor_trim_smithing_template item/flow_banner_pattern item/flow_pottery_sherd
+=1.20.5	item/guster_banner_pattern item/guster_pottery_sherd item/mace item/scrape_pottery_sherd
+
+@24w12a	7670c61bac7bbf1bb734233e434d367d3d232067 7445891 7452941 fa59849926cd96d0e96d91728ff8e52b254913b2
+map/decorations/blue_marker
+map/decorations/desert_village
+map/decorations/plains_village
+map/decorations/player_off_limits
+map/decorations/player_off_map
+map/decorations/red_marker
+map/decorations/red_x
+map/decorations/savanna_village
+map/decorations/snowy_village
+map/decorations/swamp_hut
+map/decorations/taiga_village
+map/decorations/target_point
+map/decorations/target_x
+map/decorations/trial_chambers
+=Beta 1.7.3	map/decorations/player
+
+@24w13a	a54dff40ae8a065acd180e518a16c576ecf2972a 5584906 7200218 5726438b2b4b1a3ff2bc0b779e31d5098ddc99cb
+block/trial_spawner_side_active_ominous
+block/trial_spawner_side_inactive_ominous
+block/trial_spawner_top_active_ominous
+block/trial_spawner_top_ejecting_reward_ominous
+block/trial_spawner_top_inactive_ominous
+block/vault_front_ejecting
+block/vault_front_ejecting_ominous
+block/vault_front_off
+block/vault_front_off_ominous
+block/vault_front_on
+block/vault_front_on_ominous
+block/vault_side_off
+block/vault_side_off_ominous
+mob_effect/infested
+mob_effect/oozing
+mob_effect/raid_omen
+mob_effect/trial_omen
+mob_effect/weaving
+mob_effect/wind_charged
+=1.20.5	block/vault_bottom block/vault_bottom_ominous block/vault_side_on block/vault_side_on_ominous block/vault_top block/vault_top_ejecting
+=1.20.5	block/vault_top_ejecting_ominous block/vault_top_ominous item/ominous_bottle item/ominous_trial_key
+=19w08b	mob_effect/bad_omen
+
+@24w14potato
+=24w09a	block/vault_bottom block/vault_front_ejecting block/vault_front_on block/vault_side_off block/vault_side_on block/vault_top
+=24w09a	block/vault_top_ejecting
+=24w10a	block/vault_front_off
+
+@1.20.5-pre1	5d4591f3433e4f1ed7f02ef04e6e26dc9fe52bf3 6381461 6381891 f99abef0b0a0764db96c5b78570509a6b5782a3e
+mob_effect/raid_omen
+=1.20.5	block/trial_spawner_side_active block/trial_spawner_side_active_ominous block/trial_spawner_side_inactive block/trial_spawner_side_inactive_ominous block/trial_spawner_top_active block/trial_spawner_top_active_ominous
+=1.20.5	block/trial_spawner_top_ejecting_reward block/trial_spawner_top_ejecting_reward_ominous block/trial_spawner_top_inactive block/trial_spawner_top_inactive_ominous block/vault_front_ejecting block/vault_front_ejecting_ominous
+=1.20.5	block/vault_front_off block/vault_front_off_ominous block/vault_front_on block/vault_front_on_ominous block/vault_side_off block/vault_side_off_ominous
+
+@24w18a	96a3d9cf921ac4e9f804b59562b27d2635e3b3e6 6399801 7098106 990289b1f6ba62282fffb7f5aa7d8141dafe5926
+mob_effect/bad_omen
+painting/backyard
+painting/baroque
+painting/bouquet
+painting/cavebird
+painting/changing
+painting/cotan
+painting/endboss
+painting/finding
+painting/humble
+painting/lowmist
+painting/meditative
+painting/orb
+painting/owlemons
+painting/passage
+painting/pond
+painting/prairie_ride
+painting/sunflowers
+painting/tides
+painting/unpacked
+=1.21	item/music_disc_creator item/music_disc_creator_music_box item/music_disc_precipice
+
+@24w19a
+=1.21	block/trial_spawner_side_active block/trial_spawner_side_inactive block/trial_spawner_top_active block/trial_spawner_top_active_ominous block/trial_spawner_top_ejecting_reward block/trial_spawner_top_ejecting_reward_ominous
+=1.21	block/trial_spawner_top_inactive
+
+@1.21-pre2
+=1.21	block/trial_spawner_bottom
+
+@24w33a	376d3cee0b5043b11163dfac67f0a6197c3e97bc 7421249 7421534 35f3d69885ac1eb9c355d545981d3e457b3cbcdb
+entity/projectiles/arrow
+=1.21.2	block/redstone_torch item/bordure_indented_banner_pattern item/bundle item/bundle_open_back item/bundle_open_front item/creeper_banner_pattern
+=1.21.2	item/field_masoned_banner_pattern item/flow_banner_pattern item/flower_banner_pattern item/globe_banner_pattern item/guster_banner_pattern item/mojang_banner_pattern
+=1.21.2	item/piglin_banner_pattern item/skull_banner_pattern
+
+@24w36a	28ff7dc5f3a5e1759bfc4e05eab3590b23c30c6f 7676151 7676606 4df2d7eee330d403560a6f57f37a0dc9bc9b307b
+entity/equipment/llama_body/trader_llama
+
+@24w38a
+=1.21.2	item/black_bundle item/black_bundle_open_back item/black_bundle_open_front item/blue_bundle item/blue_bundle_open_back item/blue_bundle_open_front
+=1.21.2	item/brown_bundle item/brown_bundle_open_back item/brown_bundle_open_front item/cyan_bundle item/cyan_bundle_open_back item/cyan_bundle_open_front
+=1.21.2	item/gray_bundle item/gray_bundle_open_back item/gray_bundle_open_front item/green_bundle item/green_bundle_open_back item/green_bundle_open_front
+=1.21.2	item/light_blue_bundle item/light_blue_bundle_open_back item/light_blue_bundle_open_front item/light_gray_bundle item/light_gray_bundle_open_back item/light_gray_bundle_open_front
+=1.21.2	item/lime_bundle item/lime_bundle_open_back item/lime_bundle_open_front item/magenta_bundle item/magenta_bundle_open_back item/magenta_bundle_open_front
+=1.21.2	item/orange_bundle item/orange_bundle_open_back item/orange_bundle_open_front item/pink_bundle item/pink_bundle_open_back item/pink_bundle_open_front
+=1.21.2	item/purple_bundle item/purple_bundle_open_back item/purple_bundle_open_front item/red_bundle item/red_bundle_open_back item/red_bundle_open_front
+=1.21.2	item/white_bundle item/white_bundle_open_back item/white_bundle_open_front item/yellow_bundle item/yellow_bundle_open_back item/yellow_bundle_open_front
+
+@24w40a	de5a7e4450b63ffa0a488f8e86f368f26e69aaeb 7080688 7081956 00d5a40e5fb09e43fe7285eaef176a445878c4bc
+entity/creaking/creaking
+=1.21.2	block/creaking_heart block/creaking_heart_top block/pale_hanging_moss block/pale_hanging_moss_tip block/pale_moss_block block/pale_moss_carpet
+=1.21.2	block/pale_moss_carpet_side_small block/pale_moss_carpet_side_tall block/pale_oak_door_bottom block/pale_oak_door_top block/pale_oak_leaves block/pale_oak_log
+=1.21.2	block/pale_oak_log_top block/pale_oak_planks block/pale_oak_sapling block/pale_oak_trapdoor block/stripped_pale_oak_log block/stripped_pale_oak_log_top
+=1.21.2	item/pale_oak_boat item/pale_oak_chest_boat item/pale_oak_door item/pale_oak_hanging_sign item/pale_oak_sign
+
+@24w44a	aee14fb6019ac3460574eaecdad3b66a96dfd6e6 8117117 9136070 4b0c41172db282e29380bbe2f2c43fb190c1478c
+block/chiseled_resin_bricks
+entity/slime/magmacube
+=1.21.4	block/chiseled_nether_bricks block/closed_eyeblossom block/cracked_nether_bricks block/creaking_heart_top block/nether_bricks block/open_eyeblossom
+=1.21.4	block/open_eyeblossom_emissive block/red_nether_bricks block/resin_block block/resin_bricks block/resin_clump item/pale_oak_chest_boat
+=1.21.4	item/pale_oak_hanging_sign item/pale_oak_sign item/resin_brick item/resin_clump
+
+@24w45a
+=1.21.4	item/elytra_broken
+
+@24w46a
+=1.21.4	block/chiseled_resin_bricks block/exposed_copper_bulb_lit_powered item/black_bundle_open_front item/blue_bundle_open_front item/brown_bundle_open_front item/bundle_open_front
+=1.21.4	item/cyan_bundle_open_front item/gray_bundle_open_front item/green_bundle_open_front item/light_blue_bundle_open_front item/light_gray_bundle_open_front item/lime_bundle_open_front
+=1.21.4	item/magenta_bundle_open_front item/orange_bundle_open_front item/pink_bundle_open_front item/purple_bundle_open_front item/red_bundle_open_front item/white_bundle_open_front
+=1.21.4	item/yellow_bundle_open_front
+
+@25w02a	5dc770c10d3769f9f3437a2bd7029b10b9c0d780 9155244 9427651 02d836f8a797414730cc9af13496038216bde87b
+block/leaf_litter
+item/wildflowers
+=1.21.5	block/creaking_heart_awake block/creaking_heart_dormant block/creaking_heart_top_awake block/creaking_heart_top_dormant block/wildflowers block/wildflowers_stem
+
+@25w03a	9acca901e3564a91250b941cd2c55a55d0b71bca 7598645 8337018 2d51ab1244f4e6c5b168ac6a676502e00fb85fdd
+block/test_block_accept
+block/test_block_fail
+block/test_block_log
+block/test_block_start
+block/test_instance_block
+entity/camel/camel
+entity/horse/horse_black
+entity/horse/horse_brown
+entity/horse/horse_chestnut
+entity/horse/horse_creamy
+entity/horse/horse_darkbrown
+entity/horse/horse_gray
+entity/horse/horse_skeleton
+entity/horse/horse_white
+entity/horse/horse_zombie
+
+@25w05a
+=1.21.5	block/bush block/firefly_bush block/firefly_bush_emissive item/firefly_bush
+
+@25w06a
+=1.21.5	block/cactus_flower block/short_dry_grass block/tall_dry_grass item/blue_egg item/brown_egg item/wildflowers
+
+@25w08a	e8340a01da734194c35fd35fbfa93e5bb96627b1 8952023 9175048 ac23262c19d2e3fc1fc6f2f4e08079fdd04168e2
+item/allay_spawn_egg
+item/armadillo_spawn_egg
+item/axolotl_spawn_egg
+item/bat_spawn_egg
+item/bee_spawn_egg
+item/blaze_spawn_egg
+item/bogged_spawn_egg
+item/breeze_spawn_egg
+item/camel_spawn_egg
+item/cat_spawn_egg
+item/cave_spider_spawn_egg
+item/chicken_spawn_egg
+item/cod_spawn_egg
+item/cow_spawn_egg
+item/creaking_spawn_egg
+item/creeper_spawn_egg
+item/dolphin_spawn_egg
+item/donkey_spawn_egg
+item/drowned_spawn_egg
+item/elder_guardian_spawn_egg
+item/ender_dragon_spawn_egg
+item/enderman_spawn_egg
+item/endermite_spawn_egg
+item/evoker_spawn_egg
+item/fox_spawn_egg
+item/frog_spawn_egg
+item/ghast_spawn_egg
+item/glow_squid_spawn_egg
+item/goat_spawn_egg
+item/guardian_spawn_egg
+item/hoglin_spawn_egg
+item/horse_spawn_egg
+item/husk_spawn_egg
+item/iron_golem_spawn_egg
+item/llama_spawn_egg
+item/magma_cube_spawn_egg
+item/mooshroom_spawn_egg
+item/mule_spawn_egg
+item/ocelot_spawn_egg
+item/panda_spawn_egg
+item/parrot_spawn_egg
+item/phantom_spawn_egg
+item/pig_spawn_egg
+item/piglin_brute_spawn_egg
+item/piglin_spawn_egg
+item/pillager_spawn_egg
+item/polar_bear_spawn_egg
+item/pufferfish_spawn_egg
+item/rabbit_spawn_egg
+item/ravager_spawn_egg
+item/salmon_spawn_egg
+item/sheep_spawn_egg
+item/shulker_spawn_egg
+item/silverfish_spawn_egg
+item/skeleton_horse_spawn_egg
+item/skeleton_spawn_egg
+item/slime_spawn_egg
+item/sniffer_spawn_egg
+item/snow_golem_spawn_egg
+item/spider_spawn_egg
+item/squid_spawn_egg
+item/stray_spawn_egg
+item/strider_spawn_egg
+item/tadpole_spawn_egg
+item/trader_llama_spawn_egg
+item/tropical_fish_spawn_egg
+item/turtle_spawn_egg
+item/vex_spawn_egg
+item/villager_spawn_egg
+item/vindicator_spawn_egg
+item/wandering_trader_spawn_egg
+item/warden_spawn_egg
+item/witch_spawn_egg
+item/wither_skeleton_spawn_egg
+item/wither_spawn_egg
+item/wolf_spawn_egg
+item/zoglin_spawn_egg
+item/zombie_horse_spawn_egg
+item/zombie_spawn_egg
+item/zombie_villager_spawn_egg
+item/zombified_piglin_spawn_egg
+=1.21.5	block/leaf_litter entity/sheep/sheep_wool_undercoat item/leaf_litter
+
+@25w10a
+=1.21.5	block/test_block_accept block/test_block_fail block/test_block_log block/test_block_start block/test_instance_block entity/sheep/sheep_wool
+
+@25w15a	a12b375db4d067af9653557e7e3c8a61fa1016c5 8056739 8402822 1f1c96b9a7c9b03447ff999e81967b1b72d362d8
+entity/ghast/ghast
+entity/ghast/ghast_shooting
+entity/ghast/happy_ghast
+entity/ghast/happy_ghast_baby
+item/blaze_spawn_egg
+item/breeze_spawn_egg
+item/happy_ghast_spawn_egg
+item/mooshroom_spawn_egg
+item/pale_oak_chest_boat
+=1.21.6	block/dried_ghast_hydration_0_bottom block/dried_ghast_hydration_0_east block/dried_ghast_hydration_0_north block/dried_ghast_hydration_0_south block/dried_ghast_hydration_0_tentacles block/dried_ghast_hydration_0_top
+=1.21.6	block/dried_ghast_hydration_0_west block/dried_ghast_hydration_1_bottom block/dried_ghast_hydration_1_east block/dried_ghast_hydration_1_north block/dried_ghast_hydration_1_south block/dried_ghast_hydration_1_tentacles
+=1.21.6	block/dried_ghast_hydration_1_top block/dried_ghast_hydration_1_west block/dried_ghast_hydration_2_bottom block/dried_ghast_hydration_2_east block/dried_ghast_hydration_2_north block/dried_ghast_hydration_2_south
+=1.21.6	block/dried_ghast_hydration_2_tentacles block/dried_ghast_hydration_2_top block/dried_ghast_hydration_2_west block/dried_ghast_hydration_3_bottom block/dried_ghast_hydration_3_east block/dried_ghast_hydration_3_north
+=1.21.6	block/dried_ghast_hydration_3_south block/dried_ghast_hydration_3_tentacles block/dried_ghast_hydration_3_top block/dried_ghast_hydration_3_west item/black_harness item/blue_harness
+=1.21.6	item/brown_harness item/cyan_harness item/gray_harness item/green_harness item/light_blue_harness item/light_gray_harness
+=1.21.6	item/lime_harness item/magenta_harness item/orange_harness item/pink_harness item/purple_harness item/red_harness
+=1.21.6	item/white_harness item/yellow_harness
+
+@25w20a
+=1.21.6	item/music_disc_tears item/pale_oak_boat item/pale_oak_chest_boat
+
+@1.21.7-rc1	fe914f4f60698ca4e494af61b24a94ed1b341a63 10068513 10070126 8879732af3bce28af8a6d26c9a8b19b9b4bb1d8d
+painting/dennis
+=1.21.9	item/music_disc_lava_chicken
+
+@25w31a	998d0e6b83cc23a67c0bf3021f469619c1009c30 9343757 9344044 b35182e29fac99026d840c8b97aec6cec19fcda9
+item/copper_golem_spawn_egg
+=1.21.9	block/acacia_shelf block/bamboo_shelf block/birch_shelf block/cherry_shelf block/crimson_shelf block/dark_oak_shelf
+=1.21.9	block/exposed_lightning_rod block/jungle_shelf block/mangrove_shelf block/oak_shelf block/oxidized_lightning_rod block/pale_oak_shelf
+=1.21.9	block/spruce_shelf block/warped_shelf block/weathered_lightning_rod item/black_dye item/blue_dye item/brown_dye
+=1.21.9	item/copper_axe item/copper_boots item/copper_chestplate item/copper_helmet item/copper_hoe item/copper_horse_armor
+=1.21.9	item/copper_leggings item/copper_nugget item/copper_pickaxe item/copper_shovel item/copper_sword item/cyan_dye
+=1.21.9	item/gray_dye item/green_dye item/light_blue_dye item/light_gray_dye item/lime_dye item/magenta_dye
+=1.21.9	item/orange_dye item/pink_dye item/purple_dye item/red_dye item/white_dye item/yellow_dye
+
+@25w32a	b651f5d4749fa3439a7766d1615472ec9c1f2a06 7989436 9227325 0a312f78f52597b6d9d479a2ece53caf3dd38a9d
+block/copper_lantern
+block/copper_torch
+block/exposed_copper_lantern
+block/oxidized_copper_lantern
+block/weathered_copper_bars
+block/weathered_copper_lantern
+item/copper_lantern
+item/exposed_copper_lantern
+item/oxidized_copper_lantern
+item/weathered_copper_lantern
+=1.21.9	block/copper_bars block/copper_chain block/exposed_copper_bars block/exposed_copper_chain block/oxidized_copper_bars block/oxidized_copper_chain
+=1.21.9	block/weathered_copper_chain item/copper_chain item/exposed_copper_chain item/oxidized_copper_chain item/weathered_copper_chain
+
+@25w35a
+=1.21.9	block/iron_chain item/iron_chain
+
+@25w36a
+=1.21.9	block/copper_lantern block/copper_torch block/exposed_copper_lantern block/oxidized_copper_lantern block/weathered_copper_bars block/weathered_copper_lantern
+=1.21.9	item/copper_lantern item/exposed_copper_lantern item/oxidized_copper_lantern item/weathered_copper_lantern
+
+@25w41a	506f7c3162e0e19f4fd915268374379f35ea2591 8700123 10454142 55cdcb072ee655f2da17af5b1f015f89a180f22a
+entity/horse/horse_zombie
+entity/nautilus/nautilus_baby
+item/copper_spear_in_hand
+item/diamond_spear_in_hand
+item/golden_spear_in_hand
+item/iron_spear_in_hand
+item/nautilus_spawn_egg
+item/netherite_spear_in_hand
+item/stone_spear_in_hand
+item/wooden_spear_in_hand
+item/zombie_nautilus_spawn_egg
+mob_effect/breath_of_the_nautilus
+=1.21.11	item/copper_nautilus_armor item/copper_spear item/diamond_nautilus_armor item/diamond_spear item/golden_nautilus_armor item/golden_spear
+=1.21.11	item/iron_nautilus_armor item/iron_spear item/netherite_nautilus_armor item/netherite_spear item/stone_spear item/wooden_spear
+
+@25w43a
+=1.21.11	item/copper_spear_in_hand item/diamond_spear_in_hand item/golden_spear_in_hand item/iron_spear_in_hand item/netherite_spear_in_hand item/stone_spear_in_hand
+=1.21.11	item/wooden_spear_in_hand
+
+@25w44a	839501bddfec06cafdf010d8bb8619a57dcb4fd0 8630391 8777410 7540aa63f9eea50219181815f667d62435d8f67b
+item/camel_husk_spawn_egg
+item/parched_spawn_egg
+item/zombie_horse_spawn_egg
+
+@25w45a
+=1.21.11	item/netherite_horse_armor
+
+@1.21.11-pre1	e9b472f991278db704df8ce3eb803af57f26ed07 8708622 8754981 e1b7db7e1deb35c301d27c21aa6addfc1548bc30
+entity/horse/horse_zombie
+entity/nautilus/nautilus_baby
+=1.21.11	item/leather_horse_armor item/leather_horse_armor_overlay
+
+@26.1-snapshot-2	2443ba7d3c92457e00e75a4363a601461ebd3ed4 10685031 11149705 c7e52f418b5290e2d69e7121035ea861d25ec145
+entity/bat/bat
+entity/beacon/beacon_beam
+entity/blaze/blaze
+entity/cat/cat_all_black_baby
+entity/cat/cat_black_baby
+entity/cat/cat_british_shorthair_baby
+entity/cat/cat_calico_baby
+entity/cat/cat_jellie_baby
+entity/cat/cat_persian_baby
+entity/cat/cat_ragdoll_baby
+entity/cat/cat_red_baby
+entity/cat/cat_siamese_baby
+entity/cat/cat_tabby_baby
+entity/cat/cat_white_baby
+entity/cat/ocelot_baby
+entity/chicken/chicken_cold
+entity/chicken/chicken_cold_baby
+entity/chicken/chicken_temperate
+entity/chicken/chicken_temperate_baby
+entity/chicken/chicken_warm
+entity/chicken/chicken_warm_baby
+entity/cow/cow_cold_baby
+entity/cow/cow_temperate_baby
+entity/cow/cow_warm_baby
+entity/cow/mooshroom_brown_baby
+entity/cow/mooshroom_red_baby
+entity/dolphin/dolphin
+entity/end_portal/end_gateway_beam
+entity/experience/experience_orb
+entity/guardian/guardian
+entity/guardian/guardian_beam
+entity/guardian/guardian_elder
+entity/phantom/phantom
+entity/phantom/phantom_eyes
+entity/pig/pig_cold_baby
+entity/pig/pig_temperate
+entity/pig/pig_temperate_baby
+entity/pig/pig_warm_baby
+entity/rabbit/rabbit_black_baby
+entity/rabbit/rabbit_brown_baby
+entity/rabbit/rabbit_caerbannog_baby
+entity/rabbit/rabbit_gold_baby
+entity/rabbit/rabbit_salt_baby
+entity/rabbit/rabbit_toast_baby
+entity/rabbit/rabbit_white_baby
+entity/rabbit/rabbit_white_splotched_baby
+entity/sheep/sheep_baby
+entity/sheep/sheep_wool_baby
+entity/silverfish/silverfish
+entity/snow_golem/snow_golem
+entity/spider/spider_eyes
+entity/turtle/turtle
+entity/wandering_trader/wandering_trader
+entity/witch/witch
+entity/wolf/wolf_angry_baby
+entity/wolf/wolf_ashen_angry_baby
+entity/wolf/wolf_ashen_baby
+entity/wolf/wolf_ashen_tame_baby
+entity/wolf/wolf_baby
+entity/wolf/wolf_black_angry_baby
+entity/wolf/wolf_black_baby
+entity/wolf/wolf_black_tame_baby
+entity/wolf/wolf_chestnut_angry_baby
+entity/wolf/wolf_chestnut_baby
+entity/wolf/wolf_chestnut_tame_baby
+entity/wolf/wolf_rusty_angry_baby
+entity/wolf/wolf_rusty_baby
+entity/wolf/wolf_rusty_tame_baby
+entity/wolf/wolf_snowy_angry_baby
+entity/wolf/wolf_snowy_baby
+entity/wolf/wolf_snowy_tame_baby
+entity/wolf/wolf_spotted_angry_baby
+entity/wolf/wolf_spotted_baby
+entity/wolf/wolf_spotted_tame_baby
+entity/wolf/wolf_striped_angry_baby
+entity/wolf/wolf_striped_baby
+entity/wolf/wolf_striped_tame_baby
+entity/wolf/wolf_tame_baby
+entity/wolf/wolf_woods_angry_baby
+entity/wolf/wolf_woods_baby
+entity/wolf/wolf_woods_tame_baby
+
+@26.1-snapshot-4	b21782e8a4d5ad265254824f7a7031a7017ee754 10809749 10992177 fd2834fa2b69e4dea773a8048f6b3061da5b8d41
+entity/chicken/chicken_cold_baby
+entity/chicken/chicken_temperate_baby
+entity/chicken/chicken_warm_baby
+entity/horse/donkey_baby
+entity/horse/horse_black_baby
+entity/horse/horse_brown_baby
+entity/horse/horse_chestnut_baby
+entity/horse/horse_creamy_baby
+entity/horse/horse_darkbrown_baby
+entity/horse/horse_gray_baby
+entity/horse/horse_skeleton_baby
+entity/horse/horse_white_baby
+entity/horse/horse_zombie_baby
+entity/horse/mule_baby
+=26.1	block/stripped_spruce_log_top
+
+@26.1-snapshot-5	4c938df4f6ce3138ab38b488f3add8693918a7a0 10723926 11169225 b9cc0f2cd9fc467376a6fe1823860212d7f326d5
+entity/axolotl/axolotl_blue_baby
+entity/axolotl/axolotl_cyan_baby
+entity/axolotl/axolotl_gold_baby
+entity/axolotl/axolotl_lucy_baby
+entity/axolotl/axolotl_wild_baby
+entity/chicken/chicken_warm_baby
+entity/dolphin/dolphin_baby
+entity/rabbit/rabbit_brown_baby
+entity/squid/glow_squid_baby
+entity/squid/squid_baby
+entity/turtle/turtle_baby
+=26.1	block/golden_dandelion
+
+@26.1-snapshot-6	c9028621e9dccd9b162d33b5188db8518299b792 10817593 11114901 acb9d9e2ca1525c1f03fcce9d57ee9446d47a325
+entity/bear/polarbear_baby
+entity/bee/bee_angry_baby
+entity/bee/bee_angry_nectar_baby
+entity/bee/bee_baby
+entity/bee/bee_nectar_baby
+entity/camel/camel_baby
+entity/chicken/chicken_cold_baby
+entity/chicken/chicken_temperate_baby
+entity/chicken/chicken_warm_baby
+entity/fox/fox_baby
+entity/fox/fox_sleep_baby
+entity/fox/fox_snow_baby
+entity/fox/fox_snow_sleep_baby
+entity/goat/goat_baby
+entity/llama/llama_brown_baby
+entity/llama/llama_creamy_baby
+entity/llama/llama_gray_baby
+entity/llama/llama_white_baby
+
+@26.1-snapshot-7	ada715d3943e7584f04aca8ec44f5d3cd767353a 10938094 11403108 b985a3c84479a158e7dfa498a44cfb512f11fd8f
+entity/cat/cat_british_shorthair_baby
+entity/horse/donkey_baby
+entity/horse/mule_baby
+entity/pig/pig_temperate_baby
+entity/piglin/piglin_baby
+entity/piglin/zombified_piglin_baby
+entity/turtle/turtle_baby
+entity/villager/baby/desert
+entity/villager/baby/jungle
+entity/villager/baby/plains
+entity/villager/baby/savanna
+entity/villager/baby/snow
+entity/villager/baby/swamp
+entity/villager/baby/taiga
+entity/villager/villager_baby
+entity/wolf/wolf_tame_baby
+entity/zombie/drowned_baby
+entity/zombie/husk_baby
+entity/zombie/zombie_baby
+entity/zombie_villager/baby/desert
+entity/zombie_villager/baby/jungle
+entity/zombie_villager/baby/plains
+entity/zombie_villager/baby/savanna
+entity/zombie_villager/baby/snow
+entity/zombie_villager/baby/swamp
+entity/zombie_villager/baby/taiga
+entity/zombie_villager/zombie_villager_baby
+=26.1	block/crimson_roots_pot block/frogspawn block/respawn_anchor_top item/pink_petals
+
+@26.1-snapshot-8	e38aa7f30ef77d8614558108a607aac2a6a3dcd0 11183733 11250079 024b0e6c19021dc85bf66c87e123b1fdecf4f807
+entity/hoglin/hoglin_baby
+entity/hoglin/zoglin_baby
+entity/panda/aggressive_panda_baby
+entity/panda/brown_panda_baby
+entity/panda/lazy_panda_baby
+entity/panda/panda_baby
+entity/panda/playful_panda_baby
+entity/panda/weak_panda_baby
+entity/panda/worried_panda_baby
+
+@26.1-snapshot-10	70285c18b62ba311a18842ff54e282b75b88612f 11442147 11446781 43982e936b26689b7d74b97c0c6d5a647e721fcb
+entity/zombie/drowned_baby
+entity/zombie/husk_baby
+entity/zombie/zombie_baby
+
+@26.1-snapshot-11	632526298395b8483b608e9488d4787bfed9e3f6 11157452 11535801 7f80581e06185bed4388e9213e4fd5159b8f24eb
+entity/dolphin/dolphin_baby
+entity/goat/goat_baby
+entity/hoglin/hoglin_baby
+entity/panda/aggressive_panda_baby
+entity/panda/brown_panda_baby
+entity/panda/lazy_panda_baby
+entity/panda/panda_baby
+entity/panda/playful_panda_baby
+entity/panda/weak_panda_baby
+entity/panda/worried_panda_baby
+entity/pig/pig_warm_baby
+entity/rabbit/rabbit_black
+entity/rabbit/rabbit_brown
+entity/rabbit/rabbit_brown_baby
+entity/rabbit/rabbit_caerbannog
+entity/rabbit/rabbit_gold
+entity/rabbit/rabbit_gold_baby
+entity/rabbit/rabbit_salt
+entity/rabbit/rabbit_salt_baby
+entity/rabbit/rabbit_toast
+entity/rabbit/rabbit_white
+entity/rabbit/rabbit_white_splotched
+entity/wolf/wolf_woods_angry_baby
+entity/wolf/wolf_woods_baby
+entity/wolf/wolf_woods_tame_baby
+
+@26.1-pre-1	a623b4ac667739eb36956494a3e7ce98ff4da095 11383176 11552741 f5b73d0c4df3fbc031486dc795d22c8d23fb6569
+entity/piglin/zombified_piglin_baby
+entity/wolf/wolf_angry_baby
+entity/wolf/wolf_ashen_angry_baby
+entity/wolf/wolf_ashen_baby
+entity/wolf/wolf_ashen_tame_baby
+entity/wolf/wolf_baby
+entity/wolf/wolf_black_angry_baby
+entity/wolf/wolf_black_baby
+entity/wolf/wolf_black_tame_baby
+entity/wolf/wolf_chestnut_angry_baby
+entity/wolf/wolf_chestnut_baby
+entity/wolf/wolf_chestnut_tame_baby
+entity/wolf/wolf_rusty_angry_baby
+entity/wolf/wolf_rusty_baby
+entity/wolf/wolf_rusty_tame_baby
+entity/wolf/wolf_snowy_angry_baby
+entity/wolf/wolf_snowy_baby
+entity/wolf/wolf_snowy_tame_baby
+entity/wolf/wolf_spotted_angry_baby
+entity/wolf/wolf_spotted_baby
+entity/wolf/wolf_spotted_tame_baby
+entity/wolf/wolf_striped_angry_baby
+entity/wolf/wolf_striped_baby
+entity/wolf/wolf_striped_tame_baby
+entity/wolf/wolf_tame_baby
+entity/wolf/wolf_woods_angry_baby
+entity/wolf/wolf_woods_baby
+entity/wolf/wolf_woods_tame_baby
+
+@26.2-snapshot-1	9bbe51129f60dd895f2a143c3eacc22ca148ba81 10854190 13034111 625dac68a9a7ddb3e4945e3a804d699130bc8e5c
+block/chiseled_cinnabar
+block/chiseled_sulfur
+block/cinnabar_bricks
+block/polished_cinnabar
+block/polished_sulfur
+block/sulfur_bricks
+entity/hoglin/hoglin_baby
+entity/hoglin/zoglin_baby
+item/sulfur_cube_spawn_egg
+=26.2	block/cinnabar block/potent_sulfur block/sulfur item/sulfur_cube_bucket
+
+@26.2-snapshot-3
+=26.2	block/bed_down block/bed_head_north block/black_bed_foot_east block/black_bed_foot_south block/black_bed_foot_up block/black_bed_foot_west
+=26.2	block/black_bed_head_east block/black_bed_head_up block/black_bed_head_west block/blue_bed_foot_east block/blue_bed_foot_south block/blue_bed_foot_up
+=26.2	block/blue_bed_foot_west block/blue_bed_head_east block/blue_bed_head_up block/blue_bed_head_west block/brown_bed_foot_east block/brown_bed_foot_south
+=26.2	block/brown_bed_foot_up block/brown_bed_foot_west block/brown_bed_head_east block/brown_bed_head_up block/brown_bed_head_west block/chiseled_cinnabar
+=26.2	block/chiseled_sulfur block/cinnabar_bricks block/cyan_bed_foot_east block/cyan_bed_foot_south block/cyan_bed_foot_up block/cyan_bed_foot_west
+=26.2	block/cyan_bed_head_east block/cyan_bed_head_up block/cyan_bed_head_west block/gray_bed_foot_east block/gray_bed_foot_south block/gray_bed_foot_up
+=26.2	block/gray_bed_foot_west block/gray_bed_head_east block/gray_bed_head_up block/gray_bed_head_west block/green_bed_foot_east block/green_bed_foot_south
+=26.2	block/green_bed_foot_up block/green_bed_foot_west block/green_bed_head_east block/green_bed_head_up block/green_bed_head_west block/light_blue_bed_foot_east
+=26.2	block/light_blue_bed_foot_south block/light_blue_bed_foot_up block/light_blue_bed_foot_west block/light_blue_bed_head_east block/light_blue_bed_head_up block/light_blue_bed_head_west
+=26.2	block/light_gray_bed_foot_east block/light_gray_bed_foot_south block/light_gray_bed_foot_up block/light_gray_bed_foot_west block/light_gray_bed_head_east block/light_gray_bed_head_up
+=26.2	block/light_gray_bed_head_west block/lime_bed_foot_east block/lime_bed_foot_south block/lime_bed_foot_up block/lime_bed_foot_west block/lime_bed_head_east
+=26.2	block/lime_bed_head_up block/lime_bed_head_west block/magenta_bed_foot_east block/magenta_bed_foot_south block/magenta_bed_foot_up block/magenta_bed_foot_west
+=26.2	block/magenta_bed_head_east block/magenta_bed_head_up block/magenta_bed_head_west block/orange_bed_foot_east block/orange_bed_foot_south block/orange_bed_foot_up
+=26.2	block/orange_bed_foot_west block/orange_bed_head_east block/orange_bed_head_up block/orange_bed_head_west block/pink_bed_foot_east block/pink_bed_foot_south
+=26.2	block/pink_bed_foot_up block/pink_bed_foot_west block/pink_bed_head_east block/pink_bed_head_up block/pink_bed_head_west block/polished_cinnabar
+=26.2	block/polished_sulfur block/purple_bed_foot_east block/purple_bed_foot_south block/purple_bed_foot_up block/purple_bed_foot_west block/purple_bed_head_east
+=26.2	block/purple_bed_head_up block/purple_bed_head_west block/red_bed_foot_east block/red_bed_foot_south block/red_bed_foot_up block/red_bed_foot_west
+=26.2	block/red_bed_head_east block/red_bed_head_up block/red_bed_head_west block/sulfur_bricks block/sulfur_spike_down_base block/sulfur_spike_down_frustum
+=26.2	block/sulfur_spike_down_middle block/sulfur_spike_down_tip block/sulfur_spike_down_tip_merge block/sulfur_spike_up_base block/sulfur_spike_up_frustum block/sulfur_spike_up_middle
+=26.2	block/sulfur_spike_up_tip block/sulfur_spike_up_tip_merge block/white_bed_foot_east block/white_bed_foot_south block/white_bed_foot_up block/white_bed_foot_west
+=26.2	block/white_bed_head_east block/white_bed_head_up block/white_bed_head_west block/yellow_bed_foot_east block/yellow_bed_foot_south block/yellow_bed_foot_up
+=26.2	block/yellow_bed_foot_west block/yellow_bed_head_east block/yellow_bed_head_up block/yellow_bed_head_west item/sulfur_spike
+
+@26.2-snapshot-7
+=26.2	block/acacia_hanging_sign block/acacia_sign block/bamboo_hanging_sign block/bamboo_sign block/birch_hanging_sign block/birch_sign
+=26.2	block/cherry_hanging_sign block/cherry_sign block/crimson_hanging_sign block/crimson_sign block/dark_oak_hanging_sign block/dark_oak_sign
+=26.2	block/jungle_hanging_sign block/jungle_sign block/mangrove_hanging_sign block/mangrove_sign block/oak_hanging_sign block/oak_sign
+=26.2	block/pale_oak_hanging_sign block/pale_oak_sign block/spruce_hanging_sign block/spruce_sign block/warped_hanging_sign block/warped_sign
+=26.2	item/music_disc_bounce
+
+@26.2-snapshot-8	0bcaab1cb9c287ee8003f1c5e84fc11d05ff5ce0 11993040 12007897 77e44eb3deb19e50bcd014ffa3afeb384aa9570b
+entity/fox/fox_snow_sleep_baby
+entity/hoglin/hoglin_baby
+
+@26.2-pre-1
+=26.2	block/purpur_pillar_side
+
+@26.3-snapshot-1	f7dbd08cc7462705fc48dd687e64534811edbbf1 11571109 13541507 8a0238b23367a1c9d6ba90a352c40b13b768988b
+block/orange_poplar_leaves
+block/poplar_door_bottom
+block/poplar_door_top
+block/poplar_hanging_sign
+block/poplar_log
+block/poplar_log_top
+block/poplar_planks
+block/poplar_sapling
+block/poplar_shelf
+block/poplar_sign
+block/poplar_trapdoor
+block/red_poplar_leaves
+block/red_shrub
+block/stripped_poplar_log
+block/stripped_poplar_log_top
+block/yellow_poplar_leaves
+item/poplar_boat
+item/poplar_door
+item/poplar_hanging_sign
+item/poplar_sign
+
+@26.3-snapshot-2	647abf5c48ac9211f7fa26b137519880b36b20a8 11653590 13590318 bdf762a4abb734b48ea0d6474f88bad087673047
+block/poplar_door_top
+block/poplar_sign
+block/shelf_mushroom_particle
+item/poplar_door
+
+@26.3-snapshot-3	50383a4ce84352142b77b10fff8122e3103db661 11754584 13766922 4fdfabd47df44483efd080618311119378988f02
+block/poplar_door_top
+block/straw_bed
+block/straw_bed_particle
+block/sulfur_spike_up_tip_merge
+item/black_cushion
+item/blue_cushion
+item/brown_cushion
+item/cyan_cushion
+item/gray_cushion
+item/green_cushion
+item/light_blue_cushion
+item/light_gray_cushion
+item/lime_cushion
+item/magenta_cushion
+item/orange_cushion
+item/pink_cushion
+item/poplar_hanging_sign
+item/purple_cushion
+item/red_cushion
+item/white_cushion
+item/yellow_cushion
+
+@26.3-snapshot-4	0302cf8dc4ef09afd7d30ece7f64aa799efd5de4 11660262 11782102 75ccbe8dd6ca5a196b583eba5066766b15f794f3
+block/hay_block_side
+block/poplar_door_top
+block/poplar_hanging_sign
+block/poplar_log_top
+
+@26.3-snapshot-6	29d988294f7cefb55e0f8e089462c41de0b5e957 11939511 11940646 cd0dc656a575e52983200545881539e05c7c3ec5
+block/straw_bed
+
+@26.3-snapshot-7	16169fc68cc553b82f495bb2896bde6170aa51a7 13688226 13917947 358adce6291a43806297e7ef775dccfdf9b459a6
+item/buried_treasure_map
+item/desert_pyramid_map
+item/desert_village_map
+item/filled_map
+item/map
+item/ocean_monument_map
+item/plains_village_map
+item/savanna_village_map
+item/snowy_village_map
+item/swamp_hut_map
+item/taiga_village_map
+item/warm_ocean_ruins_map
+item/woodland_mansion_map
+map/decorations/abandoned_camp
+map/decorations/ancient_city
+map/decorations/desert_pyramid
+map/decorations/mineshaft
+map/decorations/player
+map/decorations/player_off_limits
+map/decorations/player_off_map
+map/decorations/warm_ocean_ruins
+
+@26.3-snapshot-8	dd75cb26bf71099ae196080606dbaaf6eb77d59a 13717320 13743177 955457aa9942c4d14bfa82695a31875fc96ff6bf
+item/abandoned_camp_map
+item/buried_ancient_city_map
+item/buried_mineshaft_map
+
+@26.3-snapshot-9	4815359f45cf77c9042296d98acb22a95df6a58a 11961474 11961949 ccb12e36b547b6c1d3adbf2cc5fe6c1d2d57235c
+block/poplar_hanging_sign
+
+@26.3-snapshot-10	b36eac90fae6cce3c83c5cb42e11d3ea8cd04f19 13808680 13908336 244a09a0fbafdd388c5b40925631c167da6cb398
+item/buried_trial_chambers_map
+item/jungle_pyramid_map
+
+@26.3-pre-1	32cf188ffc8c6a4143e74b1dcc689267566d73fb 13799030 14030739 a08510e183786be977764055e6d34e88471aa014
+item/abandoned_camp_map
+item/buried_ancient_city_map
+item/warm_ocean_ruins_map
+
+@26.3
+=26.3-pre-1	item/abandoned_camp_map item/buried_ancient_city_map item/warm_ocean_ruins_map
+=26.3-snapshot-2	block/poplar_sign item/poplar_door
+=26.3-snapshot-3	item/poplar_hanging_sign
+=26.3-snapshot-4	block/poplar_door_top block/poplar_log_top
+=26.3-snapshot-6	block/straw_bed
+=26.3-snapshot-9	block/poplar_hanging_sign

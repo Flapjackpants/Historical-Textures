@@ -50,6 +50,17 @@ class LegacyBabyModelsTest {
 	}
 
 	@Test
+	void foalsCannotCarryChests() throws Exception {
+		for (String name : Set.of("donkey", "mule")) {
+			var root = load(JEM_DIR + "babies/" + name + "_baby.jem").getAsJsonArray("models").get(0);
+			var ids = new HashSet<String>();
+			collectIds(root, ids);
+			assertTrue(ids.contains("legacy_body"));
+			assertTrue(ids.stream().noneMatch(id -> id.endsWith("_chest")), name);
+		}
+	}
+
+	@Test
 	void babyVillagerHasHalfSizePartsWithGroundedFeet() throws Exception {
 		var root = load(JEM_DIR + "babies/villager_baby.jem").getAsJsonArray("models").get(0).getAsJsonObject();
 		for (var child : root.getAsJsonArray("submodels")) {

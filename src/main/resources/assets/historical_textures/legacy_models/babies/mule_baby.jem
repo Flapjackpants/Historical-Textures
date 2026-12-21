@@ -329,66 +329,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "legacy_right_chest",
-              "invertAxis": "xy",
-              "translate": [
-                6.0,
-                8.0,
-                0.0
-              ],
-              "rotate": [
-                0.0,
-                -90.00000250447816,
-                0.0
-              ],
-              "boxes": [
-                {
-                  "coordinates": [
-                    -4.0,
-                    -8.0,
-                    -2.0,
-                    8.0,
-                    8.0,
-                    3.0
-                  ],
-                  "textureOffset": [
-                    26,
-                    21
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "legacy_left_chest",
-              "invertAxis": "xy",
-              "translate": [
-                -6.0,
-                8.0,
-                0.0
-              ],
-              "rotate": [
-                0.0,
-                90.00000250447816,
-                0.0
-              ],
-              "boxes": [
-                {
-                  "coordinates": [
-                    -4.0,
-                    -8.0,
-                    -2.0,
-                    8.0,
-                    8.0,
-                    3.0
-                  ],
-                  "textureOffset": [
-                    26,
-                    21
-                  ]
-                }
-              ]
             }
           ]
         },

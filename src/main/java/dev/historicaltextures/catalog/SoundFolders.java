@@ -55,6 +55,8 @@ public final class SoundFolders {
 			noExt = noExt.substring(0, noExt.length() - 4);
 		}
 		noExt = switch (noExt.toLowerCase(Locale.ROOT).replace('_', ' ')) {
+			case "skeleton hurt1 revision 1", "skeleton hurt2 revision 1", "skeleton hurt3 revision 1",
+					"skeleton hurt4 revision 1" -> "Skeleton hurt (first revision)";
 			case "door opening old", "door closing old" -> "Door toggle (original)";
 			case "door open", "door close" -> "Door toggle (Sound Update)";
 			default -> noExt;

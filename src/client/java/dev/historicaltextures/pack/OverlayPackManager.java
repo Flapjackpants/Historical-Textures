@@ -15,6 +15,7 @@ import dev.historicaltextures.catalog.LegacyTextureFixes;
 import dev.historicaltextures.catalog.SoundVariant;
 import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.config.ModConfig;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
@@ -31,9 +32,8 @@ import java.util.Map;
 
 public final class OverlayPackManager {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	/** Resource pack format for Minecraft 26.3 (see minecraft.wiki Pack format). */
-	private static final int PACK_FORMAT_MAJOR = 97;
-	private static final int PACK_FORMAT_MINOR = 1;
+	private static final int PACK_FORMAT_MAJOR = SharedConstants.RESOURCE_PACK_FORMAT_MAJOR;
+	private static final int PACK_FORMAT_MINOR = SharedConstants.RESOURCE_PACK_FORMAT_MINOR;
 	public static final String VILLAGER_PROFESSION_PREFIX = "textures/entity/villager/profession/";
 	static final String VILLAGER_TEXTURE_PREFIX = "textures/entity/villager/";
 

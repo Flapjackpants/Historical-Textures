@@ -86,7 +86,10 @@ public final class PresetPackReader {
 			skipped += panoramas(matches,choices,catalog);
 			for (String name : deferred) {
 				String target = TARGET_ROOT + name.substring(ROOT.length());
-				if (LegacyTextureFixes.layersToBlank(choices, catalog).contains("textures/" + name.substring(ROOT.length()))) {
+				// Older exports also blanked the biome layer on modern villagers with a hidden hood.
+				String relative = "textures/" + name.substring(ROOT.length());
+				if (LegacyTextureFixes.layersToBlank(choices, catalog).contains(relative)
+						|| hide && LegacyTextureFixes.villagerTypeTexturesToBlank(choices).contains(relative)) {
 					try {
 						byte[] bytes = source.bytes(name,IMAGE_LIMIT);
 						BufferedImage image = LocalTextureArchive.image(bytes);
@@ -124,34 +127,52 @@ public final class PresetPackReader {
 				if (reference == null) continue;
 				String relative = target.substring("minecraft:".length());
 				String override = LegacyModels.filesFor(target,candidate.id()).get(relative);
-				if (override != null) try (var stream = LegacyModels.open(override)) {
-					if (stream != null) reference = bounded(stream,IMAGE_LIMIT);
-				}
 				byte[] sidecar;
 				try (var stream = catalog.openMetadata(candidate)) {
 					sidecar = stream == null ? null : bounded(stream, METADATA_LIMIT);
 				}
 				int settings = compare(input,inputMetadata,reference,sidecar,target);
+				// Accept both an original sheet from an older export and its repaired layout.
+				if (settings == 0 && override != null) try (var stream = LegacyModels.open(override)) {
+					if (stream != null) settings = compare(input,inputMetadata,bounded(stream,IMAGE_LIMIT),sidecar,target);
+				}
 				if (settings != 0) result.add(new Match(candidate.id(),candidate.introducedIn(),settings));
 			} catch (IOException | RuntimeException ignored) {}
 		}
-		if (result.isEmpty() && (supported.contains(target) || !catalog.textureVariantsForTarget(target).isEmpty())) {
+		// A dated baby skin can have exactly the same pixels as Current. Preserve
+		// the resolver's legacy/current priority, with dated art as a fallback.
+		var babyEntry = LegacyBabies.forBabyTexture(target);
+		boolean baby = babyEntry.isPresent();
+		if (baby || result.isEmpty() && (supported.contains(target) || !catalog.textureVariantsForTarget(target).isEmpty())) {
+			List<Match> specialMatches = new ArrayList<>();
 			for (boolean setting : hoodTarget(target) ? List.of(false,true) : List.of(hide)) {
 				List<Reference> references;
 				try { references = specials.candidates(target,Map.copyOf(choices),setting); }
 				catch (IOException | RuntimeException exception) { continue; }
 				for (Reference reference : references) {
 					if (HistoricalCatalog.CURRENT_VARIANT_ID.equals(reference.variantId())
-							|| LegacyBabies.VARIANT_ID.equals(reference.variantId()) && LegacyBabies.forBabyTexture(target).isPresent()) {
+							|| LegacyBabies.VARIANT_ID.equals(reference.variantId()) && baby) {
 						try {
 							if (reference.png() != null && reference.png().length <= IMAGE_LIMIT && (reference.metadata() == null || reference.metadata().length <= METADATA_LIMIT)) {
 								BufferedImage image = LocalTextureArchive.image(reference.png());
 								if (equal(input,image) && Objects.equals(inputMetadata,metadata(reference.metadata(),image,target,HistoricalCatalog.CURRENT_VARIANT_ID.equals(reference.variantId())))) {
-									result.add(new Match(reference.variantId(),reference.variantId(),hoodTarget(target) ? setting ? 2 : 1 : 3));
+									specialMatches.add(new Match(reference.variantId(),reference.variantId(),hoodTarget(target) ? setting ? 2 : 1 : 3));
 								}
 							}
 						} catch (IOException | RuntimeException ignored) {}
 					}
+				}
+			}
+			result.addAll(0, specialMatches);
+		}
+		// Before the horse layout repair, a legacy foal was exported with its adult's raw sheet.
+		if (baby && target.startsWith(TARGET_ROOT + "entity/horse/") && input.getWidth() == 128 && inputMetadata == null) {
+			String adult = babyEntry.orElseThrow().adultTexture();
+			var variant = catalog.textureVariant(choices.get(adult)).orElse(null);
+			if (variant != null && LegacyModels.filesFor(adult,variant.id()).containsKey(adult.substring("minecraft:".length()))) {
+				byte[] raw = asset(catalog,variant.assetPath(),IMAGE_LIMIT);
+				if (raw != null && equal(input,LocalTextureArchive.image(raw))) {
+					result.addFirst(new Match(LegacyBabies.VARIANT_ID,LegacyBabies.VARIANT_ID,3));
 				}
 			}
 		}

@@ -204,7 +204,7 @@ class BuiltInPresetsTest {
 
 	@Test
 	void fallbackReplaysOnlyTheFirstShippingCycle() throws Exception {
-		for (String kind : List.of("block", "item")) {
+		for (String kind : List.of("block", "item", "entity", "mob_effect")) {
 			String path = "minecraft:textures/" + kind + "/example.png";
 			var variants = List.of(texture("later", path, "1.11", "JE3"),
 					texture("second", path, "13w42a", "JE2"), texture("initial", path, "13w41a", "JE1"));

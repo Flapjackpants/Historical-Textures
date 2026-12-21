@@ -42,10 +42,21 @@ class WikiFilenameUtilTest {
 		String grass = "Grass Block (top texture) JE2.png";
 		assertEquals("Grass Block", WikiFilenameUtil.extractBaseName(grass));
 		assertEquals("_top", WikiFilenameUtil.textureSuffix(grass));
+		assertEquals("_inner", WikiFilenameUtil.textureSuffix("Piston (top texture) JE1 BE1.png"));
+		assertEquals("_inner", WikiFilenameUtil.textureSuffix("Piston_(top_texture)_JE2_BE2.png"));
+	}
+
+	@Test
+	void separatesMarkedMapsFromEmptyPaper() {
+		assertEquals(List.of("filled_map"), WikiFilenameUtil.textureNameCandidates("Map (item) BE2.png"));
+		assertEquals(List.of("map"), WikiFilenameUtil.textureNameCandidates("Empty Map JE3 BE2.png"));
+		assertEquals(List.of("minecraft:textures/item/filled_map.png"),
+				WikiFilenameUtil.guessTargets("Map_(item)_JE4_BE3.png", WikiFilenameUtil.CrawlContext.ITEMS));
 	}
 
 	@Test
 	void resolvesQualifiedTextureNamesToVanillaCandidates() {
+		assertEquals(List.of("piston_inner"), WikiFilenameUtil.textureNameCandidates("Piston (top texture) JE2 BE2.png"));
 		assertEquals(
 				List.of("enderman_eyes", "eyes_enderman"),
 				WikiFilenameUtil.textureNameCandidates("Enderman (eyes texture) JE1.png")

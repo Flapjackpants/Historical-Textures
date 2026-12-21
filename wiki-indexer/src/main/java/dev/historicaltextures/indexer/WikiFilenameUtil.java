@@ -136,6 +136,8 @@ public final class WikiFilenameUtil {
 	public static String textureSuffix(String fileName) {
 		String lower = fileName.toLowerCase(Locale.ROOT).replace('_', ' ');
 		if (lower.contains("(top texture")) {
+			// The wiki calls the recessed face of the extended piston base its top.
+			if (lower.startsWith("piston (top texture")) return "_inner";
 			return "_top";
 		}
 		if (lower.contains("(side texture")) {
@@ -159,12 +161,18 @@ public final class WikiFilenameUtil {
 		return "";
 	}
 
+	private static String textureBase(String fileName) {
+		String base = toRegistryPath(extractBaseName(fileName));
+		if (base.equals("empty_map")) return "map";
+		if (base.equals("map") && normalizeKey(fileName).startsWith("map_(item)")) return "filled_map";
+		return base;
+	}
+
 	public static List<String> guessTargets(String fileName, CrawlContext context) {
-		String baseName = extractBaseName(fileName);
-		if (baseName.isEmpty()) {
+		String registryPath = textureBase(fileName);
+		if (registryPath.isEmpty()) {
 			return List.of();
 		}
-		String registryPath = toRegistryPath(baseName);
 		String suffix = textureSuffix(fileName);
 		List<String> guesses = new ArrayList<>();
 		switch (context) {
@@ -191,7 +199,7 @@ public final class WikiFilenameUtil {
 	}
 
 	public static List<String> textureNameCandidates(String fileName) {
-		String base = toRegistryPath(extractBaseName(fileName));
+		String base = textureBase(fileName);
 		if (base.isEmpty()) {
 			return List.of();
 		}
@@ -217,6 +225,7 @@ public final class WikiFilenameUtil {
 			return List.of(base);
 		}
 		if (QUALIFIER_SUFFIXES.contains(qualifier)) {
+			if (base.equals("piston") && qualifier.equals("top")) return List.of("piston_inner");
 			return List.of(base + "_" + qualifier);
 		}
 		String alias = QUALIFIER_ALIASES.get(qualifier);

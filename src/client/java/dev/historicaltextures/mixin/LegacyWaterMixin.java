@@ -31,8 +31,8 @@ abstract class LegacyWaterMixin {
 		var water = models.get(Fluids.WATER);
 		var untinted = new FluidModel(water.layer(), water.stillMaterial(), water.flowingMaterial(), null, null);
 		var result = new HashMap<>(models);
-		result.put(Fluids.WATER, untinted);
-		result.put(Fluids.FLOWING_WATER, untinted);
+		// Still and flowing water share a baked model. 26.4 also shares the fluid ID.
+		result.replaceAll((fluid, model) -> model == water ? untinted : model);
 		return Map.copyOf(result);
 	}
 }

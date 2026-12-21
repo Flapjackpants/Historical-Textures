@@ -320,24 +320,7 @@
     "adultTexture": "minecraft:textures/entity/horse/donkey.png",
     "emfModel": "donkey_baby",
     "jem": "babies/donkey_baby.jem",
-    "label": "Baby Horse (Donkey)",
-    "legacyTransform": {
-      "type": "baby",
-      "scaleHead": true,
-      "yHeadOffset": 16.2,
-      "zHeadOffset": 1.36,
-      "headScale": 2.7272,
-      "bodyScale": 2,
-      "bodyYOffset": 20,
-      "headParts": [
-        "head",
-        "mouth",
-        "left_ear",
-        "right_ear",
-        "neck",
-        "mane"
-      ]
-    }
+    "label": "Baby Horse (Donkey)"
   },
   {
     "babyTexture": "minecraft:textures/entity/horse/horse_black_baby.png",
@@ -407,24 +390,7 @@
     "adultTexture": "minecraft:textures/entity/horse/mule.png",
     "emfModel": "mule_baby",
     "jem": "babies/mule_baby.jem",
-    "label": "Baby Horse (Mule)",
-    "legacyTransform": {
-      "type": "baby",
-      "scaleHead": true,
-      "yHeadOffset": 16.2,
-      "zHeadOffset": 1.36,
-      "headScale": 2.7272,
-      "bodyScale": 2,
-      "bodyYOffset": 20,
-      "headParts": [
-        "head",
-        "mouth",
-        "left_ear",
-        "right_ear",
-        "neck",
-        "mane"
-      ]
-    }
+    "label": "Baby Horse (Mule)"
   },
   {
     "babyTexture": "minecraft:textures/entity/llama/llama_brown_baby.png",

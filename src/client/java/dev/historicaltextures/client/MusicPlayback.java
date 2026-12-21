@@ -5,7 +5,6 @@ import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.config.MusicSelection;
 import dev.historicaltextures.music.MusicCatalog;
 import net.minecraft.client.resources.sounds.Sound;
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.ConstantFloat;
@@ -42,8 +41,7 @@ public final class MusicPlayback {
 	}
 
 	private static WeighedSoundEvents pool(Identifier event, List<MusicCatalog.Entry> entries) {
-		WeighedSoundEvents pool = new WeighedSoundEvents(event, null);
-		if (entries.isEmpty()) pool.addSound(SoundManager.INTENTIONALLY_EMPTY_SOUND);
+		WeighedSoundEvents pool = MusicEventPool.create(event, entries.isEmpty());
 		for (var entry : entries) {
 			String path = entry.track().path();
 			Identifier file = path.equals(MusicCatalog.CALM4) ? LEGACY : Identifier.withDefaultNamespace(path);

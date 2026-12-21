@@ -38,6 +38,7 @@ public final class LegacyModels {
 	}
 
 	public static InputStream open(String source) {
+		if (source != null && source.startsWith("release/")) return CatalogResources.openAsset(source);
 		return CatalogResources.openLegacyModel(source);
 	}
 
@@ -71,6 +72,13 @@ public final class LegacyModels {
 			}
 			JsonObject root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
 					.getAsJsonObject();
+			// The generated index uses the actual variant IDs after wiki/archive deduplication.
+			try (InputStream overrides = CatalogResources.openAsset("release/texture-overrides.json")) {
+				if (overrides != null) {
+					var generated = JsonParser.parseReader(new InputStreamReader(overrides, StandardCharsets.UTF_8)).getAsJsonObject();
+					generated.entrySet().forEach(entry -> root.add(entry.getKey(), entry.getValue()));
+				}
+			}
 			for (Map.Entry<String, JsonElement> targetEntry : root.entrySet()) {
 				Map<String, Map<String, String>> variants = new LinkedHashMap<>();
 				for (Map.Entry<String, JsonElement> variantEntry : targetEntry.getValue().getAsJsonObject().entrySet()) {

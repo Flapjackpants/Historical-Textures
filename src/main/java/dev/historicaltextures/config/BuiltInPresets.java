@@ -39,7 +39,7 @@ public final class BuiltInPresets {
 	public static final List<String> MUSIC_MILESTONES = Stream.of(
 			CUTOFFS.stream(),
 			MusicCatalog.tracks(false).stream().map(MusicCatalog.Track::since),
-			Stream.of("0.0.23a", "1.0", "1.7.4", "1.16", "1.18", "1.19", "1.20", "1.21",
+			Stream.of("0.0.23a", "1.0", "1.7.3", "1.7.4", "1.16", "1.18", "1.19", "1.20", "1.21",
 					"1.21.6", "1.21.7", "26.2", MusicCatalog.CURRENT)
 	).flatMap(stream -> stream).distinct().sorted(Comparator.comparingLong(HistoricalVersion::orderOf)).toList();
 
@@ -79,6 +79,7 @@ public final class BuiltInPresets {
 		Map<String, Observation> later = new LinkedHashMap<>();
 		for (TextureVariant variant : textures) {
 			if (!variant.mapped() || !supportsEdition(variant, version.edition())) continue;
+			if (ReleaseTimeline.special(variant.javaVersion()) && !version.id().equals(variant.javaVersion())) continue;
 			byId.put(variant.id(), variant);
 			long order = version.edition() == CatalogEdition.JE
 					? orders.computeIfAbsent(variant.javaVersion(), HistoricalVersion::orderOf)
@@ -93,6 +94,7 @@ public final class BuiltInPresets {
 			}
 		}
 		for (var release : releases.entrySet()) {
+			if (ReleaseTimeline.special(release.getKey()) && !version.id().equals(release.getKey())) continue;
 			Optional<HistoricalVersion> build = HistoricalVersion.parseBuild(release.getKey());
 			if (build.isPresent() && build.get().edition() != version.edition()) continue;
 			long order = version.edition() == CatalogEdition.JE
@@ -127,12 +129,13 @@ public final class BuiltInPresets {
 						&& !releases.getOrDefault(version.id(), Map.of()).containsKey(target));
 			}
 		}
-		int cutoff = ReleaseTimeline.releaseKey(version.id());
+		long cutoff = version.order();
 		boolean verifiedHistory = prior.values().stream().anyMatch(Observation::verified);
 		if (version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("26.1")) {
 			for (var baby : LegacyBabies.entries()) {
-				Observation exact = prior.get(baby.babyTexture());
-				if (exact != null && exact.order() == version.order()) continue;
+				// Baby skins rolled out in several snapshots. Once a dated skin exists it
+				// stays in use, including snapshots that did not change that particular mob.
+				if (prior.containsKey(baby.babyTexture())) continue;
 				if (hasLegacyBaby(baby.emfModel(), cutoff) && verifiedHistory) {
 					choices.put(baby.babyTexture(), LegacyBabies.VARIANT_ID);
 				} else if (!hasLegacyBaby(baby.emfModel(), cutoff)) {
@@ -147,7 +150,8 @@ public final class BuiltInPresets {
 				if (best != null) soundChoices.put(entry.getKey(), folderIds(entry.getValue(), best));
 			}
 		}
-		return new Preset(version.label(), choices, soundChoices, true, true, MusicSelection.historical(version));
+		boolean hideHood = version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("18w50a");
+		return new Preset(version.label(), choices, soundChoices, hideHood, true, MusicSelection.historical(version));
 	}
 
 	private static void observe(String target, Observation candidate, long cutoff,
@@ -159,11 +163,10 @@ public final class BuiltInPresets {
 		boolean before = candidate.order() <= cutoff;
 		Map<String, Observation> pool = before ? prior : later;
 		Observation best = pool.get(target);
-		// For a block or item that didn't exist yet, replay its first release
+		// For artwork that did not exist yet, replay its first release
 		// cycle. The last revision wins, including an explicit release reversion
 		// to a much earlier sprite. Never let a later cycle supersede that art.
-		if (best != null && !before && candidate.edition() == CatalogEdition.JE
-				&& (target.startsWith("minecraft:textures/block/") || target.startsWith("minecraft:textures/item/"))) {
+		if (best != null && !before && candidate.edition() == CatalogEdition.JE) {
 			if (candidate.releaseOrder() < best.releaseOrder()
 					|| candidate.releaseOrder() == best.releaseOrder() && (candidate.order() > best.order()
 					|| candidate.order() == best.order() && preferred(candidate, best))) pool.put(target, candidate);
@@ -243,20 +246,32 @@ public final class BuiltInPresets {
 		return HistoricalVersion.parseEdition("Bedrock " + variant.bedrockVersion()).filter(v -> v.edition() == CatalogEdition.BE);
 	}
 
-	private static boolean hasLegacyBaby(String model, int cutoff) {
+	private static boolean hasLegacyBaby(String model, long cutoff) {
 		String first = switch (model) {
 			case "cow_baby", "cold_cow_baby", "warm_cow_baby", "pig_baby", "cold_pig_baby", "chicken_baby",
-					"cold_chicken_baby", "sheep_baby", "sheep_baby_wool", "wolf_baby", "mooshroom_baby" -> "1.0";
-			case "villager_baby", "ocelot_baby", "cat_baby" -> "1.2";
-			case "zombie_baby", "zombified_piglin_baby", "zombie_villager_baby" -> "1.4";
-			case "horse_baby", "donkey_baby", "mule_baby" -> "1.6";
-			case "rabbit_baby" -> "1.8";
-			case "polar_bear_baby", "husk_baby" -> "1.10";
-			case "llama_baby" -> "1.11";
-			case "turtle_baby", "drowned_baby" -> "1.13";
+					"cold_chicken_baby", "sheep_baby", "sheep_baby_wool", "wolf_baby", "mooshroom_baby" -> "Beta 1.9 Prerelease 3";
+			case "ocelot_baby", "cat_baby" -> "12w04a";
+			case "villager_baby" -> "12w07a";
+			case "zombie_baby", "zombie_villager_baby" -> "12w32a";
+			case "zombified_piglin_baby" -> "1.4";
+			case "horse_baby", "donkey_baby", "mule_baby", "skeleton_horse_baby", "zombie_horse_baby" -> "13w16a";
+			case "rabbit_baby" -> "14w27a";
+			case "polar_bear_baby", "husk_baby" -> "16w20a";
+			case "llama_baby" -> "16w39a";
+			case "turtle_baby" -> "18w07a";
+			case "drowned_baby" -> "18w11a";
+			case "panda_baby" -> "18w43a";
+			case "fox_baby" -> "19w07a";
+			case "bee_baby" -> "19w34a";
+			case "hoglin_baby", "piglin_baby" -> "20w07a";
+			case "zoglin_baby" -> "20w14a";
+			case "axolotl_baby" -> "20w51a";
+			case "goat_baby" -> "21w13a";
+			case "camel_baby" -> "22w42a";
+			case "squid_baby", "glow_squid_baby", "dolphin_baby" -> "24w33a";
 			default -> null;
 		};
-		return first != null && cutoff >= ReleaseTimeline.releaseKey(first);
+		return first != null && cutoff >= HistoricalVersion.orderOf(first);
 	}
 
 	private static Map<String, List<SoundVariant>> groupSoundsByEvent(List<SoundVariant> sounds) {

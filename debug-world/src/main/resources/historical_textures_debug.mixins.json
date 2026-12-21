@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.historicaltextures.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ResourcePackManagerMixin",
+    "LegacyWaterMixin",
+    "LegacyChestMixin",
+    "MusicEventsMixin",
+    "LegacyMusicStreamMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

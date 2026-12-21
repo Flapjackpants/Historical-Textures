@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "historical_textures",
+  "version": "1.0.0-test",
+  "name": "Historical Textures Debug World Test",
+  "environment": "client",
+  "mixins": ["historical_textures_debug.mixins.json"],
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.historicaltextures.gametest.DebugWorldTest"]
+  },
+  "depends": {
+    "minecraft": "26.4.1",
+    "fabric-api": "*",
+    "entity_model_features": "*",
+    "entity_texture_features": "*"
+  }
+}

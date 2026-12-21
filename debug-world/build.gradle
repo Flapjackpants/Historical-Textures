@@ -1,0 +1,53 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+// Minecraft added the entity grid in 26.4. Keep this client separate from the 26.3 mod and UI tests.
+repositories {
+	mavenCentral()
+	maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+	minecraft 'com.mojang:minecraft:26.4.1'
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation 'net.fabricmc.fabric-api:fabric-api:0.170.0+26.4.1'
+	runtimeOnly 'maven.modrinth:entity-model-features:3.3.16-fabric-26.4'
+	runtimeOnly 'maven.modrinth:entitytexturefeatures:7.2.10-fabric-26.4'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Compile the actual preset resolver, overlay writer and playback code against the debug client.
+sourceSets.main.java.srcDirs rootProject.file('src/main/java'), rootProject.file('src/shared/java')
+compileJava {
+	source rootProject.fileTree('src/client/java') {
+		include '**/pack/**', '**/catalog/TextureTargetRegistry.java'
+		include '**/client/MusicLibrary.java', '**/client/MusicPlayback.java'
+		include '**/mixin/ResourcePackManagerMixin.java', '**/mixin/LegacyWaterMixin.java'
+		include '**/mixin/LegacyChestMixin.java', '**/mixin/MusicEventsMixin.java', '**/mixin/LegacyMusicStreamMixin.java'
+	}
+}
+
+processResources {
+	from(rootProject.tasks.named('processResources')) {
+		include 'assets/historical_textures/**'
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = false
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+tasks.named('runClientGameTest').configure {
+	environment 'ALSOFT_DRIVERS', 'null'
+	environment 'HT_DEBUG_PRESET', providers.gradleProperty('debugWorld').get()
+	environment 'HT_DEBUG_REVIEW', providers.gradleProperty('manualReview').map { it != 'false' }.getOrElse(false).toString()
+	environment 'HT_DEBUG_DIR', rootProject.layout.buildDirectory.dir('debug-world').get().asFile
+	environment 'HT_DEBUG_LOOM', new File(gradle.gradleUserHomeDir, 'caches/fabric-loom')
+}

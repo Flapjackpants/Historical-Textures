@@ -110,6 +110,7 @@ public final class ReleaseCatalog {
 	private final Map<String, String> variantIds = new HashMap<>();
 	private final JsonArray variants = new JsonArray();
 	private final JsonObject metadata = new JsonObject();
+	private final JsonObject textureOverrides = new JsonObject();
 	private final Path output;
 
 	private ReleaseCatalog(Path output) throws IOException {
@@ -168,12 +169,34 @@ public final class ReleaseCatalog {
 				}
 			}
 			builder.collectModern(releases, modern, targets, Path.of(args[0]), Boolean.parseBoolean(args[4]));
+			SnapshotTextures.collect(releases, Path.of(args[0]), Boolean.parseBoolean(args[4]), (version, path, image) -> {
+				String id = builder.addVariant(path, image, version, "Java Edition client");
+				if (path.startsWith("entity/horse/") && version.equals("13w24a")) {
+					builder.horseSkin(path, id, image);
+				}
+				if ((path.startsWith("block/") || path.startsWith("item/")) && image.getHeight() > image.getWidth()) {
+					builder.animation(id, path, image, modern);
+				}
+				return id;
+			});
+			builder.dateEmptyMaps(releases);
 		}
 		root.addProperty("schemaVersion", 3);
 		root.add("variants", builder.variants);
 		root.add("metadata", builder.metadata);
 		root.add("releaseChoices", releases);
+		Files.writeString(output.resolve("release/texture-overrides.json"), GSON.toJson(builder.textureOverrides));
 		Files.writeString(output.resolve("catalog.json"), GSON.toJson(root));
+	}
+
+	// Keep the archived sheet and variant ID intact. All coat colors share a model,
+	// so a replacement model for one historical coat would break the other colors.
+	private void horseSkin(String path, String id, BufferedImage image) throws IOException {
+		boolean longEars = path.endsWith("/donkey") || path.endsWith("/mule");
+		String file = "release/" + path.substring("entity/".length()).replace('/', '_') + ".png";
+		ImageIO.write(LegacyHorseSkin.convert(image, longEars), "png", output.resolve(file).toFile());
+		String dest = "textures/" + path + ".png";
+		textureOverrides.add("minecraft:" + dest, GSON.toJsonTree(Map.of(id, Map.of(dest, file))));
 	}
 
 	private void collectModern(JsonObject releases, ZipFile modern, List<String> targets, Path cache, boolean offline) throws Exception {
@@ -228,9 +251,13 @@ public final class ReleaseCatalog {
 		for (var element : catalog.getAsJsonArray("variants")) {
 			JsonObject variant = element.getAsJsonObject();
 			String id = variant.get("id").getAsString();
-			if (id.equals("map_item_je1_be1_png")) {
-				// The Beta item already contained markings. Empty maps arrived later.
+			if (id.equals("map_item_je1_be1_png") || id.equals("map_item_be2_png") || id.equals("map_item_je4_be3_png")) {
+				// The wiki's “Map (item)” is filled. Older exports assigned it to the empty map.
 				variant.add("targets", GSON.toJsonTree(List.of("minecraft:textures/item/filled_map.png")));
+			}
+			if (id.equals("piston_top_texture_je1_be1_png") || id.equals("piston_top_texture_je2_be2_png")) {
+				// Older exports inferred piston_top from the wiki label for the recessed base.
+				variant.add("targets", GSON.toJsonTree(List.of("minecraft:textures/block/piston_inner.png")));
 			}
 			if (id.equals("villager_texture_je1_png")) {
 				continue;
@@ -259,9 +286,31 @@ public final class ReleaseCatalog {
 		}
 		SpawnEggHistory.fillJavaVersions(variants);
 		if (catalog.has("soundVariants")) {
-			addDoorEvents(catalog.getAsJsonArray("soundVariants"));
+			dateHistoricalSounds(catalog.getAsJsonArray("soundVariants"));
 		}
 		return catalog;
+	}
+
+	private void dateEmptyMaps(JsonObject releases) {
+		// Map#History pairs each Bedrock map with a shared empty sprite (JE1 BE1, JE3 BE2, JE4 BE3).
+		// Older wiki exports contain only the filled icons. Reuse the matching client sprites.
+		Map<String, String> shared = Map.of("map_item_je1_be1_png", "1.4.2", "map_item_be2_png", "1.14",
+				"map_item_je4_be3_png", "26.3-snapshot-7");
+		Map<String, String> dates = new HashMap<>();
+		for (var element : variants) {
+			var variant = element.getAsJsonObject();
+			String release = shared.get(variant.get("id").getAsString());
+			if (release == null || !variant.has("bedrockVersion")) continue;
+			String id = releases.getAsJsonObject(release).get("minecraft:textures/item/map.png").getAsString();
+			dates.put(id, variant.get("bedrockVersion").getAsString());
+		}
+		for (var element : variants) {
+			var variant = element.getAsJsonObject();
+			String date = dates.get(variant.get("id").getAsString());
+			if (date == null || date.isBlank()) continue;
+			variant.addProperty("bedrockVersion", date);
+			variant.add("editions", GSON.toJsonTree(List.of("JE", "BE")));
+		}
 	}
 
 	private void addMissingSpawnEggs(ZipFile reference, ZipFile modern) throws Exception {
@@ -279,10 +328,14 @@ public final class ReleaseCatalog {
 	// The 2011 Sound Update replaced both door clips and the single explosion.
 	// Alpha/Beta sampled the two door clips randomly. Java 1.8 sounds.json still
 	// assigns *both* random/door_* clips to each action, up to the 15w43a split.
-	static void addDoorEvents(JsonArray sounds) {
+	static void dateHistoricalSounds(JsonArray sounds) {
 		var existing = new HashSet<String>();
 		for (var element : sounds) {
 			var sound = element.getAsJsonObject();
+			// Preserve the old ID/event pair in saved custom presets, including after a fresh crawl.
+			if (sound.get("id").getAsString().equals("xp_old_ogg")) {
+				sound.addProperty("soundEvent", "entity.experience_orb.pickup");
+			}
 			existing.add(sound.get("soundEvent").getAsString() + ":" + sound.get("assetPath").getAsString());
 		}
 		for (var element : List.copyOf(sounds.asList())) {
@@ -295,9 +348,27 @@ public final class ReleaseCatalog {
 			}
 			// Re-date existing exports as well as newly crawled files.
 			var mapping = WikiSoundUtil.mapFile(file).orElse(null);
-			if (mapping == null || !mapping.versionHint().contains(" – ")) continue;
+			if (mapping == null) continue;
+			if (mapping.versionHint().equals("Undated original")) {
+				dateSound(original, mapping.versionHint());
+				continue;
+			}
+			if (!mapping.versionHint().contains(" – ")) continue;
 			original.addProperty("vanillaSoundPath", mapping.vanillaSoundPath());
-			dateSound(original, mapping.versionHint());
+			if (id.equals("xp_old_ogg")) {
+				// Historical presets use the long chime only when the player levels up.
+				alias(sounds, existing, original, mapping.soundEvent(), id + "_levelup", mapping.versionHint());
+				original.addProperty("vanillaSoundPath", "sounds/random/orb.ogg");
+				dateSound(original, "Custom (legacy assignment)");
+				continue;
+			}
+			dateSound(original, event.equals("entity.fishing_bobber.splash") ? "Alpha v1.1.1 – 12w37a" : mapping.versionHint());
+			if (event.equals("entity.skeleton.hurt")) {
+				alias(sounds, existing, original, "entity.skeleton.death", id + "_death", mapping.versionHint());
+			}
+			if (event.equals("entity.cow.hurt")) {
+				alias(sounds, existing, original, "entity.cow.death", id + "_death", mapping.versionHint());
+			}
 			if (!event.startsWith("block.wooden_door.")) continue;
 			boolean old = file.toLowerCase(java.util.Locale.ROOT).contains("old");
 			Map<String, String> starts = old

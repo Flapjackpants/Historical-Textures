@@ -111,7 +111,7 @@ public final class HistoricalCatalog {
 			Map<String, String> firstVerified = new HashMap<>();
 			if (root.has("releaseChoices")) {
 				for (var release : root.getAsJsonObject("releaseChoices").entrySet()) {
-					int cutoff = ReleaseTimeline.releaseKey(release.getKey());
+					long cutoff = HistoricalVersion.orderOf(release.getKey());
 					if (cutoff < 0 && HistoricalVersion.parseEdition(release.getKey()).isEmpty()) {
 						continue;
 					}
@@ -120,7 +120,7 @@ public final class HistoricalCatalog {
 						String id = entry.getValue().getAsString();
 						choices.put(entry.getKey(), id);
 						if (HistoricalVersion.parseEdition(release.getKey()).isEmpty()) firstVerified.merge(id, release.getKey(), (prior, current) ->
-								ReleaseTimeline.releaseKey(prior) <= cutoff ? prior : current);
+								HistoricalVersion.orderOf(prior) <= cutoff ? prior : current);
 					}
 					releases.put(release.getKey(), Map.copyOf(choices));
 				}
@@ -198,8 +198,8 @@ public final class HistoricalCatalog {
 		String bedrockVersion = object.has("bedrockVersion") ? object.get("bedrockVersion").getAsString() : "";
 		String displayVersion = object.has("displayVersion") ? object.get("displayVersion").getAsString() : "";
 		if (firstVerified != null) {
-			int wikiKey = ReleaseTimeline.releaseKey(javaVersion);
-			if (wikiKey < 0 || wikiKey > ReleaseTimeline.releaseKey(firstVerified)) {
+			long wikiKey = HistoricalVersion.orderOf(javaVersion);
+			if (wikiKey < 0 || wikiKey > HistoricalVersion.orderOf(firstVerified)) {
 				javaVersion = firstVerified;
 				displayVersion = firstVerified;
 			}

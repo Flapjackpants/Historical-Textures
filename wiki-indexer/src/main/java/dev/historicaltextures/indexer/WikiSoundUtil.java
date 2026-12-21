@@ -109,14 +109,16 @@ public final class WikiSoundUtil {
 
 	private static Optional<SoundMapping> mapByKey(String key) {
 		return switch (key) {
-			case "arrow_old" -> optional("entity.arrow.hit", "sounds/random/bowhit.ogg", "Historical (old)");
-			case "bow_shooting_old" -> optional("entity.arrow.shoot", "sounds/random/bow.ogg", "Historical (old)");
-			case "cow_hurt_old", "cowhurt1", "cowhurt2", "cowhurt3" ->
-					optional("entity.cow.hurt", "sounds/mob/cow/hurt1.ogg", "Historical (old)");
-			case "cow_old", "cow1", "cow2", "cow3", "cow4" ->
-					optional("entity.cow.ambient", "sounds/mob/cow/say1.ogg", "Historical (old)");
+			case "arrow_old" -> optional("entity.arrow.hit", "sounds/random/bowhit.ogg", "20100124 – Beta 1.9 Prerelease 6");
+			case "bow_shooting_old" -> optional("entity.arrow.shoot", "sounds/random/bow.ogg", "20100124 – Beta 1.9 Prerelease 6");
+			case "cow_hurt_old" -> optional("entity.cow.hurt", "sounds/mob/cow/hurt1.ogg", "Alpha v1.0.8 – Alpha v1.0.8");
+			case "cowhurt1", "cowhurt2", "cowhurt3" ->
+					optional("entity.cow.hurt", "sounds/mob/cow/hurt1.ogg", "Alpha v1.0.9 – 12w37a");
+			case "cow_old" -> optional("entity.cow.ambient", "sounds/mob/cow/say1.ogg", "Alpha v1.0.8 – Alpha v1.0.8");
+			case "cow1", "cow2", "cow3", "cow4" ->
+					optional("entity.cow.ambient", "sounds/mob/cow/say1.ogg", "Alpha v1.0.9 – 12w37a");
 			case "creeper_oldhurt1", "creeper_oldhurt2", "creeper_oldhurt3", "creeper_oldhurt4" ->
-					optional("entity.creeper.hurt", "sounds/mob/creeper/say1.ogg", "Historical (old)");
+					optional("entity.creeper.hurt", "sounds/mob/creeper/say1.ogg", "Alpha v1.0.3 – Alpha v1.2.0_01");
 			case "door_closing_old" ->
 					optional("block.wooden_door.close", "sounds/random/door_close.ogg", "20100607 – Beta 1.9 Prerelease 6");
 			case "door_opening_old" ->
@@ -127,24 +129,25 @@ public final class WikiSoundUtil {
 					optional("block.wooden_door.open", "sounds/random/door_open.ogg", "1.0-rc1 – 15w42a");
 			case "explosion_old" -> optional("entity.generic.explode", "sounds/random/explode.ogg", "0.24 – Beta 1.9 Prerelease 6");
 			case "explosion1", "explosion2", "explosion3", "explosion4" ->
-					optional("entity.generic.explode", "sounds/random/explode" + key.charAt(9) + ".ogg", "1.0-rc1 – 1.21.1");
+					optional("entity.generic.explode", "sounds/random/explode" + key.charAt(9) + ".ogg", "1.0-rc1 – 24w35a");
 			case "flint_and_steel_old" ->
 					optional("item.flint_and_steel.use", "sounds/item/flintandsteel/use.ogg", "Historical (old)");
-			case "hurt_old", "hurtflesh1", "hurtflesh2", "hurtflesh3" ->
-					optional("entity.player.hurt", "sounds/damage/hit1.ogg", "Historical (old)");
-			case "lava_old" -> optional("block.lava.ambient", "sounds/block/lava/ambient.ogg", "Historical (old)");
+			case "hurt_old" -> optional("entity.player.hurt", "sounds/damage/hit1.ogg", "0.24 – Beta 1.9 Prerelease 6");
+			case "hurtflesh1", "hurtflesh2", "hurtflesh3" ->
+					optional("entity.player.hurt", "sounds/damage/hit1.ogg", "1.0-rc1 – 12w37a");
+			case "lava_old" -> optional("block.lava.ambient", "sounds/block/lava/ambient.ogg", "12w05a – 12w37a");
 			case "skeleton_death_old" ->
-					optional("entity.skeleton.death", "sounds/mob/skeleton/death.ogg", "Historical (old)");
+					optional("entity.skeleton.death", "sounds/mob/skeleton/death.ogg", "Undated original");
 			case "skeleton_death_revision_1" ->
 					optional("entity.skeleton.death", "sounds/mob/skeleton/death.ogg", "Revision 1");
 			case "skeleton_hurt1_revision_1", "skeleton_hurt2_revision_1",
 					"skeleton_hurt3_revision_1", "skeleton_hurt4_revision_1" ->
-					optional("entity.skeleton.hurt", "sounds/mob/skeleton/hurt1.ogg", "Revision 1");
+					optional("entity.skeleton.hurt", "sounds/mob/skeleton/hurt1.ogg", "Alpha v1.0.3 – 12w37a");
 			case "water_splash_old" ->
-					optional("entity.player.splash", "sounds/liquid/splash.ogg", "Historical (old)");
-			case "xp_old" -> optional("entity.experience_orb.pickup", "sounds/random/orb.ogg", "Historical (old)");
-			case "fallbig1", "fallbig2" -> optional("entity.generic.big_fall", "sounds/damage/fallbig.ogg", "Historical");
-			case "fallsmall" -> optional("entity.generic.small_fall", "sounds/damage/fallsmall.ogg", "Historical");
+					optional("entity.player.splash", "sounds/liquid/splash.ogg", "20100104 – 12w37a");
+			case "xp_old" -> optional("entity.player.levelup", "sounds/random/levelup.ogg", "12w38a – 13w23b");
+			case "fallbig1", "fallbig2" -> optional("entity.generic.big_fall", "sounds/damage/fallbig.ogg", "1.0-rc1 – 12w37a");
+			case "fallsmall" -> optional("entity.generic.small_fall", "sounds/damage/fallsmall.ogg", "1.0-rc1 – 12w37a");
 			case "birds_screaming_loop" -> optional("ambient.cave", "sounds/ambient/cave/cave1.ogg", "Historical");
 			case "cave_chimes" -> optional("ambient.cave", "sounds/ambient/cave/cave2.ogg", "Historical");
 			case "calm4" -> optional("music.creative", "sounds/music/game/calm4.ogg", "Historical");

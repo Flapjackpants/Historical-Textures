@@ -14,3 +14,6 @@ plugins {
 
 rootProject.name = 'historical_textures'
 include 'wiki-indexer'
+
+// Only the optional Debug Mode test needs the newer Minecraft and Fabric dependencies.
+if (providers.gradleProperty('debugWorld').isPresent()) include 'debug-world'

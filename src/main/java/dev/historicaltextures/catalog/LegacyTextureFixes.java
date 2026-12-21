@@ -36,11 +36,14 @@ public final class LegacyTextureFixes {
 	}
 
 	public static List<String> layersToBlank(Map<String, String> choices, HistoricalCatalog catalog) {
-		List<String> paths = new ArrayList<>(villagerTypeTexturesToBlank(choices));
+		List<String> paths = new ArrayList<>();
+		if (usesEarlierModel(choices, catalog, "villager/villager", "18w50a")) {
+			paths.addAll(villagerTypeTexturesToBlank(choices));
+		}
 		String sheep = "textures/entity/sheep/sheep_wool_undercoat.png";
 		if (usesEarlierModel(choices, catalog, "sheep/sheep", "1.21.5")
 				&& !choices.containsKey("minecraft:" + sheep)) paths.add(sheep);
-		if (usesEarlierModel(choices, catalog, "zombie_villager/zombie_villager", "1.14")) {
+		if (usesEarlierModel(choices, catalog, "zombie_villager/zombie_villager", "18w50a")) {
 			String base = "textures/entity/zombie_villager/";
 			for (String type : VILLAGER_TYPES) paths.add(base + "type/" + type + ".png");
 			for (String profession : List.of("armorer", "butcher", "cartographer", "cleric", "farmer",

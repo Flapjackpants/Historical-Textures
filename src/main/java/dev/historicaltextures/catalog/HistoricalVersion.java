@@ -46,6 +46,18 @@ public record HistoricalVersion(String id, String label, Era era, String family,
 			return Optional.empty();
 		}
 		String text = value.trim().toLowerCase(Locale.ROOT);
+		if (text.matches("rd-[0-9]{6}") || text.equals("rd-20090515")) {
+			return Optional.of(descriptor(text, Era.CLASSIC, "Pre-Classic", ReleaseTimeline.releaseKey(text) * SCALE, false));
+		}
+		if (text.equals("inf-20100618")) {
+			return Optional.of(descriptor(text, Era.CLASSIC, "Infdev", orderOf("20100618"), false));
+		}
+		if (text.equals("1.rv-pre1")) text = "1.RV-Pre1";
+		if (text.equals("3d shareware v1.34")) text = "3D Shareware v1.34";
+		if (ReleaseTimeline.special(text)) {
+			var base = parse(ReleaseTimeline.SPECIAL_BUILDS.get(text)).orElseThrow();
+			return Optional.of(descriptor(text, Era.RELEASE, base.family(), base.order() + 1, true));
+		}
 		Matcher weekly = WEEKLY.matcher(text);
 		if (weekly.matches()) {
 			String id = text;
@@ -77,10 +89,14 @@ public record HistoricalVersion(String id, String label, Era era, String family,
 
 		Matcher preview = PREVIEW.matcher(text);
 		String base = preview.matches() ? preview.group(1) : text;
-		int alphaRevision = 0;
+		int revisionOffset = 0;
 		String numeric = base;
-		if (era == Era.ALPHA && base.matches("1\\.[0-2]\\.[0-9]{1,2}_[0-9]{2}")) {
-			alphaRevision = Integer.parseInt(base.substring(base.indexOf('_') + 1));
+		if (era == Era.ALPHA && (base.equals("1.2.2a") || base.equals("1.2.2b"))
+				|| era == Era.BETA && base.equals("1.3b")) {
+			numeric = base.substring(0, base.length() - 1);
+			revisionOffset = base.charAt(base.length() - 1) - 'a' + 1;
+		} else if (era == Era.ALPHA && base.matches("1\\.[0-2]\\.[0-9]{1,2}_[0-9]{2}")) {
+			revisionOffset = Integer.parseInt(base.substring(base.indexOf('_') + 1));
 			numeric = base.substring(0, base.indexOf('_'));
 		} else if (era == Era.BETA && base.matches("1\\.[0-9]_[0-9]{2}")) {
 			numeric = base.replace('_', '.').replaceFirst("\\.0([0-9])$", ".$1");
@@ -95,11 +111,11 @@ public record HistoricalVersion(String id, String label, Era era, String family,
 		if (era == Era.ALPHA && (major != 1 || minor > 2)
 				|| era == Era.BETA && (major != 1 || minor > 9)
 				|| era == Era.RELEASE && (base.contains("_") || major == 1 && minor > 21
-						|| major == 26 && (minor < 1 || minor > 3 || patch != 0))) {
+						|| major == 26 && (minor < 1 || minor > 3 || patch > (minor == 1 ? 2 : 0)))) {
 			return Optional.empty();
 		}
 		String prefix = era == Era.ALPHA ? "Alpha v" : era == Era.BETA ? "Beta " : "";
-		long order = ReleaseTimeline.releaseKey(prefix + (era == Era.ALPHA ? numeric : base)) * SCALE + alphaRevision;
+		long order = ReleaseTimeline.releaseKey(prefix + (era == Era.ALPHA ? numeric : base)) * SCALE + revisionOffset;
 		String id = prefix + base;
 		if (preview.matches()) {
 			String marker = text.substring(base.length(), text.length() - preview.group(2).length());
@@ -119,12 +135,13 @@ public record HistoricalVersion(String id, String label, Era era, String family,
 
 	/** Release in which the last build of this development cycle shipped. */
 	public long firstReleaseOrder() {
-		if (edition() != CatalogEdition.JE) return order;
+		if (edition() != CatalogEdition.JE || ReleaseTimeline.special(id)) return order;
 		if (era == Era.BETA && snapshot && family.equals("1.9")) return orderOf("1.0");
 		long release = snapshot ? (order / SCALE + 1) * SCALE : order;
 		// These cycles first shipped under a patch number. The timeline also
 		// accepts their shorter family names, e.g. 1.7 for the 1.7.2 release.
 		if (era == Era.RELEASE) {
+			if (release == orderOf("1.7.3")) return orderOf("1.7.4");
 			String first = switch (family) {
 				case "1.2", "1.3", "1.6" -> family + ".1";
 				case "1.4", "1.7" -> family + ".2";
@@ -144,9 +161,6 @@ public record HistoricalVersion(String id, String label, Era era, String family,
 			return -1;
 		}
 		String text = value.trim();
-		if (text.matches("rd-[0-9]{6}")) {
-			return ReleaseTimeline.releaseKey(text) * SCALE;
-		}
 		if (text.matches("(?i)(?:(?:indev|infdev)[ -])?[0-9]{8}(?:-[0-2][0-9][0-5][0-9])?")) {
 			String date = text.replaceFirst("(?i)^(?:indev|infdev)[ -]", "").substring(0, 8);
 			try {

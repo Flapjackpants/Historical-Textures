@@ -1,4 +1,9 @@
 {
+  "minecraft:textures/item/spyglass.png": {
+    "release_item_spyglass_878ad2a7bccd6d95": {
+      "models/item/spyglass.json": "spyglass_3d.json"
+    }
+  },
   "minecraft:textures/block/stonecutter_top.png": {
     "stonecutter_top_texture_be1_png": {
       "models/block/stonecutter.json": "stonecutter_cube.json"
@@ -157,16 +162,6 @@
     },
     "zombie_villager_texture_je1_png": {
       "optifine/cem/zombie_villager.jem": "zombie_villager_legacy.jem"
-    }
-  },
-  "minecraft:textures/entity/horse/donkey.png": {
-    "donkey_texture_je1_png": {
-      "optifine/cem/donkey.jem": "donkey_legacy.jem"
-    }
-  },
-  "minecraft:textures/entity/horse/mule.png": {
-    "mule_texture_je1_png": {
-      "optifine/cem/mule.jem": "donkey_legacy.jem"
     }
   },
   "minecraft:textures/entity/rabbit/rabbit_brown.png": {

@@ -2,6 +2,7 @@ package dev.historicaltextures.catalog;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -15,7 +16,7 @@ public final class ReleaseTimeline {
 	private static final Pattern NUMBERED_REVISION = Pattern.compile("_(\\d+)");
 	private static final Pattern DATE = Pattern.compile("(\\d{8})");
 	private static final Pattern LEADING_RELEASE = Pattern.compile("^(\\d+)\\.(\\d+)(?:\\.(\\d+))?");
-	private static final Pattern PRERELEASE_MARKER = Pattern.compile(".*(pre[- ]?release|prerelease|release candidate|-pre\\d*| pre\\d*| rc\\d*|preview).*", Pattern.CASE_INSENSITIVE);
+	private static final Pattern PRERELEASE_MARKER = Pattern.compile(".*(pre[- ]?release|prerelease|release candidate|-rc[- ]?\\d+|-pre\\d*| pre\\d*| rc\\d*|preview).*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern RELEASE = Pattern.compile("^(\\d+)\\.(\\d+)(?:\\.(\\d+))?$");
 	private static final Pattern SNAPSHOT = Pattern.compile("^(\\d{2})w(\\d{2})([a-zA-Z])?$");
 	private static final Pattern MODERN_SNAPSHOT = Pattern.compile("^(26\\.[1-3])-snapshot-([1-9]\\d{0,3})$", Pattern.CASE_INSENSITIVE);
@@ -30,6 +31,17 @@ public final class ReleaseTimeline {
 	private static final int FIRST_ALPHA_KEY = 800_000;
 	private static final int FIRST_BETA_KEY = 900_000;
 
+	// These are side branches. Their artwork must never become the next regular snapshot's default.
+	static final Map<String, String> SPECIAL_BUILDS = Map.of(
+			"15w14a", "1.8.3", "1.RV-Pre1", "1.9.2", "3D Shareware v1.34", "19w13b",
+			"20w14infinite", "20w13b", "22w13oneblockatatime", "22w13a", "23w13a_or_b", "23w13a",
+			"24w14potato", "24w13a", "25w14craftmine", "1.21.5", "26w14a", "26.1.1");
+	private static final List<String> PRE_CLASSIC = List.of("rd-132211", "rd-132328", "rd-20090515", "rd-160052", "rd-161348");
+
+	public static boolean special(String id) {
+		return id != null && SPECIAL_BUILDS.containsKey(id);
+	}
+
 	private record ReleaseDate(String version, LocalDate date) {
 	}
 
@@ -39,25 +51,36 @@ public final class ReleaseTimeline {
 			new ReleaseDate("1.2", LocalDate.of(2012, 3, 1)),
 			new ReleaseDate("1.3", LocalDate.of(2012, 8, 1)),
 			new ReleaseDate("1.4", LocalDate.of(2012, 10, 25)),
+			new ReleaseDate("1.4.6", LocalDate.of(2012, 12, 20)),
 			new ReleaseDate("1.5", LocalDate.of(2013, 3, 13)),
+			new ReleaseDate("1.5.1", LocalDate.of(2013, 3, 21)),
 			new ReleaseDate("1.6", LocalDate.of(2013, 7, 1)),
 			new ReleaseDate("1.7", LocalDate.of(2013, 10, 25)),
+			// 1.7.3 was the numbered pre-release after 13w49a and before 1.7.4.
+			new ReleaseDate("1.7.3", LocalDate.of(2013, 12, 6)),
 			new ReleaseDate("1.8", LocalDate.of(2014, 9, 2)),
 			new ReleaseDate("1.9", LocalDate.of(2016, 2, 29)),
+			new ReleaseDate("1.9.3", LocalDate.of(2016, 5, 10)),
 			new ReleaseDate("1.10", LocalDate.of(2016, 6, 8)),
 			new ReleaseDate("1.11", LocalDate.of(2016, 11, 14)),
+			new ReleaseDate("1.11.1", LocalDate.of(2016, 12, 20)),
 			new ReleaseDate("1.12", LocalDate.of(2017, 6, 7)),
+			new ReleaseDate("1.12.1", LocalDate.of(2017, 8, 3)),
 			new ReleaseDate("1.13", LocalDate.of(2018, 7, 18)),
+			new ReleaseDate("1.13.1", LocalDate.of(2018, 8, 22)),
 			new ReleaseDate("1.14", LocalDate.of(2019, 4, 23)),
 			new ReleaseDate("1.15", LocalDate.of(2019, 12, 10)),
 			new ReleaseDate("1.16", LocalDate.of(2020, 6, 23)),
 			new ReleaseDate("1.16.2", LocalDate.of(2020, 8, 11)),
 			new ReleaseDate("1.17", LocalDate.of(2021, 6, 8)),
 			new ReleaseDate("1.18", LocalDate.of(2021, 11, 30)),
+			new ReleaseDate("1.18.2", LocalDate.of(2022, 2, 28)),
 			new ReleaseDate("1.19", LocalDate.of(2022, 6, 7)),
+			new ReleaseDate("1.19.1", LocalDate.of(2022, 7, 27)),
 			new ReleaseDate("1.19.3", LocalDate.of(2022, 12, 7)),
 			new ReleaseDate("1.19.4", LocalDate.of(2023, 3, 14)),
 			new ReleaseDate("1.20", LocalDate.of(2023, 6, 7)),
+			new ReleaseDate("1.20.2", LocalDate.of(2023, 9, 21)),
 			new ReleaseDate("1.20.3", LocalDate.of(2023, 12, 5)),
 			new ReleaseDate("1.20.5", LocalDate.of(2024, 4, 23)),
 			new ReleaseDate("1.21", LocalDate.of(2024, 6, 13)),
@@ -80,6 +103,11 @@ public final class ReleaseTimeline {
 			return -1;
 		}
 		String value = version.trim();
+		if (special(value)) return releaseKey(SPECIAL_BUILDS.get(value));
+		if (value.equals("Alpha v1.2.2a") || value.equals("Alpha v1.2.2b") || value.equals("Beta 1.3b")) {
+			return releaseKey(value.substring(0, value.length() - 1));
+		}
+		if (PRE_CLASSIC.contains(value)) return FIRST_PRE_CLASSIC_KEY + PRE_CLASSIC.indexOf(value);
 
 		if (DEEP_DARK.matcher(value).find()) {
 			return releaseKey("1.19") - 1;

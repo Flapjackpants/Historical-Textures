@@ -19,7 +19,7 @@ Fabric mod for **Minecraft 26.3+** that lets you pick historical textures, sound
 3. Choose a tab (Blocks, Items, Entities, Other, Sounds, or Music), pick a target, then select a variant.
 4. Close the configuration screen with Done or Esc to apply changes.
 
-**Presets → Historical** groups Java builds by era (Classic, Alpha, Beta, and Release), version family, and exact build. One example is **Release → 1.8 → 1.8.9**. The browser includes 43 sampled Java versions from Alpha v1.2.6 through 26.2 and the soundtrack milestones. Local archives and dated wiki entries can add more builds. **Snapshots**, **Bedrock**, and **Console** are independent filters, all off by default. Enable **Snapshots** to see the exact snapshots that added songs. Enable **Console** to browse **Console → Title Updates** when matching sources are available.
+**Presets → Historical** groups Java builds by era (Classic, Alpha, Beta, and Release), version family, and exact build. One example is **Release → 1.8 → 1.8.9**. The browser includes builds with sampled artwork from Pre-Classic through 26.3 and the soundtrack milestones. Local archives and dated wiki entries can add more builds. **Snapshots**, **Bedrock**, and **Console** are independent filters, all off by default. Enable **Snapshots** for development builds, including individual artwork and soundtrack changes. Enable **Console** to browse **Console → Title Updates** when matching sources are available.
 
 **Presets → Custom** lets you save current choices, import a pack, or overwrite and delete a saved preset. The historical filters are inactive here. On either tab, selecting a preset previews its choices. Press **Apply** to replace current choices and reload resources. Historical presets include the soundtrack and discs for the selected build.
 
@@ -46,6 +46,8 @@ Selections are stored in `config/historical_textures.json`. Generated pack files
 Minecraft still decides when music starts. Historical playback restricts each event to the songs available by the selected date, using the installed recordings. Bedrock and Legacy Console presets approximate their soundtracks with Java tracks and edition-specific cutoffs. A local wiki export containing **Magnetic Circuit (Calm4)** adds that optional Classic track.
 
 ### Historical sound effects
+
+Dated effects follow their own recording histories. For example, the original cow recordings apply in Alpha v1.0.8, the next set runs from Alpha v1.0.9 through 12w37a, and the old XP level-up chime applies from 12w38a through 13w23b.
 
 With the optional sound catalog installed, the original door clips and single explosion apply through Beta 1.9 Prerelease 6. The [RC1 Sound Update](https://minecraft.wiki/w/Java_Edition_RC1#Sound_Update) replaced them in November 2011. Java 1.8.9 uses the replacement door pair and four explosion recordings. Its `sounds.json` gives both door actions the same two choices. The presets reproduce that random choice until [15w43a](https://minecraft.wiki/w/Door#History), when opening and closing got distinct sounds.
 
@@ -88,7 +90,7 @@ Presets store variant IDs in `config/historical_textures_presets.json`, not copi
 ./gradlew build
 ```
 
-The first build fetches 43 pinned client archives and the additional panorama images from Mojang. It checks their SHA-1s before use. Gradle keeps them under `~/.gradle/caches/historical-textures/` (or the equivalent under `GRADLE_USER_HOME`). After warming the caches, use `./gradlew --offline build`. The old clients are read as ZIPs, never launched or packaged as JARs.
+The first build fetches 43 pinned client archives, additional panorama images and about 57 MB of selected ZIP sections from Mojang. It verifies each download against a pinned SHA-1. A server that ignores byte ranges may return the whole archive. Gradle keeps them under `~/.gradle/caches/historical-textures/` (or the equivalent under `GRADLE_USER_HOME`). After warming the caches, use `./gradlew --offline build`. The old clients are read as ZIPs, never launched or packaged as JARs.
 
 Ordinary builds **never crawl the wiki**. They merge a local wiki export if present. With no export, or with `-PincludeWiki=false`, the release catalog and vanilla music library still work. Wiki-only variants, historical sound effects, and Calm4 require their local assets.
 
@@ -118,19 +120,29 @@ The verification client runs OpenAL on its null driver, sets the test client’s
 
 For a focused client run, set one of `HT_TEST_PREVIEWS_ONLY=1`, `HT_TEST_MENU_ONLY=1`, or `HT_TEST_SCENE_ONLY=1` before `./gradlew --offline runClientGameTest`. The full suite checks grouped block variants, compares baked faces with source pixels, and captures the menus, chests, water, lanterns, sheep, and burning zombie villagers.
 
+#### Check a historical preset in Debug Mode
+
+The optional [debug-world test](docs/historical-audit.md) applies one historical preset to Minecraft’s built-in block and entity grids. The entity grid arrived in 26.4 Snapshot 7, so this test uses an isolated 26.4.1 client. The mod and its regular tests still target 26.3.
+
+```bash
+./gradlew -PdebugWorld=1.6.4 :debug-world:runClientGameTest
+```
+
+Use a [local wiki export](#optional-wiki-refresh) for historical sound effects and additional textures. After the first run, add `--offline` to reuse the cached test client. Find the screenshots, searchable grid indexes, audio and results in `build/debug-world/<timestamp>/`. Add `-PmanualReview` to revisit individual views before the world closes. See the [review instructions and coverage limits](docs/historical-audit.md).
+
 ### Music data
 
 `src/main/resources/assets/historical_textures/music-history.json` stores track introduction dates and changes to event weights and volumes. It uses [Mojang version metadata](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json) and historical `sounds.json` entries mapped to the 26.3 paths. The Minecraft Wiki histories for [music](https://minecraft.wiki/w/Music#History), [discs](https://minecraft.wiki/w/Music_Disc#History), and [Calm4](https://minecraft.wiki/w/Magnetic_Circuit) help date additions where multiple builds shared an asset index. The mod reads song names and audio from Minecraft's resources. The music data file contains no audio.
 
 ### How presets resolve textures
 
-The build samples 23 early Java clients and [20 newer clients](wiki-indexer/src/main/resources/modern-releases.txt). Additional dated evidence may come from recognized local archives or optional wiki entries. `ReleaseCatalog` reads block and item textures, including pre-1.5 atlas tiles, along with supported entity, map, and menu assets. Animated sprites such as fire and lanterns keep animation metadata so the game displays one frame at a time. The indexer uses compatible current animation timings when historic frame data is missing. `wiki-indexer/src/main/resources/legacy-paths.txt` maps each 1.13.2 path to an older filename stem, optionally followed by a zero-based atlas tile and the first sampled release ID that uses it. For example, `block/birch_log_top log_birch_top 21 b1.7.3` shares oak's end grain starting with the Beta sample. The [1.5 sprite mappings](src/shared/resources/assets/historical_textures/java-1.5-sprites.txt) cover names specific to the Redstone Update, including the old meanings of `stonebrick` and `map`.
+The build samples 23 early Java clients and [20 newer clients](wiki-indexer/src/main/resources/modern-releases.txt). The [snapshot observations](wiki-indexer/src/main/resources/snapshot-textures.txt) record additional changes and reversions between those samples. April Fools artwork stays on its own branch. Additional dated evidence may come from recognized local archives or optional wiki entries. `ReleaseCatalog` reads block and item textures, including pre-1.5 atlas tiles, along with supported entity, map, and menu assets. Animated sprites such as fire and lanterns keep animation metadata so the game displays one frame at a time. The indexer uses compatible current animation timings when historic frame data is missing. `wiki-indexer/src/main/resources/legacy-paths.txt` maps each 1.13.2 path to an older filename stem, optionally followed by a zero-based atlas tile and the first sampled release ID that uses it. For example, `block/birch_log_top log_birch_top 21 b1.7.3` shares oak's end grain starting with the Beta sample. The [1.5 sprite mappings](src/shared/resources/assets/historical_textures/java-1.5-sprites.txt) cover names specific to the Redstone Update, including the old meanings of `stonebrick` and `map`.
 
 From **12w01a** through **25w07a**, Java used two tinted layers for spawn eggs. Shared wiki images keep separate Java and Bedrock dates. For example, the cow egg is dated **12w01a / 0.7.0**. When a Java design is missing from the wiki export, the build colors the original 1.13.2 layers using [the recorded tints and build dates](wiki-indexer/src/main/resources/spawn-eggs.txt) from the [spawn egg history](https://minecraft.wiki/w/Spawn_Egg#History) and [color history](https://minecraft.wiki/w/Spawn_Egg_colors#History). From **25w08a** onward, Java presets use redesigned artwork when available and otherwise leave the vanilla egg in place.
 
-Presets prefer evidence from the exact build in the selected edition, then the most recent compatible artwork at or before that build. If a Java block or item did not exist yet, the fallback uses the final revision from its earliest known release cycle. For example, stained glass changed in **13w41a** and **13w42a**. Java **1.7.2** shipped the **13w42a** revision, so earlier presets use it even when a later release changed it again. Selecting **13w41a** itself still shows that snapshot’s artwork when available.
+Presets prefer evidence from the exact build in the selected edition, then the most recent compatible artwork at or before that build. For a Java texture that did not exist yet, the fallback uses the final revision from its earliest known release cycle. For example, stained glass changed in **13w41a** and **13w42a**. Java **1.7.2** shipped the **13w42a** revision, so earlier presets use it even when a later release changed it again. Selecting **13w41a** itself still shows that snapshot’s artwork when available.
 
-An observation in a sampled release takes precedence over estimates for the same build. If the release itself is unavailable, the last known change in its cycle is an estimate. Other texture categories keep their earliest compatible fallback where appropriate. Effects never use future sounds. Missing choices leave the installed resources in place.
+An observation in a sampled release takes precedence over estimates for the same build. If the release itself is unavailable, the last known change in its cycle is an estimate. Model-specific layers such as a sheep’s undercoat are omitted when incompatible with the older model. Effects never use future sounds. Missing choices leave the installed resources in place.
 
 The catalog reuses a wiki variant when a release has identical pixels for that target. A label records when the art was observed and may differ from its introduction date. Texture Update preview numbers do not establish Java releases. Coverage depends on the available archives, and some procedural textures, animation timing, and model details can differ from the original game.
 
