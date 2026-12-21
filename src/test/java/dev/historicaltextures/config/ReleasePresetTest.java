@@ -20,6 +20,26 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void animatedSpritesKeepTheirFrameMetadata() throws Exception {
+		for (String block : List.of("fire_0", "fire_1", "water_still", "water_flow", "lantern", "soul_lantern", "copper_lantern")) {
+			String target = "minecraft:textures/block/" + block + ".png";
+			for (var variant : catalog.textureVariantsForTarget(target)) {
+				try (var png = catalog.openAsset(variant.assetPath()); var metadata = catalog.openMetadata(variant)) {
+					var image = ImageIO.read(png);
+					if (image.getHeight() == image.getWidth()) continue;
+					assertNotNull(metadata, variant.id());
+					var animation = com.google.gson.JsonParser.parseString(new String(metadata.readAllBytes(),
+							java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("animation");
+					assertNotNull(animation, variant.id());
+					if (block.equals("lantern")) assertEquals(8, animation.get("frametime").getAsInt());
+					if (block.equals("fire_0")) assertEquals(32, animation.getAsJsonArray("frames").size());
+				}
+			}
+		}
+		assertNotNull(choice(presets.get(5), "block/fire_0"));
+	}
+
+	@Test
 	void sharedSpawnEggsHaveIndependentJavaAndBedrockDates() {
 		var cow = catalog.textureVariant("cow_spawn_egg_je2_be1_png");
 		if (cow.isEmpty()) return; // Optional wiki export.

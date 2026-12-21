@@ -125,7 +125,10 @@ public final class PresetPackReader {
 				if (override != null) try (var stream = LegacyModels.open(override)) {
 					if (stream != null) reference = bounded(stream,IMAGE_LIMIT);
 				}
-				byte[] sidecar = candidate.assetPath().startsWith("local/") ? asset(catalog,candidate.assetPath() + ".mcmeta",METADATA_LIMIT) : null;
+				byte[] sidecar;
+				try (var stream = catalog.openMetadata(candidate)) {
+					sidecar = stream == null ? null : bounded(stream, METADATA_LIMIT);
+				}
 				int settings = compare(input,inputMetadata,reference,sidecar,target);
 				if (settings != 0) result.add(new Match(candidate.id(),candidate.introducedIn(),settings));
 			} catch (IOException | RuntimeException ignored) {}

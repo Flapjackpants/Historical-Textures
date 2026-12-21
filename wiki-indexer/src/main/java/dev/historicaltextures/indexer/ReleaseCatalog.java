@@ -90,6 +90,7 @@ public final class ReleaseCatalog {
 	private final Map<String, LegacyPath> legacy = new HashMap<>();
 	private final Map<String, String> variantIds = new HashMap<>();
 	private final JsonArray variants = new JsonArray();
+	private final JsonObject metadata = new JsonObject();
 	private final Path output;
 
 	private ReleaseCatalog(Path output) throws IOException {
@@ -124,10 +125,11 @@ public final class ReleaseCatalog {
 					.filter(name -> name.endsWith(".png"))
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).distinct().sorted().toList();
 			Files.writeString(output.resolve("modern-targets.txt"), String.join("\n", targets) + "\n", StandardCharsets.UTF_8);
+			builder.animationMetadata(Path.of(args[2]), modern);
 			builder.addMissingSpawnEggs(reference, modern);
 			List<String> paths = reference.stream().map(entry -> entry.getName())
 					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/"))
-					.filter(name -> name.endsWith(".png") && reference.getEntry(name + ".mcmeta") == null)
+					.filter(name -> name.endsWith(".png"))
 					.map(name -> name.substring(ROOT.length(), name.length() - 4)).sorted().toList();
 			for (Release release : RELEASES) {
 				try (ZipFile archive = new ZipFile(clients.get(release.version()).toFile())) {
@@ -139,6 +141,7 @@ public final class ReleaseCatalog {
 		}
 		root.addProperty("schemaVersion", 3);
 		root.add("variants", builder.variants);
+		root.add("metadata", builder.metadata);
 		root.add("releaseChoices", releases);
 		Files.writeString(output.resolve("catalog.json"), GSON.toJson(root));
 	}
@@ -280,8 +283,8 @@ public final class ReleaseCatalog {
 				String name = mapping == null ? path.substring(path.indexOf('/') + 1) : mapping.name();
 				image = read(archive, ROOT + (block ? "blocks/" : "items/") + name + ".png");
 			}
-			if (image != null && image.getWidth() == image.getHeight()) {
-				add(choices, release, target, image);
+			if (image != null) {
+				addSprite(choices, release.label(), target, image, modern);
 			}
 		}
 		for (var robe : new TreeMap<>(ROBES).entrySet()) {
@@ -293,6 +296,49 @@ public final class ReleaseCatalog {
 			}
 		}
 		return choices;
+	}
+
+	// A bare PNG strip is sampled as one very tall sprite. Use the game's animation
+	// order and timings when compatible, otherwise play the historical frames in order.
+	private void animationMetadata(Path wiki, ZipFile modern) throws IOException {
+		for (var element : variants) {
+			var variant = element.getAsJsonObject();
+			for (var target : variant.getAsJsonArray("targets")) {
+				String path = target.getAsString().replaceFirst("^minecraft:textures/", "").replaceFirst("[.]png$", "");
+				if (!path.startsWith("block/") && !path.startsWith("item/")) continue;
+				if (modern.getEntry(ROOT + path + ".png.mcmeta") == null) continue;
+				var image = ImageIO.read(wiki.resolve(variant.get("assetPath").getAsString()).toFile());
+				if (image != null && image.getHeight() > image.getWidth()) {
+					animation(variant.get("id").getAsString(), path, image, modern);
+				}
+			}
+		}
+	}
+
+	private void addSprite(Map<String, String> choices, String version, String path, BufferedImage image, ZipFile modern) throws Exception {
+		if (image.getHeight() % image.getWidth() != 0) return;
+		String id = addVariant(path, image, version, "Java Edition client");
+		choices.put("minecraft:textures/" + path + ".png", id);
+		if (image.getWidth() != image.getHeight()) animation(id, path, image, modern);
+	}
+
+	private void animation(String id, String path, BufferedImage image, ZipFile modern) throws IOException {
+		if (metadata.has(id) || image.getHeight() % image.getWidth() != 0) return;
+		var entry = modern.getEntry(ROOT + path + ".png.mcmeta");
+		JsonObject animation = new JsonObject();
+		if (entry != null) {
+			try (var stream = new InputStreamReader(modern.getInputStream(entry), StandardCharsets.UTF_8)) {
+				var source = JsonParser.parseReader(stream).getAsJsonObject();
+				if (source.has("animation")) animation = source.getAsJsonObject("animation");
+			}
+			var sprite = read(modern, ROOT + path + ".png");
+			if (sprite == null || sprite.getHeight() / sprite.getWidth() != image.getHeight() / image.getWidth()) {
+				animation.remove("frames");
+			}
+		}
+		JsonObject sidecar = new JsonObject();
+		sidecar.add("animation", animation);
+		metadata.add(id, sidecar);
 	}
 
 	private static BufferedImage read(ZipFile archive, String path) throws IOException {

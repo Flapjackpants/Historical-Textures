@@ -30,6 +30,7 @@ public final class HistoricalCatalog {
 	private final Map<String, List<SoundVariant>> soundsByEvent;
 	private final Map<String, Map<String, String>> releaseChoices;
 	private LocalVersionCatalog localVersions;
+	private final Map<String, byte[]> metadata = new HashMap<>();
 
 	private HistoricalCatalog(
 			int schemaVersion,
@@ -139,6 +140,10 @@ public final class HistoricalCatalog {
 					schema, textures.size(), sounds.size());
 			HistoricalCatalog catalog = new HistoricalCatalog(schema, textures, sounds, releases);
 			catalog.localVersions = local;
+			if (root.has("metadata")) {
+				root.getAsJsonObject("metadata").entrySet().forEach(entry -> catalog.metadata.put(
+						entry.getKey(), entry.getValue().toString().getBytes(StandardCharsets.UTF_8)));
+			}
 			return catalog;
 		} catch (Exception exception) {
 			HistoricalTextures.LOGGER.error("Failed to parse catalog", exception);
@@ -303,6 +308,12 @@ public final class HistoricalCatalog {
 
 	public Map<String, List<SoundVariant>> soundsByEvent() {
 		return Collections.unmodifiableMap(soundsByEvent);
+	}
+
+	public InputStream openMetadata(TextureVariant variant) {
+		if (variant.assetPath().startsWith("local/")) return openAsset(variant.assetPath() + ".mcmeta");
+		var bytes = metadata.get(variant.id());
+		return bytes == null ? null : new java.io.ByteArrayInputStream(bytes);
 	}
 
 	public InputStream openAsset(String assetPath) {
