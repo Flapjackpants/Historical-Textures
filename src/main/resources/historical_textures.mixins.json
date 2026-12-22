@@ -10,6 +10,7 @@
     "MusicEventsMixin",
     "MusicManagerMixin",
     "MusicOutputMixin",
+    "RecordingDeviceMixin",
     "LegacyMusicStreamMixin"
   ],
   "injectors": {

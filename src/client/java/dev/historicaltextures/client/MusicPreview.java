@@ -1,7 +1,6 @@
 package dev.historicaltextures.client;
 
 import dev.historicaltextures.HistoricalTextures;
-import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.music.VorbisDuration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -40,7 +39,7 @@ final class MusicPreview {
 	private void play() {
 		var client = Minecraft.getInstance();
 		client.getMusicManager().stopPlaying();
-		var settings = ModConfig.get().musicOutput();
+		var settings = MusicDevices.output();
 		boolean separate = settings.routes(category == SoundSource.RECORDS);
 		StreamingPlayer.Output output = separate ? MusicDevices.named(settings.device()) : AudioSystem::getSourceDataLine;
 		player = new StreamingPlayer(() -> MusicLibrary.decode(source), output, offset,

@@ -1,5 +1,6 @@
 package dev.historicaltextures.client.screen;
 
+import dev.historicaltextures.client.MusicDevices;
 import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.config.MusicSelection;
 import net.minecraft.client.Minecraft;
@@ -53,7 +54,7 @@ final class GeneralSettingsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		graphics.centeredText(font, title, width / 2, 14, 0xFFFFFFFF);
-		var output = ModConfig.get().musicOutput();
+		var output = MusicDevices.output();
 		String device = output.separate() ? (output.device().isEmpty() ? "No device selected" : output.device()) : "Game output";
 		graphics.centeredText(font, ColumnList.fit(font, "Music output: " + device, width - 16), width / 2, height / 2 - 49, 0xFFCCCCCC);
 		graphics.centeredText(font, "Soundtrack: " + soundtrack(), width / 2, height / 2 + 3, 0xFFCCCCCC);

@@ -21,6 +21,7 @@ import dev.historicaltextures.client.SoundPreviewPlayer;
 import dev.historicaltextures.client.MusicLibrary;
 import dev.historicaltextures.client.MusicDevices;
 import dev.historicaltextures.client.MusicRouter;
+import dev.historicaltextures.client.RecordingDevice;
 import dev.historicaltextures.config.MusicOutput;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -309,6 +310,9 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		clickButton(context, "Recording…");
 		check(failures, "music", "output_screen", screenTitle(context).equals("Recording and music output"), screenTitle(context));
 		recordScreenshot(context, "music_output", screenshots);
+		// The null audio driver cannot open the recording device, so the game must fall back cleanly.
+		check(failures, "music", "recording_fallback", RecordingDevice.headphones() == null && !RecordingDevice.supported() == RecordingDevice.status().isEmpty(),
+				RecordingDevice.status());
 		var previousOutput = ModConfig.get().musicOutput();
 		clickButton(context, "Separate music output");
 		clickButton(context, "Route jukebox discs with music");

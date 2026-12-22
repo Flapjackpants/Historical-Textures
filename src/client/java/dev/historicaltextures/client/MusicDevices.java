@@ -27,12 +27,19 @@ public final class MusicDevices {
 
 	private MusicDevices() {}
 
+	/** The saved choice, or the headphones found by automatic recording. */
+	public static MusicOutput output() {
+		var saved = ModConfig.get().musicOutput();
+		String headphones = RecordingDevice.headphones();
+		return headphones == null ? saved : new MusicOutput(true, headphones, saved.includeDiscs());
+	}
+
 	// A default-device alias could move to the recorded output. Duplicate names are ambiguous too.
 	private static Map<String, Mixer.Info> uniqueOutputs() {
 		Map<String, Mixer.Info> outputs = new HashMap<>();
 		for (Mixer.Info info : AudioSystem.getMixerInfo()) {
 			String name = info.getName();
-			if (name.isBlank() || name.toLowerCase(Locale.ROOT).startsWith("default")
+			if (name.isBlank() || name.equals(RecordingDevice.NAME) || name.toLowerCase(Locale.ROOT).startsWith("default")
 					|| name.equalsIgnoreCase("Primary Sound Driver")) continue;
 			try {
 				if (AudioSystem.getMixer(info).isLineSupported(new Line.Info(SourceDataLine.class))) {
@@ -61,7 +68,7 @@ public final class MusicDevices {
 	static void warn(MusicOutput output, Exception error) {
 		Minecraft client = Minecraft.getInstance();
 		client.execute(() -> {
-			if (warned || !output.equals(ModConfig.get().musicOutput())) return;
+			if (warned || !output.equals(output())) return;
 			warned = true;
 			HistoricalTextures.LOGGER.warn("Music muted: could not stream to {}", output.device(), error);
 			SystemToast.addOrUpdate(client.gui.toastManager(), DEVICE_WARNING,
@@ -69,13 +76,22 @@ public final class MusicDevices {
 		});
 	}
 
-	public static void apply(MusicOutput output) {
+	public static void apply(MusicOutput saved, boolean automatic) {
 		var config = ModConfig.get();
-		var previous = config.musicOutput();
-		if (previous.equals(output)) return;
+		boolean automaticChanged = config.automaticRecording() != automatic;
+		if (config.musicOutput().equals(saved) && !automaticChanged) return;
+		var previous = output();
 		var client = Minecraft.getInstance();
 		SoundPreviewPlayer.stop();
 		var sounds = client.getSoundManager();
+		config.setMusicOutput(saved);
+		config.setAutomaticRecording(automatic);
+		config.save();
+		if (automaticChanged) {
+			client.getMusicManager().stopPlaying();
+			sounds.reload();
+		}
+		var output = output();
 		boolean deviceChanged = !previous.device().equals(output.device());
 		if (previous.separate() != output.separate() || output.separate() && deviceChanged) {
 			client.getMusicManager().stopPlaying();
@@ -87,8 +103,6 @@ public final class MusicDevices {
 			}
 		}
 		warned = false;
-		config.setMusicOutput(output);
-		config.save();
 		if (output.separate() && !names().contains(output.device())) warn(output, new LineUnavailableException());
 	}
 

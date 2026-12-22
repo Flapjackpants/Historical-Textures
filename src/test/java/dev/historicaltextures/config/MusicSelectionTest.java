@@ -27,9 +27,12 @@ class MusicSelectionTest {
 		assertFalse(config.musicOutput().routes(false));
 		var headphones = new MusicOutput(true, "Studio headphones", false);
 		config.setMusicOutput(headphones);
+		assertTrue(config.automaticRecording());
+		config.setAutomaticRecording(false);
 		config.save();
 		var restored = ModConfig.load(configFile);
 		assertEquals(headphones, restored.musicOutput());
+		assertFalse(restored.automaticRecording());
 		assertTrue(restored.musicOutput().routes(false));
 		assertFalse(restored.musicOutput().routes(true));
 		new PresetStore(presetFile).save(restored.snapshot("library"));

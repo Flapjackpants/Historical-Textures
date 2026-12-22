@@ -27,6 +27,7 @@ public final class ModConfig {
 	private boolean hideVillagerHood = true;
 	private MusicSelection music = MusicSelection.VANILLA;
 	private MusicOutput musicOutput = MusicOutput.DEFAULT;
+	private boolean automaticRecording = true;
 
 	public ModConfig(Path configPath) {
 		this.configPath = configPath;
@@ -61,6 +62,7 @@ public final class ModConfig {
 				config.soundChoices = new HashMap<>(SoundChoices.fromJson(data.soundChoices));
 				if (data.music != null) config.music = data.music;
 				if (data.musicOutput != null) config.musicOutput = data.musicOutput;
+				if (data.automaticRecording != null) config.automaticRecording = data.automaticRecording;
 				if (data.hideVillagerHood != null) {
 					config.hideVillagerHood = data.hideVillagerHood;
 				}
@@ -80,6 +82,7 @@ public final class ModConfig {
 			data.hideVillagerHood = hideVillagerHood;
 			data.music = music;
 			data.musicOutput = musicOutput;
+			data.automaticRecording = automaticRecording;
 			try (Writer writer = Files.newBufferedWriter(configPath)) {
 				GSON.toJson(data, writer);
 			}
@@ -145,6 +148,15 @@ public final class ModConfig {
 		musicOutput = output;
 	}
 
+	/** Whether to route audio by itself when a virtual recording device is installed. */
+	public boolean automaticRecording() {
+		return automaticRecording;
+	}
+
+	public void setAutomaticRecording(boolean automatic) {
+		automaticRecording = automatic;
+	}
+
 	public MusicSelection music() {
 		return music;
 	}
@@ -183,5 +195,6 @@ public final class ModConfig {
 		Boolean hideVillagerHood;
 		MusicSelection music;
 		MusicOutput musicOutput;
+		Boolean automaticRecording;
 	}
 }

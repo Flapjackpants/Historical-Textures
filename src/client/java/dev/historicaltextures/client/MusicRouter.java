@@ -1,7 +1,6 @@
 package dev.historicaltextures.client;
 
 import com.mojang.blaze3d.audio.ListenerTransform;
-import dev.historicaltextures.config.ModConfig;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.client.sounds.SoundEngine;
@@ -20,7 +19,7 @@ public final class MusicRouter {
 	private final Map<SoundInstance, StreamingPlayer> streams = new IdentityHashMap<>();
 
 	public static boolean routes(SoundInstance instance) {
-		var output = ModConfig.get().musicOutput();
+		var output = MusicDevices.output();
 		if (!output.separate()) return false;
 		String id = instance.getIdentifier().getPath();
 		if (id.startsWith("music_disc.") || instance.getSound().getLocation().getPath().startsWith("records/")) {
@@ -32,7 +31,7 @@ public final class MusicRouter {
 	public SoundEngine.PlayResult play(SoundInstance instance, SoundBufferLibrary buffers, float gain, ListenerTransform listener) {
 		stop(instance);
 		if (streams.size() >= MAX_STREAMS) return SoundEngine.PlayResult.NOT_STARTED;
-		var output = ModConfig.get().musicOutput();
+		var output = MusicDevices.output();
 		var source = buffers.getStream(instance.getSound().getPath(), instance.isLooping() && instance.getDelay() == 0);
 		var stream = new StreamingPlayer(source::join, MusicDevices.named(output.device()), 0, 0,
 				error -> MusicDevices.warn(output, error));
