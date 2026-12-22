@@ -53,20 +53,47 @@ With the optional sound catalog installed, the original door clips and single ex
 
 ### Record effects while listening to music
 
-Open **Settings…** from any tab or from the preset browser. **Recording… → Separate music output** sends music and its previews to a named device. **Route jukebox discs with music** includes discs by default. The recorder must capture only the effects output. Desktop, system, or whole-application capture can include both streams, and a microphone can pick up speakers.
+Record the game's sound effects while its music plays only in your headphones. On macOS, the mod handles the Minecraft side when [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) is installed. Windows and Linux need a [manual setup](#windows-and-linux).
 
 #### OBS on macOS
 
-1. Install a virtual audio device such as [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole). In Audio MIDI Setup, [create a Multi-Output Device](https://support.apple.com/guide/audio-midi-setup/play-audio-through-multiple-devices-at-once-ams7c093f372/mac) containing your headphones and BlackHole. This lets you hear the game effects while sending them to OBS.
-2. In Minecraft's **Music & Sounds** settings, set the regular output to the Multi-Output Device. In the mod's **Settings… → Recording…**, enable separation, choose the **physical headphones** as the music output, and press **Done**.
-3. In OBS, add **Audio Input Capture** for **BlackHole 2ch**. Disable duplicate desktop, application, and [screen capture audio](https://obsproject.com/kb/macos-desktop-audio-capture-guide) sources. Add a microphone separately if desired.
-4. Record a short test. Play a game effect, then use **Test audio** in the mod. You should hear the effect and the two-note chime in your headphones. The recording should contain only the effect. Repeat with a song preview and a disc before a real session.
+**Install BlackHole once**
 
-For [macOS Screenshot or QuickTime](https://support.apple.com/en-us/102618), use the same device setup and choose **BlackHole 2ch** as the microphone input. Leave **Include System Audio** off where available. Use OBS if you also want a separate voice microphone.
+1. Run `brew install blackhole-2ch` in Terminal, or use the installer from the [BlackHole page](https://github.com/ExistentialAudio/BlackHole). Choose the **2ch** version.
+2. Restart your Mac.
+
+**Start Minecraft**
+
+3. Connect your headphones and choose them in **System Settings → Sound → Output**. Do not choose BlackHole or a Multi-Output Device there.
+4. Start Minecraft. Keep **Options → Music & Sounds → Device** on **System Default**.
+5. In the mod, open **Settings… → Recording…**. The status should read **OBS: record BlackHole 2ch**, followed by your headphones. No other Minecraft or Audio MIDI Setup changes are needed.
+
+**Set up OBS**
+
+6. Under **Sources**, click **+** and choose **Audio Input Capture**. Name it "Minecraft effects" and click **OK**.
+7. Set **Device** to **BlackHole 2ch** and click **OK**.
+8. Add **Window Capture** or **macOS Screen Capture** for the picture. In the **Audio Mixer**, mute that source and any **Desktop Audio** or application audio. [Those sources](https://obsproject.com/kb/macos-desktop-audio-capture-guide) can include the music.
+9. In **Settings → Audio**, set any unused **Mic/Auxiliary Audio** device to **Disabled**.
+10. To record your voice, add a second **Audio Input Capture** and choose your microphone. Avoid a Bluetooth headset's own microphone, which lowers its playback quality.
+11. Leave **Audio Monitoring** off for the BlackHole source. You already hear the effects in your headphones.
+
+**Test before a real session**
+
+12. Start recording and trigger a game sound, such as breaking a block. The BlackHole meter should move.
+13. In **Settings… → Recording…**, press **Test audio**. You should hear a two-note chime, but the BlackHole meter should stay still.
+14. Stop recording and play the file. It should contain the game sound without the chime. Repeat with a song preview and a jukebox disc.
+
+If BlackHole is missing from the OBS list, restart your Mac and reopen OBS. If the meter never moves, allow OBS under **System Settings → Privacy & Security → Microphone**, then check the status in step 5.
+
+**How automatic setup works.** While Minecraft runs, the mod creates a private Multi-Output Device that sends the game's audio to your headphones and BlackHole. Music, music previews and discs go straight to your headphones. The mod follows the Mac's sound output when you switch headphones and does not change your system or Minecraft settings. macOS removes the private device when the game closes. Turn off **Set up automatically with BlackHole 2ch** to use the manual controls, or **Route jukebox discs with music** to record discs with the effects.
+
+For [macOS Screenshot or QuickTime](https://support.apple.com/en-us/102618), choose **BlackHole 2ch** as the microphone input. Leave **Include System Audio** off where available. Use OBS if you also want a separate voice microphone.
 
 #### Windows and Linux
 
-The mod uses Java Sound to select the music output on each platform. On Windows, send Minecraft's regular audio to [VB-CABLE](https://vb-audio.com/Cable/) **CABLE Input**, capture **CABLE Output** in OBS, and monitor that source in your headphones. On Linux, send regular audio to a [PipeWire virtual sink](https://docs.pipewire.org/page_module_loopback.html), monitor it in your headphones, and capture only the sink's monitor. On either platform, choose the physical headphones for music, leave full desktop and application audio capture off, and run the same recording test.
+Open **Settings… → Recording…** and enable **Separate music output**. This sends music and its previews to a named device. On Windows, send Minecraft's regular audio to [VB-CABLE](https://vb-audio.com/Cable/) **CABLE Input**, capture **CABLE Output** in OBS, and monitor that source in your headphones. On Linux, send regular audio to a [PipeWire virtual sink](https://docs.pipewire.org/page_module_loopback.html), monitor it in your headphones, and capture only the sink's monitor. On either platform, choose the physical headphones for music, leave full desktop and application audio capture off, and run the same recording test.
+
+The recorder must capture only the effects output. Desktop, system, or whole-application capture can include both streams, and a microphone can pick up speakers.
 
 The device choice stays in the local config. Only distinct named outputs exposed by Java Sound appear. If the selected output cannot open, the mod mutes routed audio and shows a warning. Reconnect the device and use **Refresh devices** or choose another output. Recheck the recording after changing audio devices.
 
@@ -155,6 +182,7 @@ The catalog reuses a wiki variant when a release has identical pixels for that t
 - **ModConfig** — player choices
 - **MusicCatalog** — historical event pools and version cutoffs
 - **MusicPlayback** and **MusicRouter** — event selection and optional separate audio output
+- **RecordingDevice** — private macOS output that feeds the headphones and BlackHole
 - **OverlayPackManager** — writes a dynamic resource pack and enables it via `PackRepository`
 - **ModMenu** — configuration UI
 
@@ -173,6 +201,7 @@ Sources: Java Edition client archives and minecraft.wiki. Wiki text is [CC BY-SA
 - [ ] Apply **1.8.9** and check the panorama, sheep faces, lanterns, and adult and baby zombie villagers on fire
 - [ ] Preview and seek a song, then apply **Presets → Historical → Beta → 1.7 → Beta 1.7.3** and confirm only **13** and **cat** appear under Jukebox
 - [ ] Open **Settings… → Recording…** from a non-music tab, cancel, and return to that tab
+- [ ] With BlackHole 2ch installed, start the game on System Default and confirm **Recording…** shows it as the OBS device
 - [ ] Verify that OBS records game effects while the chime, music preview, and routed discs are audible only in headphones
 - [ ] **Clear all** → confirm → Done restores vanilla after reload
 - [ ] Game launches offline (no wiki network needed)
