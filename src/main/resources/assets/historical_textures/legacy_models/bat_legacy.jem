@@ -20,7 +20,7 @@
           "invertAxis": "xy",
           "translate": [
             0,
-            0,
+            -16,
             0
           ],
           "scale": 0.35,
@@ -62,8 +62,8 @@
                   "boxes": [
                     {
                       "coordinates": [
-                        -4,
-                        -6,
+                        1,
+                        2,
                         -2,
                         3,
                         4,
@@ -88,8 +88,8 @@
                   "boxes": [
                     {
                       "coordinates": [
-                        1,
-                        -6,
+                        -4,
+                        2,
                         -2,
                         3,
                         4,
@@ -109,14 +109,14 @@
               "invertAxis": "xy",
               "translate": [
                 0,
-                0,
+                1,
                 0
               ],
               "boxes": [
                 {
                   "coordinates": [
                     -3,
-                    4,
+                    -16,
                     -3,
                     6,
                     12,
@@ -130,7 +130,7 @@
                 {
                   "coordinates": [
                     -5,
-                    16,
+                    -22,
                     0,
                     10,
                     6,
@@ -154,8 +154,8 @@
                   "boxes": [
                     {
                       "coordinates": [
-                        -12,
-                        1,
+                        2,
+                        -17,
                         1.5,
                         10,
                         16,
@@ -172,15 +172,15 @@
                       "id": "legacy_right_wing_tip",
                       "invertAxis": "xy",
                       "translate": [
-                        -12,
-                        1,
+                        12,
+                        -1,
                         1.5
                       ],
                       "boxes": [
                         {
                           "coordinates": [
-                            -8,
-                            1,
+                            0,
+                            -13,
                             0,
                             8,
                             12,
@@ -207,8 +207,8 @@
                   "boxes": [
                     {
                       "coordinates": [
-                        2,
-                        1,
+                        -12,
+                        -17,
                         1.5,
                         10,
                         16,
@@ -225,16 +225,16 @@
                       "id": "legacy_left_wing_tip",
                       "invertAxis": "xy",
                       "translate": [
-                        12,
-                        1,
+                        -12,
+                        -1,
                         1.5
                       ],
                       "mirrorTexture": "u",
                       "boxes": [
                         {
                           "coordinates": [
-                            0,
-                            1,
+                            -8,
+                            -13,
                             0,
                             8,
                             12,
@@ -258,11 +258,12 @@
         {
           "legacy_head.rx": "torad(head_pitch)",
           "legacy_head.ry": "torad(head_yaw)",
-          "legacy_body.rx": "pi / 4 + cos(age * 0.1) * 0.15",
-          "legacy_right_wing.ry": "cos(age * 74.48451 * pi / 180) * pi * 0.25",
-          "legacy_left_wing.ry": "-1 * cos(age * 74.48451 * pi / 180) * pi * 0.25",
-          "legacy_right_wing_tip.ry": "cos(age * 74.48451 * pi / 180) * pi * 0.125",
-          "legacy_left_wing_tip.ry": "-1 * cos(age * 74.48451 * pi / 180) * pi * 0.125"
+          "legacy_body.rx": "if(abs(body.rx) > 1.57, 0, pi / 4 + cos(age * 0.1) * 0.15)",
+          "legacy_right_wing.ry": "if(abs(body.rx) > 1.57, 1.25, cos(age * 74.48451 * pi / 180) * pi * 0.25)",
+          "legacy_left_wing.ry": "if(abs(body.rx) > 1.57, -1.25, -1 * cos(age * 74.48451 * pi / 180) * pi * 0.25)",
+          "legacy_right_wing_tip.ry": "if(abs(body.rx) > 1.57, 1.65, cos(age * 74.48451 * pi / 180) * pi * 0.125)",
+          "legacy_left_wing_tip.ry": "if(abs(body.rx) > 1.57, -1.65, -1 * cos(age * 74.48451 * pi / 180) * pi * 0.125)",
+          "legacy.rz": "if(abs(body.rx) > 1.57, pi, 0)"
         }
       ]
     },

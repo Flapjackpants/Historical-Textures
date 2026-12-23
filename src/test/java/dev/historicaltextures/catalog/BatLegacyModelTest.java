@@ -50,6 +50,47 @@ class BatLegacyModelTest {
 	}
 
 	@Test
+	void flightPoseHasEarsAboveTheHeadAndBodyBelowIt() throws Exception {
+		var root = load().getAsJsonArray("models").get(0).getAsJsonObject();
+		var parts = root.getAsJsonArray("submodels").get(0).getAsJsonObject().getAsJsonArray("submodels");
+		var head = parts.get(0).getAsJsonObject();
+		var body = parts.get(1).getAsJsonObject();
+		// JEM invertAxis=y changes the sign of the box center in model space.
+		for (var ear : head.getAsJsonArray("submodels")) {
+			assertTrue(centerY(ear.getAsJsonObject()) < centerY(head), "ears below the head");
+		}
+		assertTrue(centerY(body) > centerY(head), "torso above the head");
+	}
+
+	private static double centerY(JsonObject part) {
+		var box = part.getAsJsonArray("boxes").get(0).getAsJsonObject().getAsJsonArray("coordinates");
+		return (box.get(1).getAsDouble() + box.get(4).getAsDouble() / 2) *
+				(part.get("invertAxis").getAsString().contains("y") ? -1 : 1);
+	}
+
+	@Test
+	void wingAndTipHaveMatchingSilhouettesOnBothSides() throws Exception {
+		var catalog = HistoricalCatalog.get();
+		for (String id : List.of("bat_texture_je1_png", "bat_texture_je2_be2_png")) {
+			var variant = catalog.textureVariant(id);
+			if (variant.isEmpty()) continue; // optional wiki export
+			try (var input = catalog.openAsset(variant.get().assetPath())) {
+				var image = javax.imageio.ImageIO.read(input);
+				for (int[] panel : List.of(new int[]{43, 1, 10, 16}, new int[]{25, 17, 8, 12})) {
+					int count = 0;
+					for (int y = panel[1]; y < panel[1] + panel[3]; y++) for (int x = 0; x < panel[2]; x++) {
+						int front = image.getRGB(panel[0] + x, y) >>> 24;
+						int back = image.getRGB(panel[0] + 2 * panel[2] - x, y) >>> 24;
+						assertEquals(front, back, id + " rear wing at " + x + "," + y);
+						if (front != 0) count++;
+					}
+					assertTrue(count > 50, "missing wing panel");
+				}
+			}
+		}
+	}
+
+	@Test
 	void declaresSixtyFourPixelTexture() throws Exception {
 		JsonArray textureSize = load().getAsJsonArray("textureSize");
 		assertNotNull(textureSize);

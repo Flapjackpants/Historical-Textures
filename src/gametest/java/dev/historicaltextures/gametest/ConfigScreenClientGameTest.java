@@ -2765,7 +2765,25 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			}), "1.8.9 hoglin model and texture");
 			recordScreenshot(context, "release_1.8.9_signs_and_hoglin", screenshots);
 			sp.getServer().runCommand("fill 0 158 0 1 158 0 air");
-			sp.getServer().runCommand("kill @e[type=hoglin,distance=..8]");
+			sp.getServer().runCommand("execute at @p run kill @e[type=hoglin,distance=..8]");
+			if (catalog.textureVariant("bat_texture_je1_png").isPresent()) {
+				context.waitTicks(22); // Let the previous scene clear before capturing the bats.
+				sp.getServer().runCommand("setblock 1 160 0 minecraft:stone");
+				sp.getServer().runCommand("summon minecraft:bat 0 159 0 {NoAI:1b,NoGravity:1b,BatFlags:0b,Rotation:[0f,0f]}");
+				sp.getServer().runCommand("summon minecraft:bat 1.5 159.1 0.5 {NoAI:1b,NoGravity:1b,BatFlags:1b,Rotation:[0f,0f]}");
+				for (var view : List.of("front", "back", "side")) {
+					String position = switch (view) {
+						case "front" -> "0.7 158.05 2.5 180 2";
+						case "back" -> "0.7 158.05 -2.5 0 2";
+						default -> "-2 157.96 0 -90 2";
+					};
+					sp.getServer().runCommand("tp @p " + position);
+					context.waitTicks(8);
+					recordScreenshot(context, "legacy_bat_" + view, screenshots);
+				}
+				sp.getServer().runCommand("execute at @p run kill @e[type=bat,distance=..8]");
+				sp.getServer().runCommand("setblock 1 160 0 air");
+			}
 			sp.getServer().runCommand("tp @p 3 157.5 4 180 0");
 			sp.getServer().runCommand("summon minecraft:villager 4 158 0 {NoAI:1b,Rotation:[0f,0f]}");
 			sp.getServer().runCommand("summon minecraft:villager 3 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");

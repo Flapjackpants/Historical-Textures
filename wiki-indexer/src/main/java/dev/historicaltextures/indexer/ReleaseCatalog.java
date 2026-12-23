@@ -290,15 +290,21 @@ public final class ReleaseCatalog {
 				if (image == null) {
 					continue;
 				}
+				if (id.equals("bat_texture_je1_png") || id.equals("bat_texture_je2_be2_png")) {
+					// The old wings were single panels. The JEM has a one-pixel
+					// depth, so the rear UVs must read the same silhouette in reverse.
+					mirrorPanel(image, 43, 1, 10, 16);
+					mirrorPanel(image, 25, 17, 8, 12);
+					mirrorPanel(image, 1, 35, 10, 6);
+					writeConverted(variant, image);
+				}
 				for (var target : variant.getAsJsonArray("targets")) {
 					String path = target.getAsString();
 					if (path.startsWith("minecraft:textures/block/") && path.endsWith("_sign.png")) {
 						var square = LegacySign.convert(image, path.endsWith("_hanging_sign.png"));
 						if (square != image) {
 							image = square;
-							String asset = "release/" + fingerprint(image) + ".png";
-							ImageIO.write(image, "png", output.resolve(asset).toFile());
-							variant.addProperty("assetPath", asset);
+							writeConverted(variant, image);
 						}
 					}
 					variantIds.putIfAbsent(path + fingerprint(image), id);
@@ -310,6 +316,23 @@ public final class ReleaseCatalog {
 			dateHistoricalSounds(catalog.getAsJsonArray("soundVariants"));
 		}
 		return catalog;
+	}
+
+	private void writeConverted(JsonObject variant, BufferedImage image) throws Exception {
+		String asset = "release/" + fingerprint(image) + ".png";
+		ImageIO.write(image, "png", output.resolve(asset).toFile());
+		variant.addProperty("assetPath", asset);
+	}
+
+	private static void mirrorPanel(BufferedImage image, int u, int v, int width, int height) {
+		if (image.getWidth() != image.getHeight() || image.getWidth() % 64 != 0) return;
+		int scale = image.getWidth() / 64;
+		for (int y = v * scale; y < (v + height) * scale; y++) {
+			for (int x = 0; x < width * scale; x++) {
+				int back = (u + 2 * width + 1) * scale - 1 - x;
+				if ((image.getRGB(back, y) >>> 24) == 0) image.setRGB(back, y, image.getRGB(u * scale + x, y));
+			}
+		}
 	}
 
 	private void dateEmptyMaps(JsonObject releases) {
