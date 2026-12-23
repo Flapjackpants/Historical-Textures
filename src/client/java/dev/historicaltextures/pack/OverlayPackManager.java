@@ -176,6 +176,11 @@ public final class OverlayPackManager {
 				written = copyTextureVariant(root, optionalVariant.get(), target, config.hideVillagerHood(), catalog);
 			}
 			if (written) {
+				// Keep the validated GUI texture for preset round trips. Minecraft's
+				// pack browser also needs the selected icon at the pack root.
+				if (target.equals("minecraft:textures/gui/pack.png")) {
+					Files.copy(root.resolve("assets/minecraft/textures/gui/pack.png"), root.resolve("pack.png"));
+				}
 				texturesWritten++;
 				writtenChoices.put(target, variantId);
 			} else {

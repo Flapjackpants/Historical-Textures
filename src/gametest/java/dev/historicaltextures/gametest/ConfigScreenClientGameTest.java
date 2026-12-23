@@ -399,6 +399,21 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				});
 				var applied = applyDiagnosticOverlay(context);
 				check(failures, step, "reload", applied.skipped() == 0, applied.toString());
+				for (String name : List.of("pack", "inworld_menu_background", "inworld_menu_list_background")) {
+					String target = "minecraft:textures/gui/" + name + ".png";
+					boolean matches = context.computeOnClient(client -> {
+						var icon = OverlayPackManager.overlayDirectory().resolve("pack.png");
+						var variant = catalog.textureVariant(config.getTextureChoice(target));
+						if (version.equals("26.3")) return variant.isEmpty() && !Files.exists(icon);
+						if (variant.isEmpty() || !Files.isRegularFile(icon)) return false;
+						try (var expected = catalog.openAsset(variant.get().assetPath());
+								var loaded = name.equals("pack") ? Files.newInputStream(icon)
+										: client.getResourceManager().open(Identifier.parse(target))) {
+							return Arrays.equals(expected.readAllBytes(), loaded.readAllBytes());
+						} catch (java.io.IOException e) { throw new AssertionError(target, e); }
+					});
+					check(failures, step, "pack_screen", matches, target);
+				}
 				for (int face = 0; face < 6; face++) {
 					String target = InterfaceFixtures.PANORAMA + face + ".png";
 					boolean matches = context.computeOnClient(client -> {
@@ -2748,6 +2763,14 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				sp.getServer().runCommand("tp @p 1 158.8 4 180 21");
 				context.waitTicks(8);
 				recordScreenshot(context, "chest_" + step, screenshots);
+				if (preset.name().equals("1.8.9")) {
+					context.runOnClient(client -> client.setScreenAndShow(new net.minecraft.client.gui.screens.packs.PackSelectionScreen(
+							client.getResourcePackRepository(), ignored -> {}, client.getResourcePackDirectory(),
+							net.minecraft.network.chat.Component.translatable("resourcePack.title"))));
+					context.waitTicks(5);
+					recordScreenshot(context, "resource_packs_1.8.9", screenshots);
+					context.runOnClient(client -> client.setScreenAndShow(null));
+				}
 				sp.getServer().runCommand("tp @p 3 158 4 145 0");
 				context.waitTicks(8);
 			}

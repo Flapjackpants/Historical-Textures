@@ -134,6 +134,8 @@ public final class BuiltInPresets {
 						|| target.startsWith("minecraft:textures/gui/title/")
 						|| target.startsWith("minecraft:textures/gui/sprites/widget/button")
 						|| target.startsWith("minecraft:textures/gui/menu_")
+						|| target.startsWith("minecraft:textures/gui/inworld_menu_")
+						|| target.equals("minecraft:textures/gui/pack.png")
 						|| target.equals("minecraft:textures/item/filled_map.png") || target.equals("minecraft:textures/item/map.png"))
 						&& !releases.getOrDefault(version.id(), Map.of()).containsKey(target));
 			}

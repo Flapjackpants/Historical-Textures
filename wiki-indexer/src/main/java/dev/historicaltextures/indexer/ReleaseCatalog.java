@@ -522,6 +522,8 @@ public final class ReleaseCatalog {
 	}
 
 	private void menu(Map<String, String> choices, Release release, ZipFile archive) throws Exception {
+		var icon = read(archive, "pack.png");
+		if (icon != null) add(choices, release, "gui/pack", icon);
 		boolean atlas = archive.getEntry("gui/gui.png") != null;
 		var logo = read(archive, atlas ? "title/mclogo.png" : ROOT + "gui/title/minecraft.png");
 		if (logo != null) {
@@ -567,6 +569,9 @@ public final class ReleaseCatalog {
 				}
 			}
 			if (image != null) add(choices, release, "gui/" + type, image);
+			var inWorld = read(archive, ROOT + "gui/inworld_" + type + ".png");
+			if (inWorld == null && dirt != null) inWorld = image;
+			if (inWorld != null) add(choices, release, "gui/inworld_" + type, inWorld);
 		}
 	}
 

@@ -26,6 +26,29 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void oldPresetsProvideTheirOwnPackIconAndOpaqueInWorldMenus() throws Exception {
+		for (String version : List.of("Alpha v1.2.6", "Beta 1.7.3", "1.8.9", "1.20.4")) {
+			Preset preset = build(version);
+			assertNotNull(choice(preset, "gui/pack"), version + " pack.png");
+			for (String name : List.of("menu_background", "menu_list_background")) {
+				String id = choice(preset, "gui/inworld_" + name);
+				assertNotNull(id, version + " inworld_" + name);
+				try (var inWorld = catalog.openAsset(catalog.textureVariant(id).orElseThrow().assetPath());
+						var menu = catalog.openAsset(catalog.textureVariant(choice(preset, "gui/" + name)).orElseThrow().assetPath())) {
+					byte[] bytes = inWorld.readAllBytes();
+					assertArrayEquals(menu.readAllBytes(), bytes, version);
+					assertEquals(255, ImageIO.read(new java.io.ByteArrayInputStream(bytes)).getRGB(0, 0) >>> 24);
+				}
+			}
+		}
+		assertNotEquals(choice(build("1.20.4"), "gui/inworld_menu_background"), choice(build("1.20.5"), "gui/inworld_menu_background"));
+		var current = build("26.3");
+		for (String name : List.of("pack", "inworld_menu_background", "inworld_menu_list_background")) {
+			assertNull(choice(current, "gui/" + name));
+		}
+	}
+
+	@Test
 	void oldPresetsUseTheFirstObtainableBundleInsteadOfTheExperimentalSprite() {
 		String path = "item/bundle";
 		String target = "minecraft:textures/item/bundle.png";

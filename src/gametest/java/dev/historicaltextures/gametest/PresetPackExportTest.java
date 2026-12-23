@@ -33,6 +33,15 @@ final class PresetPackExportTest {
 			require(console.textureChoices().size() == 9, "resolved Console fixture has nine targets");
 			require(!console.textureChoices().equals(active.textureChoices()), "selected differs from active");
 			Path packs = Files.createDirectory(root.resolve("packs"));
+			String icon = "minecraft:textures/gui/pack.png";
+			var historical = BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parse("1.8.9").orElseThrow());
+			var iconOnly = new Preset("Icon", Map.of(icon, historical.textureChoices().get(icon)), Map.of(), false, false);
+			var iconPack = PresetPackExporter.export(iconOnly, packs);
+			try (ZipFile zip = new ZipFile(iconPack.file().toFile())) {
+				require(Arrays.equals(zip.getInputStream(zip.getEntry("pack.png")).readAllBytes(),
+						zip.getInputStream(zip.getEntry("assets/minecraft/textures/gui/pack.png")).readAllBytes()), "pack icon");
+			}
+			require(PresetPackImporter.read(iconPack.file(), HistoricalCatalog.get()).textureChoices().equals(iconOnly.textureChoices()), "pack icon round trip");
 			var first = PresetPackExporter.export(console, packs);
 			var imported = PresetPackImporter.read(first.file(), HistoricalCatalog.get());
 			require(imported.textureChoices().equals(console.textureChoices()) && imported.skipped() == 0, "nine Console choices round trip with sidecars");
