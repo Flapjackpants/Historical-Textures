@@ -861,7 +861,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 
 	private static String babyCacheKey(LegacyBabies.Entry entry) {
 		String choice = ModConfig.get().getTextureChoice(entry.adultTexture());
-		return entry.emfModel() + "|" + (choice != null ? choice : "vanilla");
+		return entry.babyTexture() + "|" + (choice != null ? choice : "vanilla");
 	}
 
 	private CatalogThumbnailCache.CachedPreview currentPreviewTexture() {

@@ -2453,6 +2453,14 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		try {
 			config.applyPreset(BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parse("1.8.9").orElseThrow()));
 			clickButton(context, "Entities");
+			String fox = "minecraft:textures/entity/fox/fox_snow_sleep_baby.png";
+			setSearch(context, "fox_snow_sleep_baby");
+			clickTargetRow(context, failures, findDiagnosticTargetRow(context, fox), "babies", "snow_fox");
+			clickVariantRow(context, 0);
+			context.waitTicks(3);
+			check(failures, "babies", "snow_fox_model", "ENTITY".equals(effectivePreviewShapeName(context)),
+					effectivePreviewShapeName(context));
+			checkRenderedPreview(context, failures, screenshots, "snow_fox_baby");
 			for (String name : List.of("chicken/chicken_warm_baby", "hoglin/hoglin_baby")) {
 				String key = "minecraft:textures/entity/" + name + ".png";
 				setSearch(context, key);
@@ -2476,6 +2484,27 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			config.save();
 			setSearch(context, "");
 			clickButton(context, "Blocks");
+		}
+	}
+
+	private void checkRenderedPreview(ClientGameTestContext context, List<String> failures, List<Path> screenshots, String name) {
+		int[] box = previewBox(context);
+		int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+		Path shot = context.takeScreenshot(name);
+		screenshots.add(shot);
+		try (var stream = Files.newInputStream(shot); var frame = NativeImage.read(stream)) {
+			// The preview pane darkens even a white background below 64. Sample
+			// inside the border to catch an empty frame despite a valid baked model.
+			int lit = 0;
+			for (int y = (box[1] + 3) * scale; y < (box[1] + box[3] - 3) * scale; y++) {
+				for (int x = (box[0] + 3) * scale; x < (box[0] + box[2] - 3) * scale; x++) {
+					int rgb = frame.getPixel(x, y);
+					if ((rgb >> 16 & 255) > 75 || (rgb >> 8 & 255) > 75 || (rgb & 255) > 75) lit++;
+				}
+			}
+			check(failures, name, "visible_pixels", lit > box[2] * box[3] * scale * scale / 100, "pixels=" + lit);
+		} catch (java.io.IOException error) {
+			throw new AssertionError(name, error);
 		}
 	}
 

@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.BlockModelTextures;
+import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.LegacyModels;
 import dev.historicaltextures.catalog.TextureTarget;
 import dev.historicaltextures.catalog.TextureTargetRegistry;
@@ -138,6 +139,12 @@ final class VariantPreviewRenderer {
 		}
 		String stem = stem(target.resourcePath());
 		List<String> keys = new ArrayList<>();
+		// Skin names such as fox_snow_sleep_baby and wolf_tame_baby are
+		// variants of a single baby layer, never the adult or a flat UV sheet.
+		LegacyBabies.forBabyTexture(target.resourcePath()).ifPresent(baby -> {
+			keys.add(baby.emfModel());
+			if (baby.emfModel().startsWith("cold_")) keys.add(baby.emfModel().substring(5));
+		});
 		if (!stem.isEmpty()) {
 			keys.add(stem);
 			String reversed = reversedTokens(stem);
@@ -403,6 +410,7 @@ final class VariantPreviewRenderer {
 			return LAYER_INDEX;
 		}
 		layersScanned = true;
+		LAYER_INDEX.put("sheep_baby_wool", ModelLayers.SHEEP_BABY_WOOL);
 		for (Field field : ModelLayers.class.getFields()) {
 			if (!Modifier.isStatic(field.getModifiers()) || field.getType() != ModelLayerLocation.class) {
 				continue;
