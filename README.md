@@ -29,7 +29,7 @@ Grouped blocks such as sandstone change their side, top, and bottom together. Th
 
 Before Beta 1.8, ordinary single and double chests use a full-block model with a fixed lid. Inventory icons follow the same model. Opening the inventory, collision, trapped chests, and ender chests keep their current behavior. Map selections cover the empty and filled item icons, parchment, and player marker. Older water uses the blue sprite without a second biome tint. Versions before the first available water sprites use the 1.5 artwork.
 
-Baby mobs appear on the Entities tab as targets like **Baby Cow (Temperate)**. Their **Before baby update** variant restores the pre-26.1 baby model and reuses whichever texture you picked for the adult mob. Older sheep hide the modern dyed undercoat around the face. Legacy zombie villagers use matching adult and baby geometry without the newer profession or biome layers.
+Baby mobs appear on the Entities tab as targets like **Baby Cow (Temperate)**. Their **Before baby update** variant restores the pre-26.1 baby model and reuses whichever texture you picked for the adult mob. Skins that share a model switch to or from the legacy layout together. Java presets older than the mob itself also use its earliest baby model. Older sheep hide the modern dyed undercoat around the face. Legacy zombie villagers use matching adult and baby geometry without the newer profession or biome layers.
 
 Selections are stored in `config/historical_textures.json`. Generated pack files live in `config/historical_textures/overlay/`.
 

@@ -128,6 +128,17 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void oldPresetsGiveLaterMobsTheirEarliestBabyModel() {
+		String hoglin = "entity/hoglin/hoglin_baby";
+		for (String version : List.of("1.8.9", "1.16", "1.21.11", "26.1-snapshot-1")) {
+			var preset = build(version);
+			assertEquals("legacy_baby", choice(preset, hoglin), version);
+			assertEquals("legacy_baby", choice(preset, "entity/chicken/chicken_warm_baby"), version);
+		}
+		assertNotEquals("legacy_baby", choice(build("26.1-snapshot-8"), hoglin));
+	}
+
+	@Test
 	void layeredVillagersAndReleaseCandidateBabiesHaveTheirOwnBoundaries() {
 		var old = build("18w49a");
 		var layered = build("18w50a");
@@ -142,7 +153,7 @@ class ReleasePresetTest {
 		}
 		String cow = "entity/cow/cow_temperate_baby";
 		String villager = "entity/villager/villager_baby";
-		assertNull(choice(build("Beta 1.9 Prerelease 2"), cow));
+		assertEquals("legacy_baby", choice(build("Beta 1.9 Prerelease 2"), cow));
 		assertEquals("legacy_baby", choice(build("Beta 1.9 Prerelease 3"), cow));
 		assertEquals(choice(build("26.1"), cow), choice(build("26.1-snapshot-2"), cow));
 		assertEquals(choice(build("26.1"), cow), choice(build("26.1-snapshot-3"), cow));
@@ -523,7 +534,7 @@ class ReleasePresetTest {
 		assertFalse(catalog.releaseChoices().get("Alpha v1.2.6").containsKey("minecraft:textures/block/emerald_block.png"));
 		assertFalse(catalog.releaseChoices().get("Beta 1.7.3").containsKey("minecraft:textures/item/blaze_powder.png"));
 		assertEquals("legacy_baby", choice(presets.getLast(), "entity/cow/cow_temperate_baby"));
-		assertNull(choice(presets.getFirst(), "entity/cow/cow_temperate_baby"));
+		assertEquals("legacy_baby", choice(presets.getFirst(), "entity/cow/cow_temperate_baby"));
 	}
 
 	@Test

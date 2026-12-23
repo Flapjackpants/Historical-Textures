@@ -2290,7 +2290,7 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		String babyVariant0 = babyVariantCount > 0 ? getRowNarration(babyVariants, 0) : "";
 		String babyVariant1 = babyVariantCount > 1 ? getRowNarration(babyVariants, 1) : "";
 		check(failures, step, "baby_variants",
-				babyVariantCount == 2
+				babyVariantCount >= 2
 						&& "Vanilla (default)".equals(babyVariant0)
 						&& "Before baby update".equals(babyVariant1),
 				"count=" + babyVariantCount + " v0=" + babyVariant0 + " v1=" + babyVariant1);
@@ -2447,7 +2447,40 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		return Boolean.TRUE.equals(result);
 	}
 
+	private void runBabyVariants(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+		var config = ModConfig.get();
+		var previous = config.snapshot("Restore");
+		try {
+			config.applyPreset(BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parse("1.8.9").orElseThrow()));
+			clickButton(context, "Entities");
+			for (String name : List.of("chicken/chicken_warm_baby", "hoglin/hoglin_baby")) {
+				String key = "minecraft:textures/entity/" + name + ".png";
+				setSearch(context, key);
+				context.waitTicks(2);
+				int row = findDiagnosticTargetRow(context, key);
+				check(failures, "babies", "single_target", row >= 0 && getLists(context).getFirst().children().size() == 1, name);
+				if (row < 0) continue;
+				clickTargetRow(context, failures, row, "babies", "open");
+				int legacy = findVariantRowIndex(context, 1, "before baby update");
+				check(failures, "babies", "legacy_selected", legacy >= 0 && babyLegacyModelPresent(context), name);
+				check(failures, "babies", "current_available", findVariantRowIndex(context, 1, "current (") >= 0, name);
+				recordScreenshot(context, "variants_" + name.substring(name.indexOf('/') + 1), screenshots);
+				if (legacy < 0) continue;
+				clickVariantRow(context, 0);
+				check(failures, "babies", "return_to_vanilla", config.getTextureChoice(key) == null, name);
+				clickVariantRow(context, legacy);
+				check(failures, "babies", "reselect_legacy", babyLegacyModelPresent(context), name);
+			}
+		} finally {
+			config.applyPreset(previous);
+			config.save();
+			setSearch(context, "");
+			clickButton(context, "Blocks");
+		}
+	}
+
 	private void runBlockPreviews(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {
+		runBabyVariants(context, failures, screenshots);
 		var config = ModConfig.get();
 		var previous = config.snapshot("Restore");
 		try {
@@ -2685,6 +2718,20 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				context.waitTicks(8);
 			}
 			sp.getServer().runCommand("fill -2 158 0 4 161 0 air");
+			sp.getServer().runCommand("setblock 0 158 0 minecraft:oak_sign[rotation=0]");
+			sp.getServer().runCommand("setblock 1 158 0 minecraft:spruce_sign[rotation=8]");
+			sp.getServer().runCommand("summon minecraft:hoglin -1 158 0 {NoAI:1b,Age:-24000,IsImmuneToZombification:1b,Rotation:[-20f,0f]}");
+			sp.getServer().runCommand("tp @p 0 157.3 3.5 180 7");
+			context.waitTicks(12);
+			check(failures, "babies", "hoglin_overlay", context.computeOnClient(client -> {
+				var resources = client.getResourceManager();
+				return resources.getResource(Identifier.withDefaultNamespace("optifine/cem/hoglin_baby.jem")).isPresent()
+						&& resources.getResource(Identifier.withDefaultNamespace("textures/entity/hoglin/hoglin_baby.png"))
+						.map(resource -> resource.sourcePackId().equals(dev.historicaltextures.pack.OverlayResourcePackProvider.PACK_ID)).orElse(false);
+			}), "1.8.9 hoglin model and texture");
+			recordScreenshot(context, "release_1.8.9_signs_and_hoglin", screenshots);
+			sp.getServer().runCommand("fill 0 158 0 1 158 0 air");
+			sp.getServer().runCommand("kill @e[type=hoglin,distance=..8]");
 			sp.getServer().runCommand("tp @p 3 157.5 4 180 0");
 			sp.getServer().runCommand("summon minecraft:villager 4 158 0 {NoAI:1b,Rotation:[0f,0f]}");
 			sp.getServer().runCommand("summon minecraft:villager 3 158 0 {NoAI:1b,Age:-24000,Rotation:[0f,0f]}");

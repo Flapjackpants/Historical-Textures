@@ -321,15 +321,18 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 	}
 
 	private List<EntryList.Row> buildTextureVariantEntries(TextureTarget target) {
-		if (TextureTargetRegistry.isBabyTarget(target)) {
-			return buildBabyVariantEntries(target);
-		}
 		if (target.isGroup()) {
 			return buildGroupVariantEntries(target);
 		}
 		List<EntryList.Row> entries = new ArrayList<>();
 		List<TextureVariant> variants = HistoricalCatalog.get().textureVariantsForTarget(target.configKey());
 		entries.add(vanillaEntry(target.configKey(), null, null));
+		boolean baby = TextureTargetRegistry.isBabyTarget(target);
+		if (baby) {
+			entries.add(new VariantEntry(Component.literal("Before baby update"),
+					Component.literal("Pre-26.1 model, uses the adult texture"),
+					LegacyBabies.VARIANT_ID, null, target.configKey()));
+		}
 		if (CatalogThumbnailCache.hasBuiltIn(target.resourcePath())) {
 			entries.add(currentEntry(target, null, null));
 		}
@@ -339,31 +342,11 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			Component subtitle = subtitleForVariant(variant.textureTags(), variant.label());
 			entries.add(new VariantEntry(label, subtitle, variant.id(), variant, target.configKey()));
 		}
-		if (variants.isEmpty()) {
+		if (variants.isEmpty() && !baby) {
 			emptyVariantHint = Component.literal("No historical variants in catalog for this target. Try Stone, Oak Planks, or Dirt.");
 		} else {
 			emptyVariantHint = null;
 		}
-		return entries;
-	}
-
-	private List<EntryList.Row> buildBabyVariantEntries(TextureTarget target) {
-		List<EntryList.Row> entries = new ArrayList<>();
-		entries.add(vanillaEntry(target.configKey(), Map.of(), target.members()));
-		Map<String, String> legacyChoices = new LinkedHashMap<>();
-		for (String member : target.members()) {
-			legacyChoices.put(member, LegacyBabies.VARIANT_ID);
-		}
-		entries.add(new VariantEntry(
-				Component.literal("Before baby update"),
-				Component.literal("Pre-26.1 model, uses the adult texture"),
-				LegacyBabies.VARIANT_ID,
-				null,
-				target.configKey(),
-				legacyChoices,
-				target.members()
-		));
-		emptyVariantHint = null;
 		return entries;
 	}
 
@@ -539,6 +522,7 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 		if (choice == null) {
 			return null;
 		}
+		if (LegacyBabies.VARIANT_ID.equals(choice)) return "Before baby update";
 		return HistoricalCatalog.get().textureVariant(choice)
 				.map(TextureTargetRegistry::versionLabel)
 				.orElse(choice);
@@ -1292,6 +1276,19 @@ public final class HistoricalTexturesConfigScreen extends Screen {
 			if (activeTab == Tab.SOUNDS) {
 				ModConfig.get().setSoundChoices(configKey, variantId == null ? List.of() : List.of(variantId));
 			} else {
+				// EMF uses one model for all skins of a mob. Enter and leave the
+				// legacy layout together, preserving unrelated modern choices.
+				if (TextureTargetRegistry.isBabyTarget(selectedTarget)) {
+					var baby = LegacyBabies.forBabyTexture(configKey).orElseThrow();
+					for (var sibling : LegacyBabies.entries()) {
+						if (!sibling.emfModel().equals(baby.emfModel())) continue;
+						if (LegacyBabies.VARIANT_ID.equals(variantId)) {
+							ModConfig.get().setTextureChoice(sibling.babyTexture(), variantId);
+						} else if (LegacyBabies.VARIANT_ID.equals(ModConfig.get().getTextureChoice(sibling.babyTexture()))) {
+							ModConfig.get().setTextureChoice(sibling.babyTexture(), null);
+						}
+					}
+				}
 				ModConfig.get().setTextureChoice(configKey, variantId);
 			}
 			ModConfig.get().save();

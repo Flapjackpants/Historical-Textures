@@ -236,28 +236,12 @@ public final class TextureTargetRegistry {
 	}
 
 	private static void addBabyTargets(Map<String, TextureTarget> byPath) {
-		Map<String, List<LegacyBabies.Entry>> byModel = new LinkedHashMap<>();
-		for (LegacyBabies.Entry entry : LegacyBabies.entries()) {
-			byModel.computeIfAbsent(entry.emfModel(), key -> new ArrayList<>()).add(entry);
-		}
-		for (Map.Entry<String, List<LegacyBabies.Entry>> group : byModel.entrySet()) {
-			List<LegacyBabies.Entry> members = group.getValue();
-			List<String> paths = new ArrayList<>(members.size());
-			for (LegacyBabies.Entry entry : members) {
-				paths.add(entry.babyTexture());
-			}
-			String firstLabel = members.get(0).label();
-			String label = members.size() == 1 || !firstLabel.contains(" (")
-					? firstLabel
-					: firstLabel.substring(0, firstLabel.indexOf(" ("));
-			TextureTarget target = new TextureTarget(
-					paths.get(0),
-					Identifier.fromNamespaceAndPath(HistoricalTextures.MOD_ID, "baby/" + group.getKey()),
-					TextureTargetKind.ENTITY,
-					label,
-					paths
-			);
-			byPath.put(target.configKey(), target);
+		// Keep one row per skin. A second group row used to hide the active
+		// legacy selection on the individual catalog row for the same skin.
+		for (var entry : LegacyBabies.entries()) {
+			byPath.put(entry.babyTexture(), new TextureTarget(entry.babyTexture(),
+					Identifier.fromNamespaceAndPath(HistoricalTextures.MOD_ID, "baby/" + entry.emfModel()),
+					TextureTargetKind.ENTITY, entry.label()));
 		}
 	}
 
@@ -563,7 +547,8 @@ public final class TextureTargetRegistry {
 		if (configKey != null && configKey.startsWith("group:")) {
 			return groupVersions(configKey).size();
 		}
-		return HistoricalCatalog.get().variantCountForTarget(configKey);
+		return HistoricalCatalog.get().variantCountForTarget(configKey)
+				+ (configKey != null && configKey.contains("baby") && LegacyBabies.forBabyTexture(configKey).isPresent() ? 1 : 0);
 	}
 
 	private static Identifier pathToBlockId(String target) {

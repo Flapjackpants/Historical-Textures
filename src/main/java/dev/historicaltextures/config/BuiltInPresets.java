@@ -138,16 +138,19 @@ public final class BuiltInPresets {
 						&& !releases.getOrDefault(version.id(), Map.of()).containsKey(target));
 			}
 		}
-		long cutoff = version.order();
 		boolean verifiedHistory = prior.values().stream().anyMatch(Observation::verified);
 		if (version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("26.1")) {
 			for (var baby : LegacyBabies.entries()) {
 				// Baby skins rolled out in several snapshots. Once a dated skin exists it
 				// stays in use, including snapshots that did not change that particular mob.
 				if (prior.containsKey(baby.babyTexture())) continue;
-				if (hasLegacyBaby(baby.emfModel(), cutoff) && verifiedHistory) {
+				// A preset can predate the mob itself. Fall back to its first
+				// baby model, just as we do for other future textures. Ghastlings
+				// and nautiluses already had distinct young when introduced.
+				boolean legacy = !baby.emfModel().equals("happy_ghast_baby") && !baby.emfModel().equals("nautilus_baby");
+				if (legacy && verifiedHistory) {
 					choices.put(baby.babyTexture(), LegacyBabies.VARIANT_ID);
-				} else if (!hasLegacyBaby(baby.emfModel(), cutoff)) {
+				} else if (!legacy) {
 					choices.remove(baby.babyTexture());
 				}
 			}
@@ -253,34 +256,6 @@ public final class BuiltInPresets {
 		if (variant.editions() != null && variant.editions().contains(CatalogEdition.LCE)
 				|| variant.textureTags() != null && variant.textureTags().stream().anyMatch(tag -> tag != null && tag.matches("(?i)TU[0-9]+"))) return Optional.empty();
 		return HistoricalVersion.parseEdition("Bedrock " + variant.bedrockVersion()).filter(v -> v.edition() == CatalogEdition.BE);
-	}
-
-	private static boolean hasLegacyBaby(String model, long cutoff) {
-		String first = switch (model) {
-			case "cow_baby", "cold_cow_baby", "warm_cow_baby", "pig_baby", "cold_pig_baby", "chicken_baby",
-					"cold_chicken_baby", "sheep_baby", "sheep_baby_wool", "wolf_baby", "mooshroom_baby" -> "Beta 1.9 Prerelease 3";
-			case "ocelot_baby", "cat_baby" -> "12w04a";
-			case "villager_baby" -> "12w07a";
-			case "zombie_baby", "zombie_villager_baby" -> "12w32a";
-			case "zombified_piglin_baby" -> "1.4";
-			case "horse_baby", "donkey_baby", "mule_baby", "skeleton_horse_baby", "zombie_horse_baby" -> "13w16a";
-			case "rabbit_baby" -> "14w27a";
-			case "polar_bear_baby", "husk_baby" -> "16w20a";
-			case "llama_baby" -> "16w39a";
-			case "turtle_baby" -> "18w07a";
-			case "drowned_baby" -> "18w11a";
-			case "panda_baby" -> "18w43a";
-			case "fox_baby" -> "19w07a";
-			case "bee_baby" -> "19w34a";
-			case "hoglin_baby", "piglin_baby" -> "20w07a";
-			case "zoglin_baby" -> "20w14a";
-			case "axolotl_baby" -> "20w51a";
-			case "goat_baby" -> "21w13a";
-			case "camel_baby" -> "22w42a";
-			case "squid_baby", "glow_squid_baby", "dolphin_baby" -> "24w33a";
-			default -> null;
-		};
-		return first != null && cutoff >= HistoricalVersion.orderOf(first);
 	}
 
 	private static Map<String, List<SoundVariant>> groupSoundsByEvent(List<SoundVariant> sounds) {
