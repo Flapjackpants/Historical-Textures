@@ -49,6 +49,19 @@ final class ArchivePixels {
 		if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
 			expected.put("minecraft:textures/item/bundle.png", "8e1fc6f3d81e2e31");
 		}
+		// Optional Pocket Edition artwork replaces Java's future block fallback.
+		if (version.order() < HistoricalVersion.orderOf("1.14") && catalog.textureVariant("stonecutter_top_texture_be1_png").isPresent()
+				&& catalog.textureVariant("stonecutter_side_texture_be1_png").isPresent() && catalog.textureVariant("stonecutter_bottom_texture_je1_be1_png").isPresent()) {
+			expected.put("minecraft:textures/block/stonecutter_top.png", "5674c46017a168d1");
+			expected.put("minecraft:textures/block/stonecutter_side.png", "b8d37ab8f06a0648");
+			expected.put("minecraft:textures/block/stonecutter_bottom.png", "92013d0b1e3509c9");
+			expected.remove("minecraft:textures/block/stonecutter_saw.png");
+		}
+		if (version.order() < HistoricalVersion.orderOf("1.16") && catalog.textureVariant("nether_reactor_core_texture_be1_png").isPresent()
+				&& catalog.textureVariant("active_nether_reactor_core_texture_be1_png").isPresent()) {
+			for (String face : List.of("top_off", "bottom", "side0")) expected.put("minecraft:textures/block/respawn_anchor_" + face + ".png", "8bed3e5397d15b75");
+			for (String face : List.of("top", "side1", "side2", "side3", "side4")) expected.put("minecraft:textures/block/respawn_anchor_" + face + ".png", "decac3f5764d1fad");
+		}
 		for (var entry : expected.entrySet()) {
 			String id = preset.textureChoices().get(entry.getKey());
 			try {

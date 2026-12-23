@@ -1,5 +1,7 @@
 package dev.historicaltextures.indexer;
 
+import dev.historicaltextures.catalog.PocketBlocks;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -265,6 +267,9 @@ public final class WikiIndexer {
 		}
 		try (Reader reader = Files.newBufferedReader(path)) {
 			overrides = GSON.fromJson(reader, JsonObject.class);
+		}
+		for (var option : PocketBlocks.OPTIONS) for (var sprite : option.sprites()) {
+			overrides.getAsJsonObject("fileTargets").add(sprite.file(), GSON.toJsonTree(sprite.targets()));
 		}
 	}
 

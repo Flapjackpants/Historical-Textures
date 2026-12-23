@@ -142,6 +142,10 @@ public final class TextureTargetRegistry {
 				}
 				String path = id.getPath();
 				Set<String> textures = switch (path) {
+					// A loaded Pocket Edition model has no saw. Keep it in the
+					// picker so switching back also restores the animated blade.
+					case "stonecutter" -> Set.of(PocketBlocks.SAW, "minecraft:textures/block/stonecutter_bottom.png",
+							"minecraft:textures/block/stonecutter_side.png", "minecraft:textures/block/stonecutter_top.png");
 					case "water" -> Set.of("minecraft:textures/block/water_still.png", "minecraft:textures/block/water_flow.png");
 					case "chest" -> Set.copyOf(LegacyChest.TARGETS);
 					default -> BlockModelTextures.collect(path, loader);

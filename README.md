@@ -25,6 +25,8 @@ Fabric mod for **Minecraft 26.3+** that lets you pick historical textures, sound
 
 Grouped blocks such as sandstone change their side, top, and bottom together. The preview uses Minecraft’s baked block models, including each face’s sprite, orientation, and tint. Drag to inspect the back or underside. Shared faces follow the selection for their source block. For example, the underside of a grass block uses your dirt texture.
 
+With the optional wiki artwork, **Stonecutter** offers the Pocket Edition 0.6.0 cube and **Respawn Anchor** offers the 0.5.0 and 0.15.0 Nether Reactor Cores. Presets before Java 1.14 use the cube and those before 1.16 use the original core. A charged anchor uses the active core texture. These choices change appearance only.
+
 **Other** groups the six title panorama faces together. Before Beta 1.8, the background uses tiled dirt. Historical presets also change the title logo, edition badge, buttons, and menu backgrounds where available. The controls and menu layout stay compatible with the installed client.
 
 Before Beta 1.8, ordinary single and double chests use a full-block model with a fixed lid. Inventory icons follow the same model. Opening the inventory, collision, trapped chests, and ender chests keep their current behavior. Map selections cover the empty and filled item icons, parchment, and player marker. Older water uses the blue sprite without a second biome tint. Versions before the first available water sprites use the 1.5 artwork.

@@ -1,6 +1,8 @@
 package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.ReleaseTimeline;
+import dev.historicaltextures.catalog.CatalogEdition;
+import dev.historicaltextures.catalog.PocketBlocks;
 import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.TextureVariant;
 
@@ -77,6 +79,14 @@ public final class TextureGroups {
 		}
 
 		List<GroupVersion> versions = new ArrayList<>();
+		for (var option : PocketBlocks.OPTIONS) {
+			if (!memberList.contains(option.sprites().getFirst().targets().getFirst())) continue;
+			var faces = option.choices();
+			if (!memberList.containsAll(faces.keySet()) || !faces.entrySet().stream().allMatch(face ->
+					variantsByTarget.getOrDefault(face.getKey(), List.of()).stream().anyMatch(variant ->
+							variant.id().equals(face.getValue()) && variant.mapped() && variant.editions().contains(CatalogEdition.BE)))) continue;
+			versions.add(new GroupVersion("Bedrock " + option.version() + " – " + option.name(), -1, faces));
+		}
 		Map<String, String> previous = null;
 		Map<String, String> state = new TreeMap<>();
 		for (var event : labels.entrySet()) {

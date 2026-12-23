@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.LegacyChest;
+import dev.historicaltextures.catalog.PocketBlocks;
 import dev.historicaltextures.catalog.TextureTarget;
 import dev.historicaltextures.config.ModConfig;
 import net.minecraft.client.Minecraft;
@@ -56,10 +57,10 @@ public record BlockPreview(ModelPart part, List<Face> faces, int tileSize) {
 			var image = CatalogThumbnailCache.face("minecraft:textures/entity/chest/normal.png", null);
 			return new Result(image, new BlockPreview(model, List.of(), 0));
 		}
-		// Water has a fluid renderer and the chest cube may not have been
-		// applied yet. Borrow a baked unit cube for these two special models.
+		// These unit cubes may not be part of the loaded resource pack yet.
 		boolean water = block == Blocks.WATER;
-		var state = (chest || water ? Blocks.STONE : block).defaultBlockState();
+		boolean stonecutter = block == Blocks.STONECUTTER && choices.entrySet().containsAll(PocketBlocks.STONECUTTER.choices().entrySet());
+		var state = (chest || water || stonecutter ? Blocks.STONE : block).defaultBlockState();
 		List<BakedQuad> quads = quads(state);
 		if (quads.isEmpty()) {
 			// Multipart models such as vines can have no connected faces by default.
@@ -79,6 +80,11 @@ public record BlockPreview(ModelPart part, List<Face> faces, int tileSize) {
 			var name = material.sprite().contents().name();
 			String path = name.getPath();
 			if (chest) path = LegacyChest.face("single", quad.direction().getName());
+			if (stonecutter) path = "block/stonecutter_" + switch (quad.direction()) {
+				case UP -> "top";
+				case DOWN -> "bottom";
+				default -> "side";
+			};
 			if (water) path = quad.direction().getAxis().isVertical() ? "block/water_still" : "block/water_flow";
 			String resource = name.getNamespace() + ":textures/" + path + ".png";
 			String choice = choices.get(resource);

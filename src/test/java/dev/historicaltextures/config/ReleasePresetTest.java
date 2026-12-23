@@ -49,6 +49,39 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void pocketBlocksAreCompleteBedrockOptionsBeforeTheirJavaReleases() {
+		if (catalog.textureVariant("stonecutter_top_texture_be1_png").isEmpty()) {
+			assertNotNull(choice(build("1.8.9"), "block/stonecutter_saw"));
+			assertNotNull(choice(build("1.8.9"), "block/respawn_anchor_side0"));
+			return;
+		}
+		var stone = build("1.13.2");
+		assertEquals("stonecutter_top_texture_be1_png", choice(stone, "block/stonecutter_top"));
+		assertEquals("stonecutter_side_texture_be1_png", choice(stone, "block/stonecutter_side"));
+		assertNull(choice(stone, "block/stonecutter_saw"));
+		assertNotNull(choice(build("1.14"), "block/stonecutter_saw"));
+		assertNotEquals(choice(stone, "block/stonecutter_top"), choice(build("1.14"), "block/stonecutter_top"));
+		var anchor = build("1.15.2");
+		assertEquals("nether_reactor_core_texture_be1_png", choice(anchor, "block/respawn_anchor_top_off"));
+		assertEquals("active_nether_reactor_core_texture_be1_png", choice(anchor, "block/respawn_anchor_top"));
+		assertNotEquals(choice(anchor, "block/respawn_anchor_top"), choice(build("1.16"), "block/respawn_anchor_top"));
+		for (String name : List.of("stonecutter", "respawn_anchor")) {
+			var members = catalog.texturesByTarget().keySet().stream()
+					.filter(path -> path.startsWith("minecraft:textures/block/" + name + "_")).toList();
+			var options = TextureGroups.versions(members, catalog.texturesByTarget(), catalog.releaseChoices()).stream()
+					.filter(option -> option.label().startsWith("Bedrock ")).toList();
+			assertEquals(name.equals("stonecutter") ? 1 : 2, options.size(), name);
+			assertTrue(TextureGroups.matches(options.getFirst(), members, stone.textureChoices()::get));
+			for (var option : options) {
+				var bedrock = BuiltInPresets.resolve(catalog, HistoricalVersion.parseEdition(option.label().split(" – ")[0]).orElseThrow());
+				assertTrue(TextureGroups.matches(option, members, bedrock.textureChoices()::get), option.label());
+				for (var id : option.choices().values()) assertTrue(catalog.textureVariant(id).orElseThrow()
+						.editions().contains(dev.historicaltextures.catalog.CatalogEdition.BE));
+			}
+		}
+	}
+
+	@Test
 	void oldPresetsUseTheFirstObtainableBundleInsteadOfTheExperimentalSprite() {
 		String path = "item/bundle";
 		String target = "minecraft:textures/item/bundle.png";

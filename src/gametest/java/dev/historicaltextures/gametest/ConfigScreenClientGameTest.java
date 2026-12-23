@@ -2547,6 +2547,23 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				return checked + " groups, " + variants + " variants, missing " + missing;
 			});
 			check(failures, "blocks", "baked_groups", !report.startsWith("0 ") && report.endsWith("missing []"), report);
+			if (HistoricalCatalog.get().textureVariant("stonecutter_top_texture_be1_png").isPresent()) {
+				for (var name : List.of("stonecutter", "respawn_anchor")) {
+					setSearch(context, name.replace('_', ' '));
+					context.waitTicks(2);
+					clickTargetRow(context, failures, findDiagnosticTargetRow(context, "group:minecraft:" + name), "pocket", name);
+					int option = findVariantRowIndex(context, 1, name.equals("stonecutter") ? "bedrock 0.6.0" : "bedrock 0.5.0");
+					check(failures, name, "pocket_option", option >= 0, "row=" + option);
+					if (option < 0) continue;
+					clickVariantRow(context, option);
+					var preview = previewCall(context, "currentPreviewTexture");
+					check(failures, name, "pocket_cube", preview instanceof CatalogThumbnailCache.CachedPreview cached
+							&& cached.block() != null && cached.block().faces().size() == 6
+							&& cached.block().faces().stream().allMatch(face -> face.choice() != null
+							&& face.choice().endsWith("be1_png") && !face.target().endsWith("_saw.png")), name);
+					recordScreenshot(context, "pocket_" + name, screenshots);
+				}
+			}
 			setSearch(context, "gold ore");
 			clickTargetRow(context, failures, findDiagnosticTargetRow(context, "minecraft:textures/block/gold_ore.png"), "blocks", "gold_ore");
 			clickVariantRow(context, 2);
@@ -2775,6 +2792,18 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				context.waitTicks(8);
 			}
 			sp.getServer().runCommand("fill -2 158 0 4 161 0 air");
+			if (catalog.textureVariant("nether_reactor_core_texture_be1_png").isPresent()) {
+				sp.getServer().runCommand("setblock -1 158 0 minecraft:stonecutter");
+				sp.getServer().runCommand("setblock 0 158 0 minecraft:respawn_anchor");
+				sp.getServer().runCommand("setblock 1 158 0 minecraft:respawn_anchor[charges=4]");
+				sp.getServer().runCommand("tp @p 0.5 158.3 3.9 180 23");
+				context.waitTicks(8);
+				check(failures, "pocket", "stonecutter_model", context.computeOnClient(client ->
+						client.getResourceManager().getResource(Identifier.withDefaultNamespace("models/block/stonecutter.json"))
+								.map(resource -> resource.sourcePackId().equals(dev.historicaltextures.pack.OverlayResourcePackProvider.PACK_ID)).orElse(false)), "cube");
+				recordScreenshot(context, "pocket_blocks", screenshots);
+				sp.getServer().runCommand("fill -1 158 0 1 158 0 air");
+			}
 			sp.getServer().runCommand("setblock 0 158 0 minecraft:oak_sign[rotation=0]");
 			sp.getServer().runCommand("setblock 1 158 0 minecraft:spruce_sign[rotation=8]");
 			sp.getServer().runCommand("summon minecraft:hoglin -1 158 0 {NoAI:1b,Age:-24000,IsImmuneToZombification:1b,Rotation:[-20f,0f]}");

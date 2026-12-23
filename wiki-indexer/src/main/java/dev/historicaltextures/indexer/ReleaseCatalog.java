@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import dev.historicaltextures.catalog.Java15Sprites;
 import dev.historicaltextures.catalog.LegacyArt;
 import dev.historicaltextures.catalog.LegacyChest;
+import dev.historicaltextures.catalog.PocketBlocks;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -260,6 +261,7 @@ public final class ReleaseCatalog {
 			return new JsonObject();
 		}
 		JsonObject catalog = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+		pocketBlocks(folder, catalog.getAsJsonArray("variants"));
 		for (var element : catalog.getAsJsonArray("variants")) {
 			JsonObject variant = element.getAsJsonObject();
 			String id = variant.get("id").getAsString();
@@ -316,6 +318,38 @@ public final class ReleaseCatalog {
 			dateHistoricalSounds(catalog.getAsJsonArray("soundVariants"));
 		}
 		return catalog;
+	}
+
+	// Older exports downloaded the cores but dropped their rows because there
+	// was no matching vanilla block name. Recover only these known files.
+	private static void pocketBlocks(Path folder, JsonArray rows) throws IOException {
+		Path assets = folder.resolve("assets");
+		if (!Files.isDirectory(assets)) return;
+		var byId = new HashMap<String, JsonObject>();
+		for (var row : rows) byId.put(row.getAsJsonObject().get("id").getAsString(), row.getAsJsonObject());
+		var files = new HashMap<String, Path>();
+		try (var paths = Files.find(assets, 2, (path, attr) -> attr.isRegularFile())) {
+			paths.filter(path -> path.getFileName().toString().contains("Reactor Core"))
+					.forEach(path -> files.put(WikiFilenameUtil.toId(path.getFileName().toString()), path));
+		}
+		for (var option : PocketBlocks.OPTIONS) for (var sprite : option.sprites()) {
+			var row = byId.get(sprite.id());
+			if (row == null) {
+				var file = files.get(sprite.id());
+				if (file == null) continue;
+				row = new JsonObject();
+				row.addProperty("id", sprite.id());
+				row.addProperty("wikiFile", sprite.file());
+				row.addProperty("assetPath", folder.relativize(file).toString().replace('\\', '/'));
+				rows.add(row);
+			}
+			row.addProperty("mapped", true);
+			row.add("targets", GSON.toJsonTree(sprite.targets()));
+			row.add("textureTags", GSON.toJsonTree(WikiFilenameUtil.parseTextureTags(sprite.file())));
+			row.add("editions", GSON.toJsonTree(WikiFilenameUtil.parseEditions(sprite.file())));
+			row.addProperty("bedrockVersion", option.version());
+			if (!sprite.file().contains("JE")) row.addProperty("javaVersion", "");
+		}
 	}
 
 	private void writeConverted(JsonObject variant, BufferedImage image) throws Exception {

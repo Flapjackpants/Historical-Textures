@@ -90,6 +90,12 @@ final class AuditTextures {
 		boolean java = version.edition() == CatalogEdition.JE;
 		long cutoff = version.order();
 		long eggUpdate = orderOf("25w08a");
+		var pocket = history.get(CatalogEdition.BE);
+		boolean cutter = cutoff < orderOf("1.14") && pocket.containsKey("minecraft:textures/block/stonecutter_top.png")
+				&& pocket.containsKey("minecraft:textures/block/stonecutter_side.png")
+				&& pocket.containsKey("minecraft:textures/block/stonecutter_bottom.png");
+		boolean reactor = cutoff < orderOf("1.16") && catalog.textureVariant("nether_reactor_core_texture_be1_png").isPresent()
+				&& catalog.textureVariant("active_nether_reactor_core_texture_be1_png").isPresent();
 		for (var row : sources.entrySet()) {
 			String target = row.getKey();
 			var timeline = row.getValue();
@@ -106,6 +112,12 @@ final class AuditTextures {
 			if (java) {
 				if (overrides.containsKey(target)) expected = overrides.get(target);
 				if (exact.containsKey(target)) expected = exact.get(target);
+				if (cutter && target.startsWith("minecraft:textures/block/stonecutter_")) {
+					expected = target.endsWith("_saw.png") ? null : pocket.get(target).firstEntry().getValue().id;
+				}
+				if (reactor && target.startsWith("minecraft:textures/block/respawn_anchor_")) {
+					expected = pocket.get(target).firstEntry().getValue().id;
+				}
 				if (target.equals("minecraft:textures/item/bundle.png") && cutoff < orderOf("1.21.2")) {
 					expected = timeline.floorEntry(orderOf("1.21.2")).getValue().id;
 				}

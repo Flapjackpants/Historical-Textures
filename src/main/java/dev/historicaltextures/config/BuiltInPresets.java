@@ -5,6 +5,7 @@ import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.CatalogEdition;
 import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.LegacyChest;
+import dev.historicaltextures.catalog.PocketBlocks;
 import dev.historicaltextures.catalog.ReleaseTimeline;
 import dev.historicaltextures.catalog.SoundFolders;
 import dev.historicaltextures.catalog.SoundVariant;
@@ -78,9 +79,10 @@ public final class BuiltInPresets {
 		Map<String, Observation> prior = new LinkedHashMap<>();
 		Map<String, Observation> later = new LinkedHashMap<>();
 		for (TextureVariant variant : textures) {
-			if (!variant.mapped() || !supportsEdition(variant, version.edition())) continue;
+			if (!variant.mapped()) continue;
 			if (ReleaseTimeline.special(variant.javaVersion()) && !version.id().equals(variant.javaVersion())) continue;
 			byId.put(variant.id(), variant);
+			if (!supportsEdition(variant, version.edition())) continue;
 			long order = version.edition() == CatalogEdition.JE
 					? orders.computeIfAbsent(variant.javaVersion(), HistoricalVersion::orderOf)
 					: editionDate(variant, version.edition()).map(HistoricalVersion::order).orElse(-1L);
@@ -104,7 +106,7 @@ public final class BuiltInPresets {
 			long releaseOrder = build.map(HistoricalVersion::firstReleaseOrder).orElse(order);
 			for (var choice : release.getValue().entrySet()) {
 				TextureVariant variant = byId.get(choice.getValue());
-				if (variant != null && variant.targets().contains(choice.getKey())) {
+				if (variant != null && supportsEdition(variant, version.edition()) && variant.targets().contains(choice.getKey())) {
 					observe(choice.getKey(), new Observation(variant, order, true, version.edition(), releaseOrder), version.order(), prior, later);
 				}
 			}
@@ -115,6 +117,10 @@ public final class BuiltInPresets {
 		// A missing layer means it did not exist on these models. It must not
 		// receive a future overlay from a newer model.
 		if (version.edition() == CatalogEdition.JE) {
+			if (version.order() < HistoricalVersion.orderOf("1.14") && applyPocketBlock(PocketBlocks.STONECUTTER, byId, choices)) {
+				choices.remove(PocketBlocks.SAW);
+			}
+			if (version.order() < HistoricalVersion.orderOf("1.16")) applyPocketBlock(PocketBlocks.REACTOR, byId, choices);
 			// Older jars shipped an unused or feature-flagged bundle. Leave those
 			// sprites selectable by hand, but use the first playable one in presets.
 			if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
@@ -166,6 +172,16 @@ public final class BuiltInPresets {
 		}
 		boolean hideHood = version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("18w50a");
 		return new Preset(version.label(), choices, soundChoices, hideHood, true, MusicSelection.historical(version));
+	}
+
+	private static boolean applyPocketBlock(PocketBlocks.Option option, Map<String, TextureVariant> byId, Map<String, String> choices) {
+		var faces = option.choices();
+		for (var face : faces.entrySet()) {
+			var variant = byId.get(face.getValue());
+			if (variant == null || !variant.editions().contains(CatalogEdition.BE) || !variant.targets().contains(face.getKey())) return false;
+		}
+		choices.putAll(faces);
+		return true;
 	}
 
 	private static void observe(String target, Observation candidate, long cutoff,
