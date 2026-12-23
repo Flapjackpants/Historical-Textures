@@ -390,6 +390,10 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		var catalog = HistoricalCatalog.get();
 		try {
 			context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			check(failures, "menus", "pack_icon_label", context.computeOnClient(client ->
+					TextureTargetRegistry.otherTargets().stream().anyMatch(target ->
+							target.resourcePath().equals("minecraft:textures/gui/pack.png")
+									&& target.displayName().equals("Resource Pack Icon"))), "Other → Resource Pack Icon");
 			for (String version : List.of("Beta 1.7.3", "1.8.9", "1.20", "26.3")) {
 				String step = "title_" + version.replace(' ', '_');
 				var preset = BuiltInPresets.resolve(catalog, HistoricalVersion.parse(version).orElseThrow());

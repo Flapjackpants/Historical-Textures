@@ -422,7 +422,7 @@ public final class TextureTargetRegistry {
 	private static String otherLabel(String target) {
 		String path = stripPrefix(stripPrefix(target, "minecraft:"), "textures/");
 		String gui = switch (path) {
-			case "gui/pack.png" -> "Resource Pack Icon (pack.png)";
+			case "gui/pack.png" -> "Resource Pack Icon";
 			case "gui/inworld_menu_background.png" -> "In-World Menu Background";
 			case "gui/inworld_menu_list_background.png" -> "In-World Menu List Background";
 			case "gui/title/minecraft.png" -> "Title Screen Logo";
