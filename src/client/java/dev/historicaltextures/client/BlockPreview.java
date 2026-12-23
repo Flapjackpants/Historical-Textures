@@ -1,6 +1,8 @@
 package dev.historicaltextures.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.HistoricalVersion;
 import dev.historicaltextures.catalog.LegacyChest;
@@ -175,8 +177,26 @@ public record BlockPreview(ModelPart part, List<Face> faces, int tileSize) {
 					(face.left() + u * size) / atlas.getWidth(), (face.top() + v * size) / atlas.getHeight());
 		}
 		var normal = new Vector3f(quad.direction().getUnitVec3f()).mul(-1, -1, 1);
-		var cube = new ModelPart.Cube(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 16, 16, Set.of(Direction.NORTH));
-		cube.polygons[0] = new ModelPart.Polygon(vertices, normal);
-		return cube;
+		return new BakedFace(new ModelPart.Polygon(vertices, normal));
+	}
+
+	// The face can be slanted, tinted or use just part of a sprite. Render its
+	// actual vertices: optimized cube renderers may cache the constructor's
+	// zero-size cuboid and never read the polygon used for GUI bounds.
+	private static final class BakedFace extends ModelPart.Cube {
+		BakedFace(ModelPart.Polygon polygon) {
+			super(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 16, 16, Set.of(Direction.NORTH));
+			polygons[0] = polygon;
+		}
+
+		@Override
+		public void compile(PoseStack.Pose pose, VertexConsumer output, int light, int overlay, int color) {
+			var face = polygons[0];
+			for (var vertex : face.vertices()) {
+				output.addVertex(pose, vertex.worldX(), vertex.worldY(), vertex.worldZ())
+						.setColor(color).setUv(vertex.u(), vertex.v()).setOverlay(overlay).setLight(light)
+						.setNormal(pose, face.normal());
+			}
+		}
 	}
 }

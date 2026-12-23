@@ -2532,6 +2532,11 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				return checked + " groups, " + variants + " variants, missing " + missing;
 			});
 			check(failures, "blocks", "baked_groups", !report.startsWith("0 ") && report.endsWith("missing []"), report);
+			setSearch(context, "gold ore");
+			clickTargetRow(context, failures, findDiagnosticTargetRow(context, "minecraft:textures/block/gold_ore.png"), "blocks", "gold_ore");
+			clickVariantRow(context, 2);
+			context.waitTicks(4);
+			checkRenderedPreview(context, failures, screenshots, "historical_gold_ore");
 			for (String name : List.of("furnace", "crafting_table", "oak_log", "dispenser", "grass_block", "chest", "lantern")) {
 				String step = "preview_" + name;
 				setSearch(context, name.replace('_', ' '));
