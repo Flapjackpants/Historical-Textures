@@ -26,6 +26,18 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void oldPresetsUseTheFirstObtainableBundleInsteadOfTheExperimentalSprite() {
+		String path = "item/bundle";
+		String target = "minecraft:textures/item/bundle.png";
+		String shipped = catalog.releaseChoices().get("1.21.2").get(target);
+		assertNotNull(shipped);
+		assertNotEquals(catalog.releaseChoices().get("1.17").get(target), shipped);
+		for (String version : List.of("1.8.9", "1.17", "1.20.4", "1.21.1", "1.21.2")) {
+			assertEquals(shipped, choice(build(version), path), version);
+		}
+	}
+
+	@Test
 	void classicMetalTilesMovedWhenDiamondWasAdded() {
 		var classic = build("c0.30_01c");
 		var infdev = build("inf-20100618");

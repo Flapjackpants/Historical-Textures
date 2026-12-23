@@ -44,6 +44,11 @@ final class ArchivePixels {
 			}
 		}
 		if (!found) return 0; // No direct client observation for a wiki-only build.
+		// The experimental bundle was present in archives before it became
+		// obtainable. Presets use the 24w33a sprite retained through 1.21.2.
+		if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
+			expected.put("minecraft:textures/item/bundle.png", "8e1fc6f3d81e2e31");
+		}
 		for (var entry : expected.entrySet()) {
 			String id = preset.textureChoices().get(entry.getKey());
 			try {

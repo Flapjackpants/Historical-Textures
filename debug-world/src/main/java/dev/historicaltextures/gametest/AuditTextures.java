@@ -106,6 +106,9 @@ final class AuditTextures {
 			if (java) {
 				if (overrides.containsKey(target)) expected = overrides.get(target);
 				if (exact.containsKey(target)) expected = exact.get(target);
+				if (target.equals("minecraft:textures/item/bundle.png") && cutoff < orderOf("1.21.2")) {
+					expected = timeline.floorEntry(orderOf("1.21.2")).getValue().id;
+				}
 				if (LegacyChest.TARGETS.contains(target) && cutoff >= orderOf("Beta 1.8")) expected = null;
 				if (target.endsWith("/sheep_wool_undercoat.png") && prior == null) expected = null;
 				if (version.id().equals(MusicCatalog.CURRENT) && (target.startsWith("minecraft:textures/gui/")

@@ -115,6 +115,15 @@ public final class BuiltInPresets {
 		// A missing layer means it did not exist on these models. It must not
 		// receive a future overlay from a newer model.
 		if (version.edition() == CatalogEdition.JE) {
+			// Older jars shipped an unused or feature-flagged bundle. Leave those
+			// sprites selectable by hand, but use the first playable one in presets.
+			if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
+				String bundle = "minecraft:textures/item/bundle.png";
+				String shipped = releases.getOrDefault("1.21.2", Map.of()).get(bundle);
+				if (shipped != null && byId.containsKey(shipped) && byId.get(shipped).targets().contains(bundle)) {
+					choices.put(bundle, shipped);
+				}
+			}
 			if (version.order() >= HistoricalVersion.orderOf("Beta 1.8")) {
 				choices.keySet().removeAll(LegacyChest.TARGETS);
 			}
