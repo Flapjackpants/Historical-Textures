@@ -79,6 +79,17 @@ public final class TextureGroups {
 		}
 
 		List<GroupVersion> versions = new ArrayList<>();
+		for (String member : memberList) {
+			if (!member.endsWith("_nylium_side.png")) continue;
+			String top = member.replace("_side.png", ".png");
+			String topId = releases.getOrDefault("1.16", Map.of()).get(top);
+			if (!memberList.contains(top) || topId == null) continue;
+			for (var side : variantsByTarget.getOrDefault(member, List.of())) {
+				if (side.mapped() && (side.id().startsWith("release_classic_") || side.id().startsWith("release_alpha_"))) {
+					versions.add(new GroupVersion(side.versionLabel(), -1, Map.of(member, side.id(), top, topId)));
+				}
+			}
+		}
 		for (var option : PocketBlocks.OPTIONS) {
 			if (!memberList.contains(option.sprites().getFirst().targets().getFirst())) continue;
 			var faces = option.choices();

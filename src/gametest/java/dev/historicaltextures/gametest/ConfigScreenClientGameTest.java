@@ -2792,6 +2792,13 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 				context.waitTicks(8);
 			}
 			sp.getServer().runCommand("fill -2 158 0 4 161 0 air");
+			sp.getServer().runCommand("setblock -1 158 0 minecraft:crimson_nylium");
+			sp.getServer().runCommand("setblock 0 158 0 minecraft:netherrack");
+			sp.getServer().runCommand("setblock 1 158 0 minecraft:warped_nylium");
+			sp.getServer().runCommand("tp @p 0.5 158.3 3.9 180 23");
+			context.waitTicks(8);
+			recordScreenshot(context, "classic_nylium", screenshots);
+			sp.getServer().runCommand("fill -1 158 0 1 158 0 air");
 			if (catalog.textureVariant("nether_reactor_core_texture_be1_png").isPresent()) {
 				sp.getServer().runCommand("setblock -1 158 0 minecraft:stonecutter");
 				sp.getServer().runCommand("setblock 0 158 0 minecraft:respawn_anchor");

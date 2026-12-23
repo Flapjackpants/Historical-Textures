@@ -49,6 +49,40 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void nyliumKeepsItsGrowthAndMatchesBothOldNetherrackPatternsUntil114() throws Exception {
+		for (String kind : List.of("crimson", "warped")) {
+			String top = "block/" + kind + "_nylium";
+			String side = top + "_side";
+			var members = List.of("minecraft:textures/" + top + ".png", "minecraft:textures/" + side + ".png");
+			var options = TextureGroups.versions(members, catalog.texturesByTarget(), catalog.releaseChoices());
+			var normal = build("1.16");
+			assertEquals(choice(normal, side), choice(build("1.14"), side));
+			var modern = image(normal, side);
+			var other = image(normal, "block/" + (kind.equals("warped") ? "crimson" : "warped") + "_nylium_side");
+			for (var preset : List.of(build("Beta 1.7.3"), build("1.13.2"))) {
+				assertTrue(options.stream().anyMatch(option -> TextureGroups.matches(option, members, preset.textureChoices()::get)));
+				assertEquals(choice(normal, top), choice(preset, top));
+				assertNotEquals(choice(normal, side), choice(preset, side));
+				var rock = image(preset, "block/netherrack");
+				var actual = image(preset, side);
+				for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+					int vegetation = modern.getRGB(x * modern.getWidth() / 16, y * modern.getHeight() / 16);
+					int alternate = other.getRGB(x * other.getWidth() / 16, y * other.getHeight() / 16);
+					int expected = vegetation == alternate ? rock.getRGB(x * rock.getWidth() / 16, y * rock.getHeight() / 16) : vegetation;
+					assertEquals(expected, actual.getRGB(x, y), preset.name() + " " + side + " " + x + "," + y);
+				}
+			}
+		}
+	}
+
+	private java.awt.image.BufferedImage image(Preset preset, String path) throws java.io.IOException {
+		var variant = catalog.textureVariant(choice(preset, path)).orElseThrow();
+		try (var input = catalog.openAsset(variant.assetPath())) {
+			return ImageIO.read(input);
+		}
+	}
+
+	@Test
 	void pocketBlocksAreCompleteBedrockOptionsBeforeTheirJavaReleases() {
 		if (catalog.textureVariant("stonecutter_top_texture_be1_png").isEmpty()) {
 			assertNotNull(choice(build("1.8.9"), "block/stonecutter_saw"));

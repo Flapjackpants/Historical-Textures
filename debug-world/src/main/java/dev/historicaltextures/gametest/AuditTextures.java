@@ -112,6 +112,11 @@ final class AuditTextures {
 			if (java) {
 				if (overrides.containsKey(target)) expected = overrides.get(target);
 				if (exact.containsKey(target)) expected = exact.get(target);
+				if (cutoff < orderOf("1.14") && target.endsWith("_nylium_side.png")) {
+					String rock = "minecraft:textures/block/netherrack.png";
+					String style = catalog.releaseChoices().get("Alpha v1.2.6").get(rock).equals(choices.get(rock)) ? "alpha" : "classic";
+					expected = "release_" + style + "_block_" + (target.contains("/warped_") ? "warped" : "crimson") + "_nylium_side";
+				}
 				if (cutter && target.startsWith("minecraft:textures/block/stonecutter_")) {
 					expected = target.endsWith("_saw.png") ? null : pocket.get(target).firstEntry().getValue().id;
 				}

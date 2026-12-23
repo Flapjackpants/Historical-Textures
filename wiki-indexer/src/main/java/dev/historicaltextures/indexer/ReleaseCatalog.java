@@ -522,6 +522,9 @@ public final class ReleaseCatalog {
 			}
 			if (image != null) {
 				addSprite(choices, release.label(), target, mapLayers(archive, target, image), modern);
+				if (target.equals("block/netherrack") && (release.version().equals("a1.2.6") || release.version().equals("1.13.2"))) {
+					nylium(modern, image, release.version().equals("a1.2.6"));
+				}
 			}
 		}
 		maps(choices, release, archive);
@@ -544,6 +547,34 @@ public final class ReleaseCatalog {
 			}
 		}
 		return choices;
+	}
+
+	private void nylium(ZipFile modern, BufferedImage rock, boolean alpha) throws Exception {
+		var crimson = read(modern, ROOT + "block/crimson_nylium_side.png");
+		var warped = read(modern, ROOT + "block/warped_nylium_side.png");
+		for (String kind : List.of("crimson", "warped")) {
+			var growth = kind.equals("crimson") ? crimson : warped;
+			var side = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+			for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+				// Both fungi share a stone pattern, including the shadowed edge.
+				boolean exposed = crimson.getRGB(x, y) == warped.getRGB(x, y);
+				side.setRGB(x, y, (exposed ? rock : growth).getRGB(x, y));
+			}
+			adaptation("block/" + kind + "_nylium_side", side, alpha ? "alpha" : "classic",
+					alpha ? "Alpha Netherrack" : "Classic Netherrack");
+		}
+	}
+
+	// Keep adaptations selectable without inventing an observation in a real release.
+	private void adaptation(String path, BufferedImage image, String style, String label) throws Exception {
+		var variant = new JsonObject();
+		variant.addProperty("id", "release_" + style + "_" + path.replace('/', '_'));
+		variant.addProperty("wikiFile", path + ".png");
+		variant.addProperty("label", label);
+		variant.addProperty("displayVersion", label);
+		variant.add("targets", GSON.toJsonTree(List.of("minecraft:textures/" + path + ".png")));
+		writeConverted(variant, image);
+		variants.add(variant);
 	}
 
 	private static final String PANORAMA = "gui/title/background/panorama_";

@@ -49,6 +49,12 @@ final class ArchivePixels {
 		if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
 			expected.put("minecraft:textures/item/bundle.png", "8e1fc6f3d81e2e31");
 		}
+		if (version.order() < HistoricalVersion.orderOf("1.14")) {
+			String rock = "minecraft:textures/block/netherrack.png";
+			boolean alpha = catalog.releaseChoices().get("Alpha v1.2.6").get(rock).equals(preset.textureChoices().get(rock));
+			expected.put("minecraft:textures/block/crimson_nylium_side.png", alpha ? "91492e7e864aa7c2" : "bd40c70ec8df2872");
+			expected.put("minecraft:textures/block/warped_nylium_side.png", alpha ? "d9fcc5e9fb5c0805" : "89d040ce8638efd6");
+		}
 		// Optional Pocket Edition artwork replaces Java's future block fallback.
 		if (version.order() < HistoricalVersion.orderOf("1.14") && catalog.textureVariant("stonecutter_top_texture_be1_png").isPresent()
 				&& catalog.textureVariant("stonecutter_side_texture_be1_png").isPresent() && catalog.textureVariant("stonecutter_bottom_texture_je1_be1_png").isPresent()) {

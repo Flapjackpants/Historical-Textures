@@ -1,0 +1,4 @@
+Classic nylium design inspiration
+Vanilla Tweaks: https://vanillatweaks.net/
+
+The build adapts Minecraft client textures. Minecraft assets belong to Mojang/Microsoft.

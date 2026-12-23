@@ -27,6 +27,8 @@ Grouped blocks such as sandstone change their side, top, and bottom together. Th
 
 With the optional wiki artwork, **Stonecutter** offers the Pocket Edition 0.6.0 cube and **Respawn Anchor** offers the 0.5.0 and 0.15.0 Nether Reactor Cores. Presets before Java 1.14 use the cube and those before 1.16 use the original core. A charged anchor uses the active core texture. These choices change appearance only.
 
+Before Java 1.14, crimson and warped nylium use the exposed rock pattern from the preset’s netherrack. **Alpha Netherrack** and **Classic Netherrack** are also available in the block picker.
+
 **Other** groups the six title panorama faces together. Before Beta 1.8, the background uses tiled dirt. Historical presets also change the title logo, edition badge, buttons, and menu backgrounds where available. The controls and menu layout stay compatible with the installed client.
 
 Before Beta 1.8, ordinary single and double chests use a full-block model with a fixed lid. Inventory icons follow the same model. Opening the inventory, collision, trapped chests, and ender chests keep their current behavior. Map selections cover the empty and filled item icons, parchment, and player marker. Older water uses the blue sprite without a second biome tint. Versions before the first available water sprites use the 1.5 artwork.
@@ -191,6 +193,8 @@ The catalog reuses a wiki variant when a release has identical pixels for that t
 ## Attribution
 
 Sources: Java Edition client archives and minecraft.wiki. Wiki text is [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Minecraft assets remain property of Mojang/Microsoft. See the in-game **Credits** screen.
+
+The classic nylium designs draw inspiration from [Vanilla Tweaks](https://vanillatweaks.net/). The build makes these adaptations from client textures.
 
 ## Manual test checklist
 

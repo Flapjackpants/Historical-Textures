@@ -121,6 +121,14 @@ public final class BuiltInPresets {
 				choices.remove(PocketBlocks.SAW);
 			}
 			if (version.order() < HistoricalVersion.orderOf("1.16")) applyPocketBlock(PocketBlocks.REACTOR, byId, choices);
+			if (version.order() < HistoricalVersion.orderOf("1.14")) {
+				String rock = "minecraft:textures/block/netherrack.png";
+				String first = releases.getOrDefault("Alpha v1.2.6", Map.of()).get(rock);
+				String style = first != null && first.equals(choices.get(rock)) ? "alpha" : "classic";
+				for (String kind : List.of("crimson", "warped")) {
+					applyAdaptation("block/" + kind + "_nylium_side", style, byId, choices);
+				}
+			}
 			// Older jars shipped an unused or feature-flagged bundle. Leave those
 			// sprites selectable by hand, but use the first playable one in presets.
 			if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
@@ -172,6 +180,12 @@ public final class BuiltInPresets {
 		}
 		boolean hideHood = version.edition() == CatalogEdition.JE && version.order() < HistoricalVersion.orderOf("18w50a");
 		return new Preset(version.label(), choices, soundChoices, hideHood, true, MusicSelection.historical(version));
+	}
+
+	private static void applyAdaptation(String path, String style, Map<String, TextureVariant> byId, Map<String, String> choices) {
+		var variant = byId.get("release_" + style + "_" + path.replace('/', '_'));
+		String target = "minecraft:textures/" + path + ".png";
+		if (variant != null && isJavaVariant(variant) && variant.targets().contains(target)) choices.put(target, variant.id());
 	}
 
 	private static boolean applyPocketBlock(PocketBlocks.Option option, Map<String, TextureVariant> byId, Map<String, String> choices) {
