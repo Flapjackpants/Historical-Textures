@@ -18,36 +18,6 @@ class MusicSelectionTest {
 	@TempDir Path dir;
 
 	@Test
-	void outputStaysOnThisMachineWhenChangingPresetsOrClearingChoices() throws Exception {
-		Path configFile = dir.resolve("config.json");
-		Path presetFile = dir.resolve("presets.json");
-		Files.writeString(configFile, "{}");
-		var config = ModConfig.load(configFile);
-		assertEquals(MusicOutput.DEFAULT, config.musicOutput());
-		assertFalse(config.musicOutput().routes(false));
-		var headphones = new MusicOutput(true, "Studio headphones", false);
-		config.setMusicOutput(headphones);
-		assertTrue(config.automaticRecording());
-		config.setAutomaticRecording(false);
-		config.save();
-		var restored = ModConfig.load(configFile);
-		assertEquals(headphones, restored.musicOutput());
-		assertFalse(restored.automaticRecording());
-		assertTrue(restored.musicOutput().routes(false));
-		assertFalse(restored.musicOutput().routes(true));
-		new PresetStore(presetFile).save(restored.snapshot("library"));
-		assertFalse(Files.readString(presetFile).contains("Studio headphones"));
-		assertFalse(Files.readString(presetFile).contains("musicOutput"));
-		var otherDevice = new MusicOutput(true, "Other headphones", true);
-		restored.setMusicOutput(otherDevice);
-		restored.applyPreset(new PresetStore(presetFile).userPresets().getFirst());
-		assertEquals(otherDevice, restored.musicOutput());
-		restored.clearAll();
-		assertEquals(otherDevice, restored.musicOutput());
-		assertFalse(restored.hasChoices());
-	}
-
-	@Test
 	void historicalPresetsAlwaysApplyMusicEvenWithALegacyOptOut() throws Exception {
 		Path file = dir.resolve("config.json");
 		Files.writeString(file, "{\"matchMusic\":false}");

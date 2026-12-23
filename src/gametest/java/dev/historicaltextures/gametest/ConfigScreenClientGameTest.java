@@ -19,13 +19,6 @@ import dev.historicaltextures.catalog.TextureVariant;
 import dev.historicaltextures.client.CatalogThumbnailCache;
 import dev.historicaltextures.client.SoundPreviewPlayer;
 import dev.historicaltextures.client.MusicLibrary;
-import dev.historicaltextures.client.MusicDevices;
-import dev.historicaltextures.client.MusicRouter;
-import dev.historicaltextures.client.RecordingDevice;
-import dev.historicaltextures.config.MusicOutput;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.phys.Vec3;
 import dev.historicaltextures.config.MusicSelection;
 import dev.historicaltextures.music.MusicCatalog;
 import net.minecraft.client.sounds.SoundManager;
@@ -234,14 +227,13 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 	private void runMusicSmoke(ClientGameTestContext context, List<String> failures, List<Path> screenshots, int[] window) {
 		Preset beforeMusic = ModConfig.get().snapshot("Before music");
 		clickButton(context, "Settings…");
-		check(failures, "settings", "from_blocks", screenTitle(context).equals("General settings")
-				&& presetButtonActive(context, "Recording…"), screenTitle(context));
+		check(failures, "settings", "from_blocks", screenTitle(context).equals("General settings"), screenTitle(context));
 		clickButton(context, "Back");
 		clickButton(context, "Music");
 		check(failures, "music", "controls", context.computeOnClient(client ->
 				client.gui.screen().children().stream().filter(AbstractButton.class::isInstance)
 						.map(AbstractButton.class::cast).map(b -> b.getMessage().getString())
-						.noneMatch(label -> label.startsWith("Era:") || label.equals("Recording…"))), "versions in presets, output in settings");
+						.noneMatch(label -> label.startsWith("Era:"))), "versions in presets");
 		check(failures, "music", "catalog", listSize(context, 1) == MusicCatalog.tracks(MusicLibrary.hasCalm4()).size(),
 				"rows=" + listSize(context, 1));
 		recordScreenshot(context, "music_library", screenshots);
@@ -307,27 +299,12 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		});
 		clickButton(context, "Settings…");
 		recordScreenshot(context, "general_settings", screenshots);
-		clickButton(context, "Recording…");
-		check(failures, "music", "output_screen", screenTitle(context).equals("Recording and music output"), screenTitle(context));
-		recordScreenshot(context, "music_output", screenshots);
-		// The null audio driver cannot open the recording device, so the game must fall back cleanly.
-		check(failures, "music", "recording_fallback", RecordingDevice.headphones() == null && !RecordingDevice.supported() == RecordingDevice.status().isEmpty(),
-				RecordingDevice.status());
-		var previousOutput = ModConfig.get().musicOutput();
-		clickButton(context, "Separate music output");
-		clickButton(context, "Route jukebox discs with music");
-		clickButton(context, "Cancel");
-		check(failures, "music", "output_cancel", previousOutput.equals(ModConfig.get().musicOutput())
-				&& screenTitle(context).equals("General settings"), "no changes saved");
-		clickButton(context, "Recording…");
-		clickButton(context, "Done");
-		check(failures, "music", "output_done", screenTitle(context).equals("General settings"), screenTitle(context));
 		var beta = ModConfig.get().snapshot("Beta");
 		clickButton(context, "Reset music");
 		clickButton(context, "Back");
 		check(failures, "music", "reset", ModConfig.get().music().equals(MusicSelection.VANILLA)
 				&& ModConfig.get().textureChoices().equals(beta.textureChoices()) && ModConfig.get().soundChoices().equals(beta.soundChoices())
-				&& ModConfig.get().musicOutput().equals(previousOutput) && listSize(context, 1) == 22, "Jukebox restored, other choices kept");
+				&& listSize(context, 1) == 22, "Jukebox restored, other choices kept");
 		check(failures, "music", "vanilla_disc", context.computeOnClient(client -> client.getSoundManager()
 				.getSoundEvent(Identifier.withDefaultNamespace("music_disc.pigstep")).getSound(RandomSource.create(17L))
 				!= SoundManager.INTENTIONALLY_EMPTY_SOUND), "Pigstep restored");
@@ -336,52 +313,8 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			ModConfig.get().save();
 		});
 		applyDiagnosticOverlay(context);
-		checkMusicOutput(context, failures);
 		clickButton(context, "Blocks");
 		check(failures, "music", "preview_stops", !SoundPreviewPlayer.isPlaying(), "switch tab");
-	}
-
-	private void checkMusicOutput(ClientGameTestContext context, List<String> failures) {
-		MusicOutput original = ModConfig.get().musicOutput();
-		var music = SimpleSoundInstance.forMusic(SoundEvents.MUSIC_GAME.value());
-		var disc = SimpleSoundInstance.forJukeboxSong(SoundEvents.MUSIC_DISC_CAT.value(), Vec3.ZERO);
-		var effect = SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1);
-		try {
-			context.runOnClient(client -> {
-				var sounds = client.getSoundManager();
-				for (var instance : List.of(music, disc, effect)) instance.getOrResolve(sounds);
-				ModConfig.get().setMusicOutput(new MusicOutput(true, "HT missing device", false));
-				if (!MusicRouter.routes(music) || MusicRouter.routes(disc) || MusicRouter.routes(effect))
-					throw new AssertionError("Expected only background music to route");
-				ModConfig.get().setMusicOutput(new MusicOutput(true, "HT missing device", true));
-				if (!MusicRouter.routes(disc) || MusicRouter.routes(effect))
-					throw new AssertionError("Incorrect jukebox routing");
-				sounds.play(music);
-			});
-			context.waitTicks(16);
-			check(failures, "music", "missing_device_silent", context.computeOnClient(client ->
-					!client.getSoundManager().isActive(music)), "no fallback to game audio");
-			var names = MusicDevices.names();
-			// A muted stream exercises the actual device without playing a song through a user's speakers.
-			if (!names.isEmpty() && context.computeOnClient(client ->
-					client.options.getFinalSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC) == 0)) {
-				context.runOnClient(client -> {
-					ModConfig.get().setMusicOutput(new MusicOutput(true, names.getFirst(), true));
-					client.getSoundManager().play(music);
-				});
-				context.waitTicks(12);
-				check(failures, "music", "separate_output", context.computeOnClient(client ->
-						client.getSoundManager().isActive(music)), "muted stream on named output");
-				context.runOnClient(client -> client.getSoundManager().stop(music));
-				check(failures, "music", "output_stop", context.computeOnClient(client ->
-						!client.getSoundManager().isActive(music)), "stop by instance");
-			}
-		} finally {
-			context.runOnClient(client -> {
-				client.getSoundManager().stop(music);
-				ModConfig.get().setMusicOutput(original);
-			});
-		}
 	}
 
 	private void runTitleDiagnostic(ClientGameTestContext context, List<String> failures, List<Path> screenshots) {

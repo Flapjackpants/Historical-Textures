@@ -3,6 +3,7 @@ package dev.historicaltextures.client;
 import net.minecraft.client.sounds.AudioStream;
 
 import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import java.io.IOException;
@@ -16,23 +17,15 @@ final class StreamingPlayer {
 		AudioStream open() throws IOException;
 	}
 
-	@FunctionalInterface
-	interface Output {
-		SourceDataLine open(AudioFormat format) throws LineUnavailableException;
-	}
-
 	private volatile boolean stopped;
 	private volatile boolean paused;
 	private volatile float position;
-	private volatile float gain;
-	private volatile float pan;
 
-	StreamingPlayer(Source source, Output output, float start, float volume, Consumer<Exception> failure) {
+	StreamingPlayer(Source source, float start, float volume, Consumer<Exception> failure) {
 		position = start;
-		gain = volume;
 		Thread.ofPlatform().daemon().name("Historical Textures music").start(() -> {
 			try (AudioStream stream = source.open()) {
-				if (!stopped) pump(stream, output, start);
+				if (!stopped) pump(stream, start, volume);
 			} catch (Exception exception) {
 				if (!stopped) failure.accept(exception);
 			} finally {
@@ -41,18 +34,13 @@ final class StreamingPlayer {
 		});
 	}
 
-	void setLevels(float volume, float balance) {
-		gain = volume;
-		pan = balance;
-	}
-
 	void pause(boolean value) { paused = value; }
 	void stop() { stopped = true; }
 	boolean active() { return !stopped; }
 	boolean playing() { return !paused && !stopped; }
 	float position() { return position; }
 
-	private void pump(AudioStream stream, Output output, float start) throws IOException, LineUnavailableException, InterruptedException {
+	private void pump(AudioStream stream, float start, float volume) throws IOException, LineUnavailableException, InterruptedException {
 		AudioFormat format = stream.getFormat();
 		int channels = format.getChannels();
 		if (format.getSampleSizeInBits() != 16 || channels < 1 || channels > 2 || format.isBigEndian()) {
@@ -62,7 +50,7 @@ final class StreamingPlayer {
 		int frameSize = format.getFrameSize();
 		long skip = (long) (start * rate);
 		AudioFormat stereo = new AudioFormat(rate, 16, 2, true, false);
-		try (SourceDataLine line = output.open(stereo)) {
+		try (SourceDataLine line = AudioSystem.getSourceDataLine(stereo)) {
 			if (stopped) return;
 			line.open(stereo, Math.round(rate / 10) * 4);
 			line.start();
@@ -91,13 +79,11 @@ final class StreamingPlayer {
 						continue;
 					}
 					stalled = 0;
-					float left = gain * Math.min(1, 1 - pan);
-					float right = gain * Math.min(1, 1 + pan);
 					for (int i = 0; i < frames; i++) {
 						short a = pcm.getShort();
 						short b = channels == 2 ? pcm.getShort() : a;
-						int l = Math.round(a * left);
-						int r = Math.round(b * right);
+						int l = Math.round(a * volume);
+						int r = Math.round(b * volume);
 						bytes[i * 4] = (byte) l;
 						bytes[i * 4 + 1] = (byte) (l >> 8);
 						bytes[i * 4 + 2] = (byte) r;

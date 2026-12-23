@@ -7,7 +7,6 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 
-import javax.sound.sampled.AudioSystem;
 import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
 
@@ -39,14 +38,8 @@ final class MusicPreview {
 	private void play() {
 		var client = Minecraft.getInstance();
 		client.getMusicManager().stopPlaying();
-		var settings = MusicDevices.output();
-		boolean separate = settings.routes(category == SoundSource.RECORDS);
-		StreamingPlayer.Output output = separate ? MusicDevices.named(settings.device()) : AudioSystem::getSourceDataLine;
-		player = new StreamingPlayer(() -> MusicLibrary.decode(source), output, offset,
-				client.options.getFinalSoundSourceVolume(category), error -> {
-			if (separate) MusicDevices.warn(settings, error);
-			fail(error);
-		});
+		player = new StreamingPlayer(() -> MusicLibrary.decode(source), offset,
+				client.options.getFinalSoundSourceVolume(category), this::fail);
 	}
 
 	void toggle() {

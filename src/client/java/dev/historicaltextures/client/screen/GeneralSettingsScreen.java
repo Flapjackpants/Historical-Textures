@@ -1,6 +1,5 @@
 package dev.historicaltextures.client.screen;
 
-import dev.historicaltextures.client.MusicDevices;
 import dev.historicaltextures.config.ModConfig;
 import dev.historicaltextures.config.MusicSelection;
 import net.minecraft.client.Minecraft;
@@ -37,14 +36,11 @@ final class GeneralSettingsScreen extends Screen {
 	@Override
 	protected void init() {
 		int x = width / 2 - 100;
-		int y = height / 2 - 36;
-		addRenderableWidget(Button.builder(Component.literal("Recording…"), b ->
-				minecraft.setScreenAndShow(new MusicOutputScreen(this))).bounds(x, y, 200, 20).build());
 		var reset = addRenderableWidget(Button.builder(Component.literal("Reset music"), b -> {
 			ModConfig.get().setMusic(MusicSelection.VANILLA);
 			ModConfig.get().save();
 			b.active = false;
-		}).bounds(x, y + 52, 200, 20).build());
+		}).bounds(x, height / 2 - 10, 200, 20).build());
 		reset.active = !ModConfig.get().music().equals(MusicSelection.VANILLA);
 		addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose())
 				.bounds(x, height - 30, 200, 20).build());
@@ -54,11 +50,8 @@ final class GeneralSettingsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		graphics.centeredText(font, title, width / 2, 14, 0xFFFFFFFF);
-		var output = MusicDevices.output();
-		String device = output.separate() ? (output.device().isEmpty() ? "No device selected" : output.device()) : "Game output";
-		graphics.centeredText(font, ColumnList.fit(font, "Music output: " + device, width - 16), width / 2, height / 2 - 49, 0xFFCCCCCC);
-		graphics.centeredText(font, "Soundtrack: " + soundtrack(), width / 2, height / 2 + 3, 0xFFCCCCCC);
-		graphics.centeredText(font, "Restores current music and discs only.", width / 2, height / 2 + 42, 0xFFAAAAAA);
+		graphics.centeredText(font, "Soundtrack: " + soundtrack(), width / 2, height / 2 - 23, 0xFFCCCCCC);
+		graphics.centeredText(font, "Restores current music and discs only.", width / 2, height / 2 + 16, 0xFFAAAAAA);
 	}
 
 	@Override
