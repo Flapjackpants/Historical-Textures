@@ -2468,6 +2468,19 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 		try {
 			config.applyPreset(BuiltInPresets.resolve(HistoricalCatalog.get(), HistoricalVersion.parse("1.8.9").orElseThrow()));
 			clickButton(context, "Entities");
+			for (String layer : List.of("ghast/happy_ghast", "equipment/happy_ghast_body/lime_harness")) {
+				String key = "minecraft:textures/entity/" + layer + ".png";
+				setSearch(context, key);
+				context.waitTicks(2);
+				clickTargetRow(context, failures, findDiagnosticTargetRow(context, key), "classic_ghast", layer);
+				int option = findVariantRowIndex(context, 1, "classic (16 px face)");
+				check(failures, "classic_ghast", "variant", option >= 0, layer);
+				if (option < 0) continue;
+				clickVariantRow(context, option);
+				context.waitTicks(3);
+				check(failures, "classic_ghast", "model", "ENTITY".equals(effectivePreviewShapeName(context)), layer);
+				checkRenderedPreview(context, failures, screenshots, "preview_" + layer.substring(layer.lastIndexOf('/') + 1));
+			}
 			String fox = "minecraft:textures/entity/fox/fox_snow_sleep_baby.png";
 			setSearch(context, "fox_snow_sleep_baby");
 			clickTargetRow(context, failures, findDiagnosticTargetRow(context, fox), "babies", "snow_fox");
@@ -2799,6 +2812,25 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			context.waitTicks(8);
 			recordScreenshot(context, "classic_nylium", screenshots);
 			sp.getServer().runCommand("fill -1 158 0 1 158 0 air");
+			sp.getServer().runCommand("summon minecraft:happy_ghast 0 160 0 {NoAI:1b,NoGravity:1b,Rotation:[0f,0f]}");
+			sp.getServer().runCommand("tp @p 0 160 8 180 0");
+			context.waitTicks(10);
+			recordScreenshot(context, "classic_happy_ghast", screenshots);
+			sp.getServer().runCommand("execute at @p run item replace entity @e[type=happy_ghast,distance=..16,limit=1] armor.body with minecraft:lime_harness");
+			context.waitTicks(10);
+			check(failures, "classic_ghast", "equipped", context.computeOnClient(client -> {
+				for (var entity : client.level.entitiesForRendering()) {
+					if (entity instanceof net.minecraft.world.entity.animal.happyghast.HappyGhast ghast
+							&& ghast.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY).getItem() == net.minecraft.world.item.Items.HARNESS.lime()) return true;
+				}
+				return false;
+			}), "lime harness");
+			recordScreenshot(context, "classic_happy_ghast_equipped", screenshots);
+			sp.getServer().runCommand("tp @p 5 162 6 140 13");
+			context.waitTicks(8);
+			recordScreenshot(context, "classic_happy_ghast_side", screenshots);
+			sp.getServer().runCommand("execute at @p run kill @e[type=happy_ghast,distance=..16]");
+			context.waitTicks(25);
 			if (catalog.textureVariant("nether_reactor_core_texture_be1_png").isPresent()) {
 				sp.getServer().runCommand("setblock -1 158 0 minecraft:stonecutter");
 				sp.getServer().runCommand("setblock 0 158 0 minecraft:respawn_anchor");

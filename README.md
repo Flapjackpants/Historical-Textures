@@ -29,6 +29,8 @@ With the optional wiki artwork, **Stonecutter** offers the Pocket Edition 0.6.0 
 
 Before Java 1.14, crimson and warped nylium use the exposed rock pattern from the preset’s netherrack. **Alpha Netherrack** and **Classic Netherrack** are also available in the block picker.
 
+Before Java 1.21.6, Happy Ghasts have 16-pixel faces like the original Ghast. Their ropes and all 16 worn harness colors use the same scale. Select **Classic (16 px face)** under **Entities** to mix these layers with other presets. Ghastlings and inventory icons keep their own artwork.
+
 **Other** groups the six title panorama faces together. Before Beta 1.8, the background uses tiled dirt. Historical presets also change the title logo, edition badge, buttons, and menu backgrounds where available. The controls and menu layout stay compatible with the installed client.
 
 Before Beta 1.8, ordinary single and double chests use a full-block model with a fixed lid. Inventory icons follow the same model. Opening the inventory, collision, trapped chests, and ender chests keep their current behavior. Map selections cover the empty and filled item icons, parchment, and player marker. Older water uses the blue sprite without a second biome tint. Versions before the first available water sprites use the 1.5 artwork.
@@ -194,7 +196,7 @@ The catalog reuses a wiki variant when a release has identical pixels for that t
 
 Sources: Java Edition client archives and minecraft.wiki. Wiki text is [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Minecraft assets remain property of Mojang/Microsoft. See the in-game **Credits** screen.
 
-The classic nylium designs draw inspiration from [Vanilla Tweaks](https://vanillatweaks.net/). The build makes these adaptations from client textures.
+The classic nylium, Happy Ghast and harness designs draw inspiration from [Vanilla Tweaks](https://vanillatweaks.net/). The build makes these adaptations from client textures.
 
 ## Manual test checklist
 

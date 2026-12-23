@@ -45,7 +45,7 @@ public final class CreditsScreen extends Screen {
 			"Use this mod for personal/educational purposes.",
 			"https://minecraft.wiki/w/History_of_textures",
 			"https://minecraft.wiki/w/Category:Historical_sounds",
-			"Classic nylium inspired by Vanilla Tweaks.",
+			"Classic nylium and Happy Ghast design inspiration",
 			"Vanilla Tweaks: https://vanillatweaks.net/"
 	};
 }

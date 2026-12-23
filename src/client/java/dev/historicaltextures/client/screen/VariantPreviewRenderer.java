@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.historicaltextures.HistoricalTextures;
 import dev.historicaltextures.catalog.BlockModelTextures;
+import dev.historicaltextures.catalog.HappyGhastLayers;
 import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.LegacyModels;
 import dev.historicaltextures.catalog.TextureTarget;
@@ -139,6 +140,9 @@ final class VariantPreviewRenderer {
 		}
 		String stem = stem(target.resourcePath());
 		List<String> keys = new ArrayList<>();
+		if (target.resourcePath() != null && target.resourcePath().startsWith("minecraft:textures/" + HappyGhastLayers.HARNESS)) {
+			keys.add("happy_ghast_harness");
+		}
 		// Skin names such as fox_snow_sleep_baby and wolf_tame_baby are
 		// variants of a single baby layer, never the adult or a flat UV sheet.
 		LegacyBabies.forBabyTexture(target.resourcePath()).ifPresent(baby -> {
@@ -411,6 +415,8 @@ final class VariantPreviewRenderer {
 		}
 		layersScanned = true;
 		LAYER_INDEX.put("sheep_baby_wool", ModelLayers.SHEEP_BABY_WOOL);
+		LAYER_INDEX.put("happy_ghast_harness", ModelLayers.HAPPY_GHAST_HARNESS);
+		LAYER_INDEX.put("happy_ghast_ropes", ModelLayers.HAPPY_GHAST_ROPES);
 		for (Field field : ModelLayers.class.getFields()) {
 			if (!Modifier.isStatic(field.getModifiers()) || field.getType() != ModelLayerLocation.class) {
 				continue;

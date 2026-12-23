@@ -49,6 +49,11 @@ final class ArchivePixels {
 		if (version.order() < HistoricalVersion.orderOf("1.21.2")) {
 			expected.put("minecraft:textures/item/bundle.png", "8e1fc6f3d81e2e31");
 		}
+		if (version.order() < HistoricalVersion.orderOf("1.21.6")) {
+			expected.put("minecraft:textures/entity/ghast/happy_ghast.png", "7011ba2a9c00a351");
+			expected.put("minecraft:textures/entity/ghast/happy_ghast_ropes.png", "8fd1765b2be08b27");
+			expected.put("minecraft:textures/entity/equipment/happy_ghast_body/lime_harness.png", "b45caf0aa59864a2");
+		}
 		if (version.order() < HistoricalVersion.orderOf("1.14")) {
 			String rock = "minecraft:textures/block/netherrack.png";
 			boolean alpha = catalog.releaseChoices().get("Alpha v1.2.6").get(rock).equals(preset.textureChoices().get(rock));

@@ -90,6 +90,15 @@ final class AuditTextures {
 		boolean java = version.edition() == CatalogEdition.JE;
 		long cutoff = version.order();
 		long eggUpdate = orderOf("25w08a");
+		Map<String, String> ghastLayers = new TreeMap<>();
+		if (java && cutoff < orderOf("1.21.6")) {
+			for (String path : dev.historicaltextures.catalog.HappyGhastLayers.PATHS) {
+				String target = "minecraft:textures/" + path + ".png";
+				String id = "release_classic_" + path.replace('/', '_');
+				ghastLayers.put(target, id);
+				if (!id.equals(choices.get(target))) issues.add("Missing classic Happy Ghast layer: " + target);
+			}
+		}
 		var pocket = history.get(CatalogEdition.BE);
 		boolean cutter = cutoff < orderOf("1.14") && pocket.containsKey("minecraft:textures/block/stonecutter_top.png")
 				&& pocket.containsKey("minecraft:textures/block/stonecutter_side.png")
@@ -112,6 +121,7 @@ final class AuditTextures {
 			if (java) {
 				if (overrides.containsKey(target)) expected = overrides.get(target);
 				if (exact.containsKey(target)) expected = exact.get(target);
+				if (ghastLayers.containsKey(target)) expected = ghastLayers.get(target);
 				if (cutoff < orderOf("1.14") && target.endsWith("_nylium_side.png")) {
 					String rock = "minecraft:textures/block/netherrack.png";
 					String style = catalog.releaseChoices().get("Alpha v1.2.6").get(rock).equals(choices.get(rock)) ? "alpha" : "classic";
@@ -140,7 +150,8 @@ final class AuditTextures {
 		choices.forEach((target, id) -> {
 			if (LegacyBabies.VARIANT_ID.equals(id)) {
 				if (!java || cutoff >= orderOf("26.1") || LegacyBabies.forBabyTexture(target).isEmpty()) issues.add("Unexpected legacy baby " + target);
-			} else if (!sources.containsKey(target) && !id.equals(exact.get(target)) && !id.equals(overrides.get(target))) issues.add("No " + version.edition() + " evidence for " + target + " = " + id);
+			} else if (!sources.containsKey(target) && !id.equals(exact.get(target)) && !id.equals(overrides.get(target))
+					&& !id.equals(ghastLayers.get(target))) issues.add("No " + version.edition() + " evidence for " + target + " = " + id);
 		});
 	}
 

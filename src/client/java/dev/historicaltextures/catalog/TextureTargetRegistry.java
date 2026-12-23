@@ -344,7 +344,7 @@ public final class TextureTargetRegistry {
 					continue;
 				}
 				String folder = id.getPath();
-				String resourcePath = "minecraft:textures/entity/" + folder + "/" + folder + ".png";
+				String resourcePath = "minecraft:textures/entity/" + (folder.equals("happy_ghast") ? "ghast" : folder) + "/" + folder + ".png";
 				String label = entityLabel(resourcePath, id, type.getDescription().getString());
 				byPath.putIfAbsent(resourcePath, new TextureTarget(resourcePath, id, TextureTargetKind.ENTITY, label));
 				added++;
@@ -581,6 +581,9 @@ public final class TextureTargetRegistry {
 			return null;
 		}
 		String remainder = path.substring("textures/entity/".length());
+		if (remainder.startsWith("ghast/happy_ghast") || path.startsWith("textures/" + HappyGhastLayers.HARNESS)) {
+			return Identifier.withDefaultNamespace("happy_ghast");
+		}
 		int slash = remainder.indexOf('/');
 		if (slash < 0) {
 			return Identifier.tryParse("minecraft:" + remainder.replace(".png", ""));

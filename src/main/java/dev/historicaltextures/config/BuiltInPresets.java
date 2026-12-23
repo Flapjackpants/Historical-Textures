@@ -2,6 +2,7 @@ package dev.historicaltextures.config;
 
 import dev.historicaltextures.catalog.HistoricalCatalog;
 import dev.historicaltextures.catalog.HistoricalVersion;
+import dev.historicaltextures.catalog.HappyGhastLayers;
 import dev.historicaltextures.catalog.CatalogEdition;
 import dev.historicaltextures.catalog.LegacyBabies;
 import dev.historicaltextures.catalog.LegacyChest;
@@ -121,6 +122,9 @@ public final class BuiltInPresets {
 				choices.remove(PocketBlocks.SAW);
 			}
 			if (version.order() < HistoricalVersion.orderOf("1.16")) applyPocketBlock(PocketBlocks.REACTOR, byId, choices);
+			if (version.order() < HistoricalVersion.orderOf("1.21.6")) {
+				for (String path : HappyGhastLayers.PATHS) applyAdaptation(path, "classic", byId, choices);
+			}
 			if (version.order() < HistoricalVersion.orderOf("1.14")) {
 				String rock = "minecraft:textures/block/netherrack.png";
 				String first = releases.getOrDefault("Alpha v1.2.6", Map.of()).get(rock);

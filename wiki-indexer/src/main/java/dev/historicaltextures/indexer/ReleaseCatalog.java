@@ -2,6 +2,7 @@ package dev.historicaltextures.indexer;
 
 import com.google.gson.Gson;
 import dev.historicaltextures.catalog.Java15Sprites;
+import dev.historicaltextures.catalog.HappyGhastLayers;
 import dev.historicaltextures.catalog.LegacyArt;
 import dev.historicaltextures.catalog.LegacyChest;
 import dev.historicaltextures.catalog.PocketBlocks;
@@ -150,6 +151,10 @@ public final class ReleaseCatalog {
 			Files.writeString(output.resolve("modern-targets.txt"), String.join("\n", targets) + "\n", StandardCharsets.UTF_8);
 			builder.animationMetadata(Path.of(args[2]), modern);
 			builder.addMissingSpawnEggs(reference, modern);
+			for (String layer : HappyGhastLayers.PATHS) {
+				var source = read(modern, ROOT + layer + ".png");
+				builder.adaptation(layer, classicGhastLayer(source), "classic", "Classic (16 px face)");
+			}
 			List<String> paths = reference.stream().map(entry -> entry.getName())
 					.filter(name -> name.startsWith(ROOT + "block/") || name.startsWith(ROOT + "item/"))
 					.filter(name -> name.endsWith(".png"))
@@ -549,6 +554,26 @@ public final class ReleaseCatalog {
 		return choices;
 	}
 
+	private static BufferedImage classicGhastLayer(BufferedImage source) throws IOException {
+		if (source == null || source.getWidth() != 128 || source.getHeight() != 128) {
+			throw new IOException("Expected a 128×128 Happy Ghast layer");
+		}
+		// Preserve the square UV layout, including goggles below the body.
+		// Sample inward on both halves of each face to keep the eyes symmetric.
+		var result = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+		for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+			int u = x * 2 + (x % 16 < 8 ? 1 : 0);
+			int v = y * 2 + 1;
+			int pixel = source.getRGB(u, v);
+			// A diagonal strap can cross a 2×2 cell without touching the sample.
+			if (pixel >>> 24 == 0) pixel = source.getRGB(u ^ 1, v);
+			if (pixel >>> 24 == 0) pixel = source.getRGB(u, v - 1);
+			if (pixel >>> 24 == 0) pixel = source.getRGB(u ^ 1, v - 1);
+			result.setRGB(x, y, pixel);
+		}
+		return result;
+	}
+
 	private void nylium(ZipFile modern, BufferedImage rock, boolean alpha) throws Exception {
 		var crimson = read(modern, ROOT + "block/crimson_nylium_side.png");
 		var warped = read(modern, ROOT + "block/warped_nylium_side.png");
@@ -570,7 +595,7 @@ public final class ReleaseCatalog {
 		var variant = new JsonObject();
 		variant.addProperty("id", "release_" + style + "_" + path.replace('/', '_'));
 		variant.addProperty("wikiFile", path + ".png");
-		variant.addProperty("label", label);
+		variant.addProperty("label", "Adapted client art");
 		variant.addProperty("displayVersion", label);
 		variant.add("targets", GSON.toJsonTree(List.of("minecraft:textures/" + path + ".png")));
 		writeConverted(variant, image);

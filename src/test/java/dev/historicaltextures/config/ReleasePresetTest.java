@@ -49,6 +49,39 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void classicHappyGhastMatchesTheOldFaceResolutionAndAllWornHarnessesUntil1216() throws Exception {
+		var layers = new java.util.ArrayList<>(List.of("entity/ghast/happy_ghast", "entity/ghast/happy_ghast_ropes"));
+		for (String color : List.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+				"light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")) {
+			layers.add("entity/equipment/happy_ghast_body/" + color + "_harness");
+		}
+		var early = build("1.8.9");
+		var before = build("1.21.5");
+		var first = build("1.21.6");
+		var current = build("26.3");
+		var harnesses = new java.util.HashSet<String>();
+		for (var path : layers) {
+			var id = choice(before, path);
+			assertNotNull(id, path);
+			assertEquals(id, choice(early, path));
+			assertNotEquals(id, choice(first, path), path);
+			assertNotEquals(id, choice(current, path), path);
+			var sheet = image(before, path);
+			assertEquals(64, sheet.getWidth(), path);
+			assertEquals(64, sheet.getHeight(), path);
+			assertEquals(0, sheet.getRGB(63, 63) >>> 24);
+			if (path.endsWith("_harness")) {
+				assertTrue(harnesses.add(catalog.textureVariant(id).orElseThrow().assetPath()), path);
+				assertEquals(255, sheet.getRGB(24, 8) >>> 24, path + " saddle");
+				assertEquals(255, sheet.getRGB(9, 39) >>> 24, path + " goggles");
+			}
+		}
+		assertEquals(16, harnesses.size());
+		assertNull(choice(before, "entity/ghast/happy_ghast_baby"));
+		assertNotNull(choice(first, "entity/ghast/happy_ghast_baby"));
+	}
+
+	@Test
 	void nyliumKeepsItsGrowthAndMatchesBothOldNetherrackPatternsUntil114() throws Exception {
 		for (String kind : List.of("crimson", "warped")) {
 			String top = "block/" + kind + "_nylium";
