@@ -38,6 +38,29 @@ class ReleasePresetTest {
 	}
 
 	@Test
+	void historicalSignSheetsCoverBothFacesAndEdgesOfTheCurrentModel() throws Exception {
+		var preset = build("1.16");
+		for (String wood : List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "crimson", "warped")) {
+			for (boolean hanging : List.of(false, true)) {
+				String path = "block/" + wood + (hanging ? "_hanging_sign" : "_sign");
+				String id = choice(preset, path);
+				assertNotNull(id, path);
+				var variant = catalog.textureVariant(id).orElseThrow();
+				try (var stream = catalog.openAsset(variant.assetPath())) {
+					var image = ImageIO.read(stream);
+					// UVs in template_{wall_,}sign and template_hanging_sign use a square sheet.
+					for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
+						boolean board = hanging ? y >= 16 && y < 26
+								: x < 26 && ((y >= 16 && y < 28) || (y >= 2 && y < 14));
+						if (board) assertEquals(255, image.getRGB(x * image.getWidth() / 32, y * image.getHeight() / 32) >>> 24,
+								id + " transparent at " + x + "," + y);
+					}
+				}
+			}
+		}
+	}
+
+	@Test
 	void classicMetalTilesMovedWhenDiamondWasAdded() {
 		var classic = build("c0.30_01c");
 		var infdev = build("inf-20100618");

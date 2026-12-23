@@ -157,6 +157,9 @@ public final class ReleaseCatalog {
 				try (ZipFile archive = new ZipFile(clients.get(release.version()).toFile())) {
 					var choices = builder.collect(release, archive, modern, paths);
 					builder.menu(choices, release, archive);
+					var sign = read(archive, ROOT + "entity/sign.png");
+					if (sign == null) sign = read(archive, "item/sign.png");
+					if (sign != null) builder.add(choices, release, "block/oak_sign", LegacySign.convert(sign, false));
 					var dirt = read(archive, "gui/background.png");
 					for (int face = 0; face < 6; face++) {
 						var image = read(archive, "title/bg/panorama" + face + ".png");
@@ -224,9 +227,18 @@ public final class ReleaseCatalog {
 						// The pre-redesign egg layers are dated independently in SpawnEggHistory.
 						if (target.endsWith("_spawn_egg")) continue;
 						var image = read(archive, ROOT + target + ".png");
+						if (image == null && target.startsWith("block/") && target.endsWith("_sign")) {
+							boolean hanging = target.endsWith("_hanging_sign");
+							String wood = target.substring(6, target.length() - (hanging ? "_hanging_sign" : "_sign").length());
+							var sheet = read(archive, ROOT + "entity/signs/" + (hanging ? "hanging/" : "") + wood + ".png");
+							if (sheet != null) image = LegacySign.convert(sheet, hanging);
+						}
 						if (image != null) addSprite(choices, release.label(), target, mapLayers(archive, target, image), modern);
 					}
-					choices.entrySet().removeIf(entry -> entry.getValue().equals(previous.put(entry.getKey(), entry.getValue())));
+					// Snapshot aliases point to the first block-format signs, even if
+					// conversion of the previous entity sheet produced identical pixels.
+					choices.entrySet().removeIf(entry -> entry.getValue().equals(previous.put(entry.getKey(), entry.getValue()))
+							&& !(release.version().equals("26.2") && entry.getKey().endsWith("_sign.png")));
 				}
 				// Store all faces together, including faces reused from another panorama.
 				if (fields.length == 8) {
@@ -278,9 +290,18 @@ public final class ReleaseCatalog {
 				if (image == null) {
 					continue;
 				}
-				String hash = fingerprint(image);
 				for (var target : variant.getAsJsonArray("targets")) {
-					variantIds.putIfAbsent(target.getAsString() + hash, id);
+					String path = target.getAsString();
+					if (path.startsWith("minecraft:textures/block/") && path.endsWith("_sign.png")) {
+						var square = LegacySign.convert(image, path.endsWith("_hanging_sign.png"));
+						if (square != image) {
+							image = square;
+							String asset = "release/" + fingerprint(image) + ".png";
+							ImageIO.write(image, "png", output.resolve(asset).toFile());
+							variant.addProperty("assetPath", asset);
+						}
+					}
+					variantIds.putIfAbsent(path + fingerprint(image), id);
 				}
 			}
 		}
